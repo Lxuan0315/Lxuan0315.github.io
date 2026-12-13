@@ -78,7 +78,7 @@
   .list-inner{width:100%; max-width:620px}
   
   /* 欢迎语 */
-  .welcome{margin:0 0 40px; padding:0 2px}
+  .welcome{margin:0 0 32px; padding:0 2px}
   .welcome-text{margin:0; font-size:clamp(32px,6vw,46px); font-weight:500; letter-spacing:-.02em; line-height:1.2; color:var(--ink);}
   .welcome-text.lang-en{letter-spacing:.015em; font-size:clamp(34px,6.4vw,50px)}
   .welcome-text .wc{display:inline-block; animation:wcIn .8s var(--ease) both;}
@@ -91,6 +91,27 @@
   .welcome-lyric:active{opacity:0.6;}
   @keyframes lyricIn{from{opacity:0; transform:translateY(10px); filter:blur(3px)} to{opacity:1; transform:none; filter:blur(0)}}
   .lyric-src{display:block; margin-top:9px; text-align:right; font-size:12.5px; letter-spacing:.04em; color:var(--ink-2); opacity:.9;}
+
+  /* ===== 分组样式 ===== */
+  .group-section {
+    margin-bottom: 24px;
+    animation: fadeInUp 0.6s var(--ease) both;
+  }
+  .group-section:last-child {
+    margin-bottom: 0;
+  }
+  .group-title {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin: 0 0 12px 12px;
+    opacity: 0.8;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
 
   /* 项目列表 */
   .projects{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
@@ -108,6 +129,10 @@
   .proj-arrow{transition:transform .55s var(--ease), color .4s var(--ease)}
   .proj:hover .proj-arrow{transform:translateX(4px); color:var(--ink)}
 
+  /* Toast 提示 */
+  .toast{position:fixed; bottom:40px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--btn-bg); color:var(--btn-ink); padding:10px 20px; border-radius:99px; font-size:13px; font-weight:500; opacity:0; visibility:hidden; transition:all .3s var(--ease); z-index:1000; box-shadow:0 4px 12px rgba(0,0,0,0.15); pointer-events:none;}
+  .toast.show{opacity:1; visibility:visible; transform:translateX(-50%) translateY(0);}
+
   /* 响应式 */
   @media (max-width:640px){
     .app{padding:40px 16px}
@@ -115,8 +140,9 @@
     .proj-name{font-size:18.5px}
     .proj-meta{display:none}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
-    .welcome{margin-bottom:32px}
+    .welcome{margin-bottom:24px}
     .welcome-lyric{font-size:14px; line-height:1.85; margin-top:20px}
+    .group-title{margin-bottom:10px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important} .proj-item{opacity:1 !important; transform:none !important}}
 </style>
@@ -138,64 +164,89 @@
   <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
 </button>
 
+<!-- 提示弹窗 -->
+<div class="toast" id="toast"></div>
+
 <div class="app">
   <div class="list-inner">
     <div class="welcome" id="welcome"></div>
-    <ul class="projects">
-      
-      <!-- Winllx 入口 -->
-      <li class="proj-item" style="--i:0">
-        <button class="proj" type="button" onclick="window.location.href='./winllx/'" data-sheen>
-          <span class="glass proj-glass" aria-hidden="true"></span>
-          <span class="proj-name">Winllx</span>
-          <span class="proj-tail">
-            <span class="proj-meta">v3.0.2</span>
-            <span class="proj-pill">下载</span>
-            <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </button>
-      </li>
+    
+    <!-- 分组 1：Winllx 项目 -->
+    <div class="group-section" style="animation-delay: 100ms;">
+      <div class="group-title">Winllx 项目</div>
+      <ul class="projects">
+        <li class="proj-item" style="--i:0">
+          <button class="proj" type="button" onclick="window.location.href='./winllx/'" data-sheen>
+            <span class="glass proj-glass" aria-hidden="true"></span>
+            <span class="proj-name">Winllx</span>
+            <span class="proj-tail">
+              <span class="proj-meta">v3.0.2</span>
+              <span class="proj-pill">下载</span>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
 
-      <!-- 计算器 入口 -->
-      <li class="proj-item" style="--i:1">
-        <button class="proj" type="button" onclick="window.location.href='./calculator/'" data-sheen>
-          <span class="glass proj-glass" aria-hidden="true"></span>
-          <span class="proj-name">计算器</span>
-          <span class="proj-tail">
-            <span class="proj-meta">实用工具</span>
-            <span class="proj-pill">前往</span>
-            <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </button>
-      </li>
+    <!-- 分组 2：工具 -->
+    <div class="group-section" style="animation-delay: 200ms;">
+      <div class="group-title">工具</div>
+      <ul class="projects">
+        <li class="proj-item" style="--i:1">
+          <button class="proj" type="button" onclick="window.location.href='./tools/clock/'" data-sheen>
+            <span class="glass proj-glass" aria-hidden="true"></span>
+            <span class="proj-name">全屏时钟</span>
+            <span class="proj-tail">
+              <span class="proj-meta">实用工具</span>
+              <span class="proj-pill">前往</span>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+        </li>
+        <li class="proj-item" style="--i:2">
+          <button class="proj" type="button" onclick="window.location.href='./tools/calculator/'" data-sheen>
+            <span class="glass proj-glass" aria-hidden="true"></span>
+            <span class="proj-name">计算器</span>
+            <span class="proj-tail">
+              <span class="proj-meta">实用工具</span>
+              <span class="proj-pill">前往</span>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
 
-      <!-- 熙言熙语 入口 -->
-      <li class="proj-item" style="--i:2">
-        <button class="proj" type="button" onclick="window.location.href='./chuan/xiyanxiyu.html'" data-sheen>
-          <span class="glass proj-glass" aria-hidden="true"></span>
-          <span class="proj-name">熙言熙语</span>
-          <span class="proj-tail">
-            <span class="proj-meta">语句展示</span>
-            <span class="proj-pill">查看</span>
-            <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </button>
-      </li>
+    <!-- 分组 3：其他 -->
+    <div class="group-section" style="animation-delay: 300ms;">
+      <div class="group-title">其他</div>
+      <ul class="projects">
+        <li class="proj-item" style="--i:3">
+          <button class="proj" type="button" onclick="window.location.href='./chuan/dong.html'" data-sheen>
+            <span class="glass proj-glass" aria-hidden="true"></span>
+            <span class="proj-name">东争丁神言</span>
+            <span class="proj-tail">
+              <span class="proj-meta">聊天纪实</span>
+              <span class="proj-pill">查看</span>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+        </li>
+        <li class="proj-item" style="--i:4">
+          <button class="proj" type="button" onclick="window.location.href='./chuan/xiyanxiyu.html'" data-sheen>
+            <span class="glass proj-glass" aria-hidden="true"></span>
+            <span class="proj-name">熙言熙语</span>
+            <span class="proj-tail">
+              <span class="proj-meta">语句展示</span>
+              <span class="proj-pill">查看</span>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
 
-      <!-- 东争丁神言 入口 -->
-      <li class="proj-item" style="--i:3">
-        <button class="proj" type="button" onclick="window.location.href='./chuan/dong.html'" data-sheen>
-          <span class="glass proj-glass" aria-hidden="true"></span>
-          <span class="proj-name">东争丁神言</span>
-          <span class="proj-tail">
-            <span class="proj-meta">聊天纪实</span>
-            <span class="proj-pill">查看</span>
-            <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </button>
-      </li>
-
-    </ul>
   </div>
 </div>
 
@@ -203,26 +254,52 @@
 (function () {
   "use strict";
 
-  /* ================= 主题 ================= */
+  /* ================= 主题 + Toast ================= */
   var THEME_KEY = "winllx-theme";
   var THEME_MODES = ["system", "light", "dark"];
   var themeBtn = document.getElementById("themeBtn");
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
   var mq = window.matchMedia("(prefers-color-scheme: dark)");
   
-  function currentThemeMode() { var m = document.documentElement.getAttribute("data-theme-mode"); return THEME_MODES.indexOf(m) >= 0 ? m : "system"; }
-  function applyThemeMode(mode) {
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { toast.classList.remove("show"); }, 2000);
+  }
+
+  function currentThemeMode() { 
+    var m = document.documentElement.getAttribute("data-theme-mode"); 
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system"; 
+  }
+  
+  function applyThemeMode(mode, showTip) {
     var dark = mode === "dark" || (mode === "system" && mq.matches);
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     document.documentElement.setAttribute("data-theme-mode", mode);
+    
+    if (showTip) {
+      var modeNames = { system: "跟随系统", light: "日间模式", dark: "夜间模式" };
+      showToast("已切换至：" + modeNames[mode]);
+    }
   }
   
   themeBtn.addEventListener("click", function () {
     var cur = currentThemeMode();
     var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-    applyThemeMode(next);
+    applyThemeMode(next, true);
   });
-  mq.addEventListener("change", function() { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system", false); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  
+  window.addEventListener("pageshow", function() { if (currentThemeMode() === "system") applyThemeMode("system", false); });
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible" && currentThemeMode() === "system") applyThemeMode("system", false);
+  });
 
   /* ================= 欢迎语 + 随机歌词 ================= */
   var WELCOME_OPTS = ["欢迎", "Welcome"];
