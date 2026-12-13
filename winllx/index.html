@@ -68,7 +68,6 @@
   [data-theme-mode="system"] .theme-fab .auto{display:block}
   .theme-fab .auto path{fill:currentColor;stroke:none}
 
-  /* 页面主结构 */
   .page-view{max-width:960px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
   @keyframes viewIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
   @keyframes vIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
@@ -81,7 +80,6 @@
   .page-head p{margin:12px 0 0; font-size:13.5px; color:var(--ink-2); letter-spacing:.02em}
   .count{font-size:12px; color:var(--accent); background:var(--accent-soft); padding:6px 13px; border-radius:99px; white-space:nowrap;}
 
-  /* Winllx 下载专属样式 */
   .dl-tabs{display:flex; gap:6px; margin:0 0 16px; flex-wrap:wrap}
   .dl-tab{border:1px solid transparent; background:transparent; font-size:14px; color:var(--ink-2); padding:9px 18px; border-radius:99px; cursor:pointer; transition:all .3s var(--ease);}
   .dl-tab:hover{color:var(--ink)} 
@@ -137,7 +135,8 @@
 </button>
 
 <div class="page-view">
-  <a href="./index.html" class="back-link">← 返回主页</a>
+  <!-- 修改了这里的返回路径，因为当前在 winllx 文件夹内 -->
+  <a href="../index.html" class="back-link">← 返回主页</a>
   
   <div class="page-head">
     <div>
@@ -160,8 +159,6 @@
 <script>
 (function () {
   "use strict";
-
-  /* ================= 主题 ================= */
   var THEME_KEY = "winllx-theme";
   var THEME_MODES = ["system", "light", "dark"];
   var themeBtn = document.getElementById("themeBtn");
@@ -180,7 +177,6 @@
   });
   mq.addEventListener("change", function() { if (currentThemeMode() === "system") applyThemeMode("system"); });
 
-  /* ================= Winllx 下载数据逻辑 ================= */
   var BASE = "./";
   var JAR_DIR = "downloads/java/jar";
   var SRC_DIR = "downloads/java/src";
@@ -191,227 +187,36 @@
   function needRuntime(ver) { return /^Winllx 3\.0\./.test(ver); }
   function fullPkgUrl(ver) { return FULL_PKG_BASE + encodeURIComponent(ver.replace(/\s+/g, "-") + "-full.zip"); }
 
-  var JAVA_VERSIONS = [
-    "Winllx 1.0.0", "Winllx 2.0.0", "Winllx 2.1.0", "Winllx 2.2.0",
-    "Winllx 2.2.3", "Winllx 2.2.4", "Winllx 2.2.5", "Winllx 2.2.6",
-    "Winllx 2.2.7", "Winllx 2.2.8", "Winllx 2.2.9", "Winllx 2.3.0",
-    "Winllx 2.3.1", "Winllx 3.0.0", "Winllx 3.0.1", "Winllx 3.0.2"
-  ];
-
-  var EXE_FILES = [
-    { n: "Winllx 1.10", f: "Winllx 1.10.exe" },
-    { n: "Winllx 1.100", f: "Winllx 1.100 .exe" },
-    { n: "Winllx 1.1000", f: "Winllx 1.1000.exe" },
-    { n: "Winllx 1.1001", f: "Winllx 1.1001.exe" },
-    { n: "Winllx 1.11", f: "Winllx 1.11.exe" },
-    { n: "Winllx 1.12.0", f: "Winllx 1.12.0.exe" },
-    { n: "Winllx 1.12.98", f: "Winllx 1.12.98.exe" },
-    { n: "Winllx 1.12", f: "Winllx 1.12.exe" },
-    { n: "Winllx 1.15.35", f: "Winllx 1.15.35.exe" },
-    { n: "Winllx 1.15.55", f: "Winllx 1.15.55.exe" },
-    { n: "Winllx 1.15", f: "Winllx 1.15.exe" },
-    { n: "Winllx 1.20", f: "Winllx 1.20.exe" },
-    { n: "Winllx 1.22", f: "Winllx 1.22.exe" },
-    { n: "Winllx 1.23", f: "Winllx 1.23.exe" },
-    { n: "Winllx 1.390", f: "Winllx 1.390.exe" },
-    { n: "Winllx 1.40", f: "Winllx 1.40.exe" },
-    { n: "Winllx2.0", f: "Winllx2.0.exe" },
-    { n: "Winllx2.5", f: "Winllx2.5.exe" },
-    { n: "Winllx2.8", f: "Winllx2.8.exe" },
-    { n: "Winllx3.0", f: "Winllx3.0.exe" },
-    { n: "Winllx4.7", f: "Winllx4.7.exe" }
-  ];
-
-  var SB3_FILES = [
-    { n: "Winllx 1.10", f: "Winllx 1.10.sb3" },
-    { n: "Winllx 1.100", f: "Winllx 1.100 .sb3" },
-    { n: "Winllx 1.1000", f: "Winllx 1.1000.sb3" },
-    { n: "Winllx 1.1001", f: "Winllx 1.1001.sb3" },
-    { n: "Winllx 1.11", f: "Winllx 1.11.sb3" },
-    { n: "Winllx 1.12.0", f: "Winllx 1.12.0.sb3" },
-    { n: "Winllx 1.12.98", f: "Winllx 1.12.98.sb3" },
-    { n: "Winllx 1.12", f: "Winllx 1.12.sb3" },
-    { n: "Winllx 1.15.35", f: "Winllx 1.15.35.sb3" },
-    { n: "Winllx 1.15.55", f: "Winllx 1.15.55.sb3" },
-    { n: "Winllx 1.15", f: "Winllx 1.15.sb3" },
-    { n: "Winllx 1.20", f: "Winllx 1.20.sb3" },
-    { n: "Winllx 1.21", f: "Winllx 1.21.sb3" },
-    { n: "Winllx 1.22", f: "Winllx 1.22.sb3" },
-    { n: "Winllx 1.23", f: "Winllx 1.23.sb3" },
-    { n: "Winllx 1.36", f: "Winllx 1.36.sb3" },
-    { n: "Winllx 1.390", f: "Winllx 1.390.sb3" },
-    { n: "Winllx 1.40", f: "Winllx 1.40.sb3" },
-    { n: "Winllx2.0", f: "Winllx2.0.sb3" },
-    { n: "Winllx2.5", f: "Winllx2.5.sb3" },
-    { n: "Winllx2.8", f: "Winllx2.8.sb3" },
-    { n: "Winllx3.0", f: "Winllx3.0.sb3" },
-    { n: "Winllx4.0", f: "Winllx4.0.sb3" },
-    { n: "Winllx4.5", f: "Winllx4.5.sb3" },
-    { n: "Winllx4.7", f: "Winllx4.7.sb3" },
-    { n: "Winllx5.0", f: "Winllx5.0.sb3" },
-    { n: "Winllx5.1", f: "Winllx5.1.sb3" }
-  ];
-
-  var META = {
-    java: {
-      subs: [
-        { key: "jar", label: "可运行 jar", desc: "WinLLx Java 各历史版本下载 · 已编译完成，下载后执行 java -jar 运行" },
-        { key: "src", label: "源码", desc: "WinLLx Java 源码包 · 已剔除构建产物与缓存" }
-      ]
-    },
-    graphic: {
-      subs: [
-        { key: "app", label: "应用版 (.exe)", desc: "WinLLx 图形化应用版 · 下载后可直接运行" },
-        { key: "code", label: "代码版 (.sb3)", desc: "WinLLx 图形化代码版 · 需用 Scratch 打开编辑" }
-      ]
-    }
-  };
-
-  var state = { cat: "java", sub: "jar" };
-
-  var ICON_DL =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
-    'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/>' +
-    '<path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>';
-
-  function toUrl(path) {
-    return BASE + path.split("/").map(function (seg) {
-      return encodeURIComponent(seg);
-    }).join("/");
-  }
-
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function buildItems() {
-    var items = [];
-    if (state.cat === "java") {
-      var isJar = state.sub === "jar";
-      var dir = isJar ? JAR_DIR : SRC_DIR;
-      var ext = isJar ? ".jar" : ".zip";
-      JAVA_VERSIONS.forEach(function (v) {
-        items.push({ ver: v, path: dir + "/" + v + ext, kind: isJar ? "JAR" : "ZIP" });
-      });
-    } else if (state.sub === "app") {
-      EXE_FILES.forEach(function (it) {
-        items.push({ ver: it.n, path: EXE_DIR + "/" + it.f, kind: "EXE" });
-      });
-    } else {
-      SB3_FILES.forEach(function (it) {
-        items.push({ ver: it.n, path: SB3_DIR + "/" + it.f, kind: "SB3" });
-      });
-    }
-    return items.reverse();
-  }
-
-  var chipsBox = document.getElementById("chips");
-  var noticeBox = document.getElementById("noticeBox");
-  var verList = document.getElementById("verList");
-  var dlDesc = document.getElementById("dlDesc");
-  var countEl = document.getElementById("count");
-  var catTabs = Array.prototype.slice.call(document.querySelectorAll(".dl-tab"));
-
-  catTabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      state.cat = tab.dataset.cat;
-      state.sub = META[state.cat].subs[0].key;
-      catTabs.forEach(function (t) { t.classList.toggle("active", t === tab); });
-      renderWinllx();
-    });
-  });
-
-  chipsBox.addEventListener("click", function (e) {
-    var btn = e.target.closest ? e.target.closest(".chip") : null;
-    if (!btn) return;
-    state.sub = btn.dataset.sub;
-    renderWinllx();
-  });
-
+  var JAVA_VERSIONS = ["Winllx 1.0.0", "Winllx 2.0.0", "Winllx 2.1.0", "Winllx 2.2.0", "Winllx 2.2.3", "Winllx 2.2.4", "Winllx 2.2.5", "Winllx 2.2.6", "Winllx 2.2.7", "Winllx 2.2.8", "Winllx 2.2.9", "Winllx 2.3.0", "Winllx 2.3.1", "Winllx 3.0.0", "Winllx 3.0.1", "Winllx 3.0.2"];
+  var EXE_FILES = [{ n: "Winllx 1.10", f: "Winllx 1.10.exe" }, { n: "Winllx 1.100", f: "Winllx 1.100 .exe" }, { n: "Winllx 1.1000", f: "Winllx 1.1000.exe" }, { n: "Winllx 1.1001", f: "Winllx 1.1001.exe" }, { n: "Winllx 1.11", f: "Winllx 1.11.exe" }, { n: "Winllx 1.12.0", f: "Winllx 1.12.0.exe" }, { n: "Winllx 1.12.98", f: "Winllx 1.12.98.exe" }, { n: "Winllx 1.12", f: "Winllx 1.12.exe" }, { n: "Winllx 1.15.35", f: "Winllx 1.15.35.exe" }, { n: "Winllx 1.15.55", f: "Winllx 1.15.55.exe" }, { n: "Winllx 1.15", f: "Winllx 1.15.exe" }, { n: "Winllx 1.20", f: "Winllx 1.20.exe" }, { n: "Winllx 1.22", f: "Winllx 1.22.exe" }, { n: "Winllx 1.23", f: "Winllx 1.23.exe" }, { n: "Winllx 1.390", f: "Winllx 1.390.exe" }, { n: "Winllx 1.40", f: "Winllx 1.40.exe" }, { n: "Winllx2.0", f: "Winllx2.0.exe" }, { n: "Winllx2.5", f: "Winllx2.5.exe" }, { n: "Winllx2.8", f: "Winllx2.8.exe" }, { n: "Winllx3.0", f: "Winllx3.0.exe" }, { n: "Winllx4.7", f: "Winllx4.7.exe" }];
+  var SB3_FILES = [{ n: "Winllx 1.10", f: "Winllx 1.10.sb3" }, { n: "Winllx 1.100", f: "Winllx 1.100 .sb3" }, { n: "Winllx 1.1000", f: "Winllx 1.1000.sb3" }, { n: "Winllx 1.1001", f: "Winllx 1.1001.sb3" }, { n: "Winllx 1.11", f: "Winllx 1.11.sb3" }, { n: "Winllx 1.12.0", f: "Winllx 1.12.0.sb3" }, { n: "Winllx 1.12.98", f: "Winllx 1.12.98.sb3" }, { n: "Winllx 1.12", f: "Winllx 1.12.sb3" }, { n: "Winllx 1.15.35", f: "Winllx 1.15.35.sb3" }, { n: "Winllx 1.15.55", f: "Winllx 1.15.55.sb3" }, { n: "Winllx 1.15", f: "Winllx 1.15.sb3" }, { n: "Winllx 1.20", f: "Winllx 1.20.sb3" }, { n: "Winllx 1.21", f: "Winllx 1.21.sb3" }, { n: "Winllx 1.22", f: "Winllx 1.22.sb3" }, { n: "Winllx 1.23", f: "Winllx 1.23.sb3" }, { n: "Winllx 1.36", f: "Winllx 1.36.sb3" }, { n: "Winllx 1.390", f: "Winllx 1.390.sb3" }, { n: "Winllx 1.40", f: "Winllx 1.40.sb3" }, { n: "Winllx2.0", f: "Winllx2.0.sb3" }, { n: "Winllx2.5", f: "Winllx2.5.sb3" }, { n: "Winllx2.8", f: "Winllx2.8.sb3" }, { n: "Winllx3.0", f: "Winllx3.0.sb3" }, { n: "Winllx4.0", f: "Winllx4.0.sb3" }, { n: "Winllx4.5", f: "Winllx4.5.sb3" }, { n: "Winllx4.7", f: "Winllx4.7.sb3" }, { n: "Winllx5.0", f: "Winllx5.0.sb3" }, { n: "Winllx5.1", f: "Winllx5.1.sb3" }];
+  var META = { java: { subs: [{ key: "jar", label: "可运行 jar", desc: "WinLLx Java 各历史版本下载 · 已编译完成，下载后执行 java -jar 运行" }, { key: "src", label: "源码", desc: "WinLLx Java 源码包 · 已剔除构建产物与缓存" }] }, graphic: { subs: [{ key: "app", label: "应用版 (.exe)", desc: "WinLLx 图形化应用版 · 下载后可直接运行" }, { key: "code", label: "代码版 (.sb3)", desc: "WinLLx 图形化代码版 · 需用 Scratch 打开编辑" }] } };
+  var state = { cat: "java", sub: "jar" }; var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>';
+  function toUrl(path) { return BASE + path.split("/").map(function (seg) { return encodeURIComponent(seg); }).join("/"); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function buildItems() { var items = []; if (state.cat === "java") { var isJar = state.sub === "jar"; var dir = isJar ? JAR_DIR : SRC_DIR; var ext = isJar ? ".jar" : ".zip"; JAVA_VERSIONS.forEach(function (v) { items.push({ ver: v, path: dir + "/" + v + ext, kind: isJar ? "JAR" : "ZIP" }); }); } else if (state.sub === "app") { EXE_FILES.forEach(function (it) { items.push({ ver: it.n, path: EXE_DIR + "/" + it.f, kind: "EXE" }); }); } else { SB3_FILES.forEach(function (it) { items.push({ ver: it.n, path: SB3_DIR + "/" + it.f, kind: "SB3" }); }); } return items.reverse(); }
+  var chipsBox = document.getElementById("chips"), noticeBox = document.getElementById("noticeBox"), verList = document.getElementById("verList"), dlDesc = document.getElementById("dlDesc"), countEl = document.getElementById("count"), catTabs = Array.prototype.slice.call(document.querySelectorAll(".dl-tab"));
+  catTabs.forEach(function (tab) { tab.addEventListener("click", function () { state.cat = tab.dataset.cat; state.sub = META[state.cat].subs[0].key; catTabs.forEach(function (t) { t.classList.toggle("active", t === tab); }); renderWinllx(); }); });
+  chipsBox.addEventListener("click", function (e) { var btn = e.target.closest ? e.target.closest(".chip") : null; if (!btn) return; state.sub = btn.dataset.sub; renderWinllx(); });
   function renderWinllx() {
-    var meta = META[state.cat];
-    var items = buildItems();
-    var sub = meta.subs.filter(function (s) { return s.key === state.sub; })[0];
-
-    dlDesc.textContent = sub ? sub.desc : "";
-    countEl.textContent = "共 " + items.length + " 个版本";
-
-    chipsBox.innerHTML = meta.subs.map(function (s) {
-      return '<button class="chip' + (s.key === state.sub ? " active" : "") +
-             '" type="button" data-sub="' + s.key + '">' + esc(s.label) + "</button>";
-    }).join("");
-
+    var meta = META[state.cat]; var items = buildItems(); var sub = meta.subs.filter(function (s) { return s.key === state.sub; })[0];
+    dlDesc.textContent = sub ? sub.desc : ""; countEl.textContent = "共 " + items.length + " 个版本";
+    chipsBox.innerHTML = meta.subs.map(function (s) { return '<button class="chip' + (s.key === state.sub ? " active" : "") + '" type="button" data-sub="' + s.key + '">' + esc(s.label) + "</button>"; }).join("");
     var needRt = state.cat === "java" && items.some(function (it) { return needRuntime(it.ver); });
-    if (needRt) {
-      noticeBox.innerHTML = state.sub === "src"
-        ? '<div class="notice"><div>WinLLx <b>3.0.0 / 3.0.1 / 3.0.2</b> 的源码需要 JetBrains Runtime（含 JCEF 与 javac）才能编译，' +
-          "普通 JDK 编译不出来 —— 可点卡片上的「运行环境」下载完整包。<b>2.x 版本不受影响</b>。</div></div>"
-        : '<div class="notice"><div>WinLLx <b>3.0.0 / 3.0.1 / 3.0.2</b> 是用 JetBrains Runtime（含 JCEF 浏览器内核）编译的，' +
-          "普通 JDK 无法运行，因此这几个版本直接提供 <b>完整包</b>（已内含运行环境，约 270MB）：" +
-          "解压后双击 <code>run.bat</code> 即可运行。若你已有运行环境，也可点卡片上的「仅 jar」只下 jar。" +
-          "<b>2.x 版本不需要</b>完整包。</div></div>";
-    } else {
-      noticeBox.innerHTML = "";
-    }
-
+    if (needRt) { noticeBox.innerHTML = state.sub === "src" ? '<div class="notice"><div>WinLLx <b>3.0.0 / 3.0.1 / 3.0.2</b> 的源码需要 JetBrains Runtime（含 JCEF 与 javac）才能编译，普通 JDK 编译不出来 —— 可点卡片上的「运行环境」下载完整包。<b>2.x 版本不受影响</b>。</div></div>' : '<div class="notice"><div>WinLLx <b>3.0.0 / 3.0.1 / 3.0.2</b> 是用 JetBrains Runtime（含 JCEF 浏览器内核）编译的，普通 JDK 无法运行，因此这几个版本直接提供 <b>完整包</b>（已内含运行环境，约 270MB）：解压后双击 <code>run.bat</code> 即可运行。若你已有运行环境，也可点卡片上的「仅 jar」只下 jar。<b>2.x 版本不需要</b>完整包。</div></div>'; } else { noticeBox.innerHTML = ""; }
     verList.innerHTML = items.map(function (it, i) {
-      var isLatest = i === 0;
-      var delay = Math.min(i * 22, 320);
-      var isRt = state.cat === "java" && needRuntime(it.ver);
-      var isFull = isRt && state.sub === "jar";
-      var href = isFull ? fullPkgUrl(it.ver) : toUrl(it.path);
-      var mini = "";
-      if (isRt) {
-        mini = isFull
-          ? '<a class="v-mini" href="' + esc(toUrl(it.path)) + '" download>仅 jar</a>'
-          : '<a class="v-mini" href="' + esc(fullPkgUrl(it.ver)) + '" target="_blank" rel="noopener">运行环境</a>';
-      }
-      return (
-        '<div class="v-card" style="animation-delay:' + delay + 'ms">' +
-          '<div class="v-info">' +
-            '<div class="v-ver">' + esc(it.ver) +
-              (isLatest ? '<span class="v-tag">最新</span>' : "") +
-            '</div>' +
-            '<div class="v-meta">' +
-              '<span class="v-kind">' + esc(isFull ? "完整包" : it.kind) + '</span>' +
-              mini +
-            '</div>' +
-          '</div>' +
-          '<a class="v-dl" href="' + esc(href) + '"' +
-            (isFull ? ' target="_blank" rel="noopener"' : " download") + ">" +
-            "下载" + ICON_DL +
-          '</a>' +
-        '</div>'
-      );
+      var isLatest = i === 0; var delay = Math.min(i * 22, 320); var isRt = state.cat === "java" && needRuntime(it.ver); var isFull = isRt && state.sub === "jar"; var href = isFull ? fullPkgUrl(it.ver) : toUrl(it.path); var mini = "";
+      if (isRt) { mini = isFull ? '<a class="v-mini" href="' + esc(toUrl(it.path)) + '" download>仅 jar</a>' : '<a class="v-mini" href="' + esc(fullPkgUrl(it.ver)) + '" target="_blank" rel="noopener">运行环境</a>'; }
+      return '<div class="v-card" style="animation-delay:' + delay + 'ms"><div class="v-info"><div class="v-ver">' + esc(it.ver) + (isLatest ? '<span class="v-tag">最新</span>' : "") + '</div><div class="v-meta"><span class="v-kind">' + esc(isFull ? "完整包" : it.kind) + '</span>' + mini + '</div></div><a class="v-dl" href="' + esc(href) + '"' + (isFull ? ' target="_blank" rel="noopener"' : " download") + ">下载" + ICON_DL + '</a></div>';
     }).join("");
   }
-
   renderWinllx();
 
-  /* ================= 背景视差 ================= */
-  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"))
-    .map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
-
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap")).map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && wraps.length) {
     var mx = 0, my = 0, cx = 0, cy = 0;
-
-    window.addEventListener("pointermove", function (e) {
-      mx = e.clientX / window.innerWidth - 0.5;
-      my = e.clientY / window.innerHeight - 0.5;
-    }, { passive: true });
-
-    (function loop() {
-      cx += (mx - cx) * 0.045;
-      cy += (my - cy) * 0.045;
-      wraps.forEach(function (w) {
-        w.el.style.transform =
-          "translate3d(" + (cx * w.depth).toFixed(2) + "px, " +
-          (cy * w.depth).toFixed(2) + "px, 0)";
-      });
-      requestAnimationFrame(loop);
-    })();
+    window.addEventListener("pointermove", function (e) { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }, { passive: true });
+    (function loop() { cx += (mx - cx) * 0.045; cy += (my - cy) * 0.045; wraps.forEach(function (w) { w.el.style.transform = "translate3d(" + (cx * w.depth).toFixed(2) + "px, " + (cy * w.depth).toFixed(2) + "px, 0)"; }); requestAnimationFrame(loop); })();
   }
 })();
 </script>
