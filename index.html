@@ -563,7 +563,7 @@
   }
   .chat-modal .modal-title{font-size:16px; font-weight:600; color:var(--ink);}
   .chat-modal .close{
-    position:static; /* 覆盖原 close 定位 */
+    position:static;
     width:32px; height:32px;
   }
   .chat-box{
@@ -720,7 +720,23 @@
             </span>
           </button>
         </li>
+
+        <!-- ====== 计算器入口 ====== -->
         <li class="proj-item" style="--i:1">
+          <button class="proj" type="button" onclick="window.location.href='./calculator/'" data-sheen>
+            <span class="glass proj-glass" aria-hidden="true"></span>
+            <span class="proj-name">计算器</span>
+            <span class="proj-tail">
+              <span class="proj-meta">实用工具</span>
+              <span class="proj-pill">前往</span>
+              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+        </li>
+
+        <li class="proj-item" style="--i:2">
           <button class="proj" type="button" data-open="xiyan" data-sheen>
             <span class="glass proj-glass" aria-hidden="true"></span>
             <span class="proj-name">熙言熙语</span>
@@ -733,7 +749,7 @@
             </span>
           </button>
         </li>
-        <li class="proj-item" style="--i:2">
+        <li class="proj-item" style="--i:3">
           <button class="proj" type="button" data-open="dongzhengding" data-sheen>
             <span class="glass proj-glass" aria-hidden="true"></span>
             <span class="proj-name">东争丁神言</span>
@@ -823,7 +839,6 @@
       </div>
       
       <div class="dongzhengding-list">
-        <!-- 分支1：下载模组 -->
         <div class="branch-card" onclick="openChat('mod')">
           <div class="branch-info">
             <div class="branch-title">
@@ -837,7 +852,6 @@
           </svg>
         </div>
 
-        <!-- 分支2：联机 -->
         <div class="branch-card" onclick="openChat('lan')">
           <div class="branch-info">
             <div class="branch-title">联机</div>
