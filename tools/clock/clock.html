@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>全屏时钟 - Winllx</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{
+    margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; 
+    -webkit-font-smoothing:antialiased; overflow:hidden; transition:color .6s var(--ease);
+    background:transparent;
+  }
+  ::selection{background:rgba(255,178,116,.32)} a{color:inherit;text-decoration:none} button{font-family:inherit}
+
+  /* 背景细噪点与色斑（保持全站视觉一致） */
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.35}
+  .bg .blob{position:absolute; border-radius:50%; filter:blur(80px); will-change:transform}
+  .bg .b1{width:60vw; height:60vw; top:-20vh; left:-15vw; background:radial-gradient(circle,#ffcfa8 0%,transparent 70%); animation:drift1 46s ease-in-out infinite}
+  .bg .b2{width:50vw; height:50vw; bottom:-15vh; right:-10vw; background:radial-gradient(circle,#bfd2ff 0%,transparent 70%); animation:drift2 54s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vw,6vh) scale(1.1)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-4vw,-4vh) scale(.9)}}
+
+  /* 时钟容器 - 全屏居中 */
+  .clock-container{
+    position:relative; z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:100vh; height:100dvh; width:100vw;
+    padding:20px;
+  }
+
+  /* 时间显示 */
+  .time-display{
+    font-size:clamp(80px, 20vw, 280px);
+    font-weight: 200;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.3s var(--ease), opacity 0.3s;
+    animation: fadeIn 1s var(--ease) both;
+    text-align: center;
+  }
+  .time-display .colon {
+    display: inline-block;
+    animation: blink 1s step-end infinite;
+    margin: 0 0.05em;
+    opacity: 0.6;
+  }
+  @keyframes blink {
+    50% { opacity: 0.2; }
+  }
+  .time-display .seconds {
+    font-size: 0.4em;
+    font-weight: 300;
+    opacity: 0.6;
+    margin-left: 0.1em;
+  }
+
+  /* 日期显示 */
+  .date-display{
+    margin-top: 16px;
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--ink-2);
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    animation: fadeIn 1s 0.2s var(--ease) both;
+    text-align: center;
+  }
+
+  /* 底部今日进度条 */
+  .progress-container{
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--line);
+    z-index: 5;
+    border-radius: 2px 2px 0 0;
+    overflow: hidden;
+  }
+  .progress-bar{
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 1s linear;
+    box-shadow: 0 0 12px var(--accent-soft);
+  }
+
+  /* 顶部控制栏 */
+  .controls{
+    position: fixed; top: 20px; right: 20px;
+    display: flex; gap: 8px; z-index: 10;
+    animation: fadeIn 1s 0.4s var(--ease) both;
+  }
+  .ctrl-btn{
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: var(--glass-shadow);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: transform 0.2s var(--ease), background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ctrl-btn:hover{ transform: scale(1.06); background: var(--glass-hover-bg); }
+  .ctrl-btn:active{ transform: scale(0.94); }
+  .ctrl-btn svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 返回按钮 */
+  .back-link{
+    position: fixed; top: 20px; left: 20px; z-index: 10;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 16px; border-radius: 99px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow); color: var(--ink-2);
+    font-size: 13px; font-weight: 500;
+    text-decoration: none;
+    transition: background 0.3s, color 0.3s;
+    animation: fadeIn 1s 0.4s var(--ease) both;
+  }
+  .back-link:hover{ background: var(--glass-hover-bg); color: var(--ink); }
+
+  @keyframes fadeIn{
+    from{ opacity: 0; transform: translateY(12px); }
+    to{ opacity: 1; transform: none; }
+  }
+
+  /* 防烧屏微移（由JS动态控制 transform） */
+  .clock-container.shift {
+    transition: transform 2s ease-in-out;
+  }
+
+  /* 响应式 */
+  @media (max-width: 640px) {
+    .time-display { font-size: clamp(64px, 22vw, 160px); }
+    .date-display { font-size: 14px; }
+    .controls { top: 12px; right: 12px; }
+    .ctrl-btn { width: 38px; height: 38px; }
+    .back-link { top: 12px; left: 12px; padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景色斑 -->
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+</div>
+
+<!-- 返回主页 -->
+<a href="./index.html" class="back-link">← 返回主页</a>
+
+<!-- 顶部控制按钮 -->
+<div class="controls">
+  <button class="ctrl-btn" id="themeBtn" title="切换主题" aria-label="切换主题">
+    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+    <svg class="moon" viewBox="0 0 24 24" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    <svg class="auto" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+  </button>
+  <button class="ctrl-btn" id="fullscreenBtn" title="全屏" aria-label="全屏">
+    <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+  </button>
+</div>
+
+<!-- 时钟主体 -->
+<div class="clock-container" id="clockContainer">
+  <div class="time-display" id="timeDisplay">
+    <span id="hours">00</span><span class="colon">:</span><span id="minutes">00</span><span class="colon">:</span><span class="seconds" id="seconds">00</span>
+  </div>
+  <div class="date-display" id="dateDisplay">加载中...</div>
+</div>
+
+<!-- 今日进度条 -->
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= 主题切换（与主站一致的三态） ================= */
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+    // 切换按钮图标
+    var sun = themeBtn.querySelector(".sun"), moon = themeBtn.querySelector(".moon"), auto = themeBtn.querySelector(".auto");
+    sun.style.display = mode === "light" ? "block" : "none";
+    moon.style.display = mode === "dark" ? "block" : "none";
+    auto.style.display = mode === "system" ? "block" : "none";
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  if (mq.addEventListener) mq.addEventListener("change", function() { if (currentThemeMode() === "system") applyThemeMode("system"); });
+  else if (mq.addListener) mq.addListener(function() { if (currentThemeMode() === "system") applyThemeMode("system"); });
+  applyThemeMode(currentThemeMode());
+
+  /* ================= 全屏 API ================= */
+  var fullscreenBtn = document.getElementById("fullscreenBtn");
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(function(e) { console.warn("全屏失败:", e); });
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+  }
+  fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+  /* ================= 时钟核心逻辑 ================= */
+  var hoursEl = document.getElementById("hours");
+  var minutesEl = document.getElementById("minutes");
+  var secondsEl = document.getElementById("seconds");
+  var dateDisplay = document.getElementById("dateDisplay");
+  var progressBar = document.getElementById("progressBar");
+  var clockContainer = document.getElementById("clockContainer");
+
+  var weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+
+  function updateClock() {
+    var now = new Date();
+
+    // 时间
+    var h = String(now.getHours()).padStart(2, "0");
+    var m = String(now.getMinutes()).padStart(2, "0");
+    var s = String(now.getSeconds()).padStart(2, "0");
+    hoursEl.textContent = h;
+    minutesEl.textContent = m;
+    secondsEl.textContent = s;
+
+    // 日期
+    var y = now.getFullYear();
+    var mo = String(now.getMonth() + 1).padStart(2, "0");
+    var d = String(now.getDate()).padStart(2, "0");
+    var w = weekdays[now.getDay()];
+    dateDisplay.textContent = y + "年" + mo + "月" + d + "日 星期" + w;
+
+    // 今日进度条
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var end = start + 86400000; // 24小时
+    var pct = ((now.getTime() - start) / (end - start)) * 100;
+    progressBar.style.width = pct.toFixed(4) + "%";
+  }
+
+  // 每秒更新
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ================= 防烧屏：每 30 秒微移一次时钟（±8px 随机偏移） ================= */
+  var shiftX = 0, shiftY = 0;
+  function randomShift() {
+    var maxOffset = 8;
+    shiftX = (Math.random() * 2 - 1) * maxOffset;
+    shiftY = (Math.random() * 2 - 1) * maxOffset;
+    clockContainer.style.transform = "translate(" + shiftX + "px, " + shiftY + "px)";
+  }
+  randomShift();
+  setInterval(randomShift, 30000); // 30 秒微移
+
+  /* ================= 唤醒锁定（Wake Lock） ================= */
+  var wakeLock = null;
+  async function requestWakeLock() {
+    if ("wakeLock" in navigator) {
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        console.log("屏幕常亮已启用");
+        wakeLock.addEventListener("release", function() {
+          console.log("屏幕常亮已释放");
+        });
+      } catch (err) {
+        console.warn("唤醒锁定失败:", err);
+      }
+    }
+  }
+  requestWakeLock();
+  // 页面重新可见时重新请求
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") {
+      requestWakeLock();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
