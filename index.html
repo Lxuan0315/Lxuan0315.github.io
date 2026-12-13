@@ -6,16 +6,19 @@
 <meta name="theme-color" content="#f4f2ee">
 <title>Winllx</title>
 <script>
-  /* 提前定色，避免首屏闪白 */
+  /* 提前定色，避免首屏闪白；默认跟随系统 */
   (function () {
     try {
       var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
       var dark =
         m === "dark" ||
         (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
     } catch (e) {
       document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
     }
   })();
 </script>
@@ -117,7 +120,7 @@
     background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);
   }
 
-  /* ===== 右上角主题按钮 ===== */
+  /* ===== 右上角主题按钮：跟随系统 / 浅色 / 深色 三态循环 ===== */
   .theme-fab{
     position:fixed; top:20px; right:20px; z-index:40;
     width:42px; height:42px; border-radius:50%;
@@ -132,10 +135,11 @@
     transition:transform .3s var(--ease);
   }
   .theme-fab:hover{transform:scale(1.06)}
-  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .theme-fab .sun{display:none}
-  [data-theme="dark"] .theme-fab .sun{display:block}
-  [data-theme="dark"] .theme-fab .moon{display:none}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
 
   /* ===== 主区域 ===== */
   .app{position:relative; z-index:1; min-height:100svh}
@@ -182,6 +186,32 @@
   @keyframes lineIn{
     from{width:0; opacity:0}
     to{width:56px; opacity:.3}
+  }
+
+  /* ===== 歌词 ===== */
+  .welcome-lyric{
+    margin-top:24px;
+    max-width:100%;
+    font-size:15px;
+    line-height:1.95;
+    letter-spacing:.02em;
+    color:var(--note-ink);
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    animation:lyricIn .9s var(--ease) both;
+  }
+  @keyframes lyricIn{
+    from{opacity:0; transform:translateY(10px); filter:blur(3px)}
+    to{opacity:1; transform:none; filter:blur(0)}
+  }
+  .lyric-src{
+    display:block;
+    margin-top:9px;
+    text-align:right;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    color:var(--ink-2);
+    opacity:.9;
   }
 
   .projects{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
@@ -475,639 +505,4 @@
     .proj-name{font-size:18.5px}
     .proj-meta{display:none}
     .v-card{padding:14px 15px; border-radius:16px}
-    .v-dl{padding:8px 13px; font-size:12.5px}
-    .xi-grid{grid-template-columns:repeat(auto-fill, minmax(145px,1fr)); gap:11px}
-    .xi-card{padding:22px 13px; font-size:1.02rem}
-    .title-grid{grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:10px}
-    .bless-grid{grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:11px}
-    .bless-card{padding:26px 13px; font-size:1.02rem}
-    .scene-line{flex-direction:column; gap:6px}
-    .scene-who{padding-top:0}
-    .analysis{padding:18px}
-    .modal{padding:36px 24px 28px}
-    .theme-fab{top:14px; right:14px; width:38px; height:38px}
-    .xi-extra-links .proj{padding: 16px 20px;}
-    .welcome{margin-bottom:32px}
-  }
-
-  @media (hover:none){
-    .xi-card .hint{opacity:1}
-  }
-
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}
-    .proj-item{opacity:1 !important; transform:none !important}
-  }
-</style>
-</head>
-<body>
-
-<!-- 背景色斑 -->
-<div class="bg" aria-hidden="true">
-  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
-  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
-  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
-  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
-</div>
-
-<!-- 右上角主题切换 -->
-<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题">
-  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-</button>
-
-<div class="app">
-
-  <!-- 主页 -->
-  <section class="view is-active" data-view="home">
-    <div class="list-inner">
-      <div class="welcome" id="welcome"></div>
-      <ul class="projects">
-        <li class="proj-item" style="--i:0">
-          <button class="proj" type="button" data-open="winllx" data-sheen>
-            <span class="glass proj-glass" aria-hidden="true"></span>
-            <span class="proj-name">Winllx</span>
-            <span class="proj-tail">
-              <span class="proj-meta">v3.0.2</span>
-              <span class="proj-pill">下载</span>
-              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-          </button>
-        </li>
-        <li class="proj-item" style="--i:1">
-          <button class="proj" type="button" data-open="xiyan" data-sheen>
-            <span class="glass proj-glass" aria-hidden="true"></span>
-            <span class="proj-name">熙言熙语</span>
-            <span class="proj-tail">
-              <span class="proj-meta">语句展示</span>
-              <span class="proj-pill">查看</span>
-              <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-          </button>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Winllx 下载页 -->
-  <section class="view" data-view="winllx">
-    <div class="page-view">
-      <button class="back-link" type="button" data-back>← 返回主页</button>
-
-      <div class="page-head">
-        <div>
-          <h1>Winllx</h1>
-          <p id="dlDesc">WinLLx Java 各历史版本下载</p>
-        </div>
-        <span class="count" id="count">共 0 个版本</span>
-      </div>
-
-      <div class="dl-tabs" id="catTabs">
-        <button class="dl-tab active" type="button" data-cat="java">Java 版</button>
-        <button class="dl-tab" type="button" data-cat="graphic">图形化</button>
-      </div>
-
-      <div class="chips" id="chips"></div>
-      <div id="noticeBox"></div>
-      <div class="ver-list" id="verList"></div>
-    </div>
-  </section>
-
-  <!-- 熙言熙语 -->
-  <section class="view" data-view="xiyan">
-    <div class="page-view">
-      <button class="back-link" type="button" data-back="home">← 返回主页</button>
-
-      <div class="page-head">
-        <div>
-          <h1>熙言熙语</h1>
-          <p>点击卡片，查看注释</p>
-        </div>
-        <span class="count" id="xiCount">共 0 条</span>
-      </div>
-
-      <!-- 单开一页的专属入口 -->
-      <div class="xi-extra-links">
-        <button class="proj" type="button" data-open="titles" data-sheen>
-          <span class="glass proj-glass" aria-hidden="true"></span>
-          <span class="proj-name" style="font-size:19px;">称号</span>
-          <span class="proj-tail">
-            <span class="proj-pill">查看</span>
-            <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-        </button>
-        <button class="proj" type="button" data-open="bless" data-sheen>
-          <span class="glass proj-glass" aria-hidden="true"></span>
-          <span class="proj-name" style="font-size:19px;">威廉最美祝福</span>
-          <span class="proj-tail">
-            <span class="proj-pill">查看</span>
-            <svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-        </button>
-      </div>
-
-      <div class="xi-grid" id="xiGrid"></div>
-    </div>
-  </section>
-
-  <!-- 威廉睡觉场景 -->
-  <section class="view" data-view="sleep">
-    <div class="page-view">
-      <button class="back-link" type="button" data-back="xiyan">← 返回熙言熙语</button>
-
-      <div class="page-head">
-        <div>
-          <h1>威廉睡觉场景</h1>
-          <p>英语课 · 完整记录</p>
-        </div>
-      </div>
-
-      <div class="scene-bg">
-        <span class="scene-tag">背景</span>
-        <span>威廉上英语课睡觉</span>
-      </div>
-
-      <div class="scene-lines">
-        <div class="scene-line" style="animation-delay:60ms">
-          <span class="scene-who">商煜晨</span>
-          <span class="scene-say">刘俊熙，我下课接着给你妈发消息，我已经忍不了你了。</span>
-        </div>
-        <div class="scene-line" style="animation-delay:130ms">
-          <span class="scene-who">争丁 → 威廉</span>
-          <span class="scene-say">刘俊熙，你看商煜晨干啥呢😂</span>
-        </div>
-        <div class="scene-line" style="animation-delay:200ms">
-          <span class="scene-who">威廉</span>
-          <span class="scene-say">
-            爱几把干啥干啥，你妈死了
-            <span class="scene-stage">（说着“爱干啥干啥”，却还抬头看）</span>
-          </span>
-        </div>
-      </div>
-
-      <div class="analysis">
-        <p><b>深度解析：</b>“爱几把干啥干啥”——威廉装作不在意，却还抬头看，实际上威廉已经急哭了，但是不能表现出来。</p>
-        <div class="warn">⚠⚠⚠ 后面这四个字是人间大道理，可信度为 <em>7891 的滚木次方％</em></div>
-        <div class="warn">注意：这句话是对<em>东争丁</em>说的。</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 称号 -->
-  <section class="view" data-view="titles">
-    <div class="page-view">
-      <button class="back-link" type="button" data-back="xiyan">← 返回熙言熙语</button>
-
-      <div class="page-head">
-        <div>
-          <h1>称号</h1>
-        </div>
-        <span class="count">共 5 条</span>
-      </div>
-
-      <div class="title-grid">
-        <div class="title-card" style="animation-delay:40ms">
-          <div class="title-name">威廉</div>
-          <div class="title-note">外国名</div>
-        </div>
-        <div class="title-card" style="animation-delay:90ms">
-          <div class="title-name">小可爱</div>
-          <div class="title-note">朱中华赐</div>
-        </div>
-        <div class="title-card" style="animation-delay:140ms">
-          <div class="title-name">大熊</div>
-          <div class="title-note">五班神言</div>
-        </div>
-        <div class="title-card" style="animation-delay:190ms">
-          <div class="title-name">壮壮</div>
-          <div class="title-note">滚木</div>
-        </div>
-        <div class="title-card" style="animation-delay:240ms">
-          <div class="title-name">六菌稀</div>
-          <div class="title-note">原名</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 威廉最美祝福 -->
-  <section class="view" data-view="bless">
-    <div class="page-view">
-      <button class="back-link" type="button" data-back="xiyan">← 返回熙言熙语</button>
-
-      <div class="page-head">
-        <div>
-          <h1>威廉最美祝福</h1>
-          <p>诚意满满的四条祝福</p>
-        </div>
-        <span class="count">共 4 条</span>
-      </div>
-
-      <div class="bless-grid">
-        <div class="bless-card" style="animation-delay:40ms">这个吊c的</div>
-        <div class="bless-card" style="animation-delay:100ms">这个b篮子</div>
-        <div class="bless-card" style="animation-delay:160ms">别撞树上了</div>
-        <div class="bless-card" style="animation-delay:220ms">别躺地上睡着了</div>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<!-- 熙言熙语弹窗 -->
-<div class="overlay" id="overlay">
-  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalMain">
-    <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
-    <div class="modal-main" id="modalMain"></div>
-    <div class="divider"></div>
-    <div class="modal-note">
-      <span class="note-label">注释：</span><span id="modalNote"></span>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  "use strict";
-
-  /* ================= 主题 ================= */
-  var THEME_KEY = "winllx-theme";
-  var themeBtn = document.getElementById("themeBtn");
-
-  function applyTheme(dark) {
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  }
-
-  themeBtn.addEventListener("click", function () {
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    try { localStorage.setItem(THEME_KEY, isDark ? "light" : "dark"); } catch (e) {}
-    applyTheme(!isDark);
-  });
-
-  /* ================= 欢迎语（中/英二选一随机） ================= */
-  var WELCOME_OPTS = ["欢迎", "Welcome"];
-
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function renderWelcome() {
-    var wrap = document.getElementById("welcome");
-    if (!wrap) return;
-
-    var text = WELCOME_OPTS[Math.floor(Math.random() * WELCOME_OPTS.length)];
-    var isEn = /^[A-Za-z]/.test(text);
-    var base = 100;
-    var step = isEn ? 55 : 65;
-
-    var chars = text.split("").map(function (ch, i) {
-      return '<span class="wc" style="animation-delay:' + (base + i * step) + 'ms">' + esc(ch) + "</span>";
-    }).join("");
-
-    var lineDelay = base + text.length * step + 120;
-
-    wrap.innerHTML =
-      '<h2 class="welcome-text ' + (isEn ? "lang-en" : "lang-cn") + '">' + chars + "</h2>" +
-      '<div class="welcome-line" style="animation-delay:' + lineDelay + 'ms"></div>';
-  }
-
-  /* ================= 视图切换 ================= */
-  var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
-
-  function show(name) {
-    views.forEach(function (v) {
-      v.classList.toggle("is-active", v.dataset.view === name);
-    });
-    window.scrollTo(0, 0);
-    if (name === "home") renderWelcome();
-  }
-
-  Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (el) {
-    el.addEventListener("click", function () { show(el.dataset.open); });
-  });
-
-  Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function (el) {
-    el.addEventListener("click", function () { show(el.dataset.back || "home"); });
-  });
-
-  /* 首次进入主页：随机中/英并播放动画 */
-  renderWelcome();
-
-  /* ================= Winllx 下载数据 ================= */
-  var BASE = "./";
-  var JAR_DIR = "downloads/java/jar";
-  var SRC_DIR = "downloads/java/src";
-  var EXE_DIR = "Scratch版/Scratch应用版";
-  var SB3_DIR = "Scratch版/Scratch代码版";
-  var FULL_PKG_BASE = "https://github.com/Lxuan0315/Lxuan0315.github.io/releases/download/winllx-3.0.x/";
-
-  function needRuntime(ver) { return /^Winllx 3\.0\./.test(ver); }
-  function fullPkgUrl(ver) { return FULL_PKG_BASE + encodeURIComponent(ver.replace(/\s+/g, "-") + "-full.zip"); }
-
-  var JAVA_VERSIONS = [
-    "Winllx 1.0.0", "Winllx 2.0.0", "Winllx 2.1.0", "Winllx 2.2.0",
-    "Winllx 2.2.3", "Winllx 2.2.4", "Winllx 2.2.5", "Winllx 2.2.6",
-    "Winllx 2.2.7", "Winllx 2.2.8", "Winllx 2.2.9", "Winllx 2.3.0",
-    "Winllx 2.3.1", "Winllx 3.0.0", "Winllx 3.0.1", "Winllx 3.0.2"
-  ];
-
-  var EXE_FILES = [
-    { n: "Winllx 1.10", f: "Winllx 1.10.exe" },
-    { n: "Winllx 1.100", f: "Winllx 1.100 .exe" },
-    { n: "Winllx 1.1000", f: "Winllx 1.1000.exe" },
-    { n: "Winllx 1.1001", f: "Winllx 1.1001.exe" },
-    { n: "Winllx 1.11", f: "Winllx 1.11.exe" },
-    { n: "Winllx 1.12.0", f: "Winllx 1.12.0.exe" },
-    { n: "Winllx 1.12.98", f: "Winllx 1.12.98.exe" },
-    { n: "Winllx 1.12", f: "Winllx 1.12.exe" },
-    { n: "Winllx 1.15.35", f: "Winllx 1.15.35.exe" },
-    { n: "Winllx 1.15.55", f: "Winllx 1.15.55.exe" },
-    { n: "Winllx 1.15", f: "Winllx 1.15.exe" },
-    { n: "Winllx 1.20", f: "Winllx 1.20.exe" },
-    { n: "Winllx 1.22", f: "Winllx 1.22.exe" },
-    { n: "Winllx 1.23", f: "Winllx 1.23.exe" },
-    { n: "Winllx 1.390", f: "Winllx 1.390.exe" },
-    { n: "Winllx 1.40", f: "Winllx 1.40.exe" },
-    { n: "Winllx2.0", f: "Winllx2.0.exe" },
-    { n: "Winllx2.5", f: "Winllx2.5.exe" },
-    { n: "Winllx2.8", f: "Winllx2.8.exe" },
-    { n: "Winllx3.0", f: "Winllx3.0.exe" },
-    { n: "Winllx4.7", f: "Winllx4.7.exe" }
-  ];
-
-  var SB3_FILES = [
-    { n: "Winllx 1.10", f: "Winllx 1.10.sb3" },
-    { n: "Winllx 1.100", f: "Winllx 1.100 .sb3" },
-    { n: "Winllx 1.1000", f: "Winllx 1.1000.sb3" },
-    { n: "Winllx 1.1001", f: "Winllx 1.1001.sb3" },
-    { n: "Winllx 1.11", f: "Winllx 1.11.sb3" },
-    { n: "Winllx 1.12.0", f: "Winllx 1.12.0.sb3" },
-    { n: "Winllx 1.12.98", f: "Winllx 1.12.98.sb3" },
-    { n: "Winllx 1.12", f: "Winllx 1.12.sb3" },
-    { n: "Winllx 1.15.35", f: "Winllx 1.15.35.sb3" },
-    { n: "Winllx 1.15.55", f: "Winllx 1.15.55.sb3" },
-    { n: "Winllx 1.15", f: "Winllx 1.15.sb3" },
-    { n: "Winllx 1.20", f: "Winllx 1.20.sb3" },
-    { n: "Winllx 1.21", f: "Winllx 1.21.sb3" },
-    { n: "Winllx 1.22", f: "Winllx 1.22.sb3" },
-    { n: "Winllx 1.23", f: "Winllx 1.23.sb3" },
-    { n: "Winllx 1.36", f: "Winllx 1.36.sb3" },
-    { n: "Winllx 1.390", f: "Winllx 1.390.sb3" },
-    { n: "Winllx 1.40", f: "Winllx 1.40.sb3" },
-    { n: "Winllx2.0", f: "Winllx2.0.sb3" },
-    { n: "Winllx2.5", f: "Winllx2.5.sb3" },
-    { n: "Winllx2.8", f: "Winllx2.8.sb3" },
-    { n: "Winllx3.0", f: "Winllx3.0.sb3" },
-    { n: "Winllx4.0", f: "Winllx4.0.sb3" },
-    { n: "Winllx4.5", f: "Winllx4.5.sb3" },
-    { n: "Winllx4.7", f: "Winllx4.7.sb3" },
-    { n: "Winllx5.0", f: "Winllx5.0.sb3" },
-    { n: "Winllx5.1", f: "Winllx5.1.sb3" }
-  ];
-
-  var META = {
-    java: {
-      subs: [
-        { key: "jar", label: "可运行 jar", desc: "WinLLx Java 各历史版本下载 · 已编译完成，下载后执行 java -jar 运行" },
-        { key: "src", label: "源码", desc: "WinLLx Java 源码包 · 已剔除构建产物与缓存" }
-      ]
-    },
-    graphic: {
-      subs: [
-        { key: "app", label: "应用版 (.exe)", desc: "WinLLx 图形化应用版 · 下载后可直接运行" },
-        { key: "code", label: "代码版 (.sb3)", desc: "WinLLx 图形化代码版 · 需用 Scratch 打开编辑" }
-      ]
-    }
-  };
-
-  var state = { cat: "java", sub: "jar" };
-
-  var ICON_DL =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
-    'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/>' +
-    '<path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>';
-
-  function toUrl(path) {
-    return BASE + path.split("/").map(function (seg) {
-      return encodeURIComponent(seg);
-    }).join("/");
-  }
-
-  function buildItems() {
-    var items = [];
-    if (state.cat === "java") {
-      var isJar = state.sub === "jar";
-      var dir = isJar ? JAR_DIR : SRC_DIR;
-      var ext = isJar ? ".jar" : ".zip";
-      JAVA_VERSIONS.forEach(function (v) {
-        items.push({ ver: v, path: dir + "/" + v + ext, kind: isJar ? "JAR" : "ZIP" });
-      });
-    } else if (state.sub === "app") {
-      EXE_FILES.forEach(function (it) {
-        items.push({ ver: it.n, path: EXE_DIR + "/" + it.f, kind: "EXE" });
-      });
-    } else {
-      SB3_FILES.forEach(function (it) {
-        items.push({ ver: it.n, path: SB3_DIR + "/" + it.f, kind: "SB3" });
-      });
-    }
-    return items.reverse();
-  }
-
-  var chipsBox = document.getElementById("chips");
-  var noticeBox = document.getElementById("noticeBox");
-  var verList = document.getElementById("verList");
-  var dlDesc = document.getElementById("dlDesc");
-  var countEl = document.getElementById("count");
-  var catTabs = Array.prototype.slice.call(document.querySelectorAll(".dl-tab"));
-
-  catTabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      state.cat = tab.dataset.cat;
-      state.sub = META[state.cat].subs[0].key;
-      catTabs.forEach(function (t) { t.classList.toggle("active", t === tab); });
-      renderWinllx();
-    });
-  });
-
-  chipsBox.addEventListener("click", function (e) {
-    var btn = e.target.closest ? e.target.closest(".chip") : null;
-    if (!btn) return;
-    state.sub = btn.dataset.sub;
-    renderWinllx();
-  });
-
-  function renderWinllx() {
-    var meta = META[state.cat];
-    var items = buildItems();
-    var sub = meta.subs.filter(function (s) { return s.key === state.sub; })[0];
-
-    dlDesc.textContent = sub ? sub.desc : "";
-    countEl.textContent = "共 " + items.length + " 个版本";
-
-    chipsBox.innerHTML = meta.subs.map(function (s) {
-      return '<button class="chip' + (s.key === state.sub ? " active" : "") +
-             '" type="button" data-sub="' + s.key + '">' + esc(s.label) + "</button>";
-    }).join("");
-
-    var needRt = state.cat === "java" && items.some(function (it) { return needRuntime(it.ver); });
-    if (needRt) {
-      noticeBox.innerHTML = state.sub === "src"
-        ? '<div class="notice"><div>WinLLx <b>3.0.0 / 3.0.1 / 3.0.2</b> 的源码需要 JetBrains Runtime（含 JCEF 与 javac）才能编译，' +
-          "普通 JDK 编译不出来 —— 可点卡片上的「运行环境」下载完整包。<b>2.x 版本不受影响</b>。</div></div>"
-        : '<div class="notice"><div>WinLLx <b>3.0.0 / 3.0.1 / 3.0.2</b> 是用 JetBrains Runtime（含 JCEF 浏览器内核）编译的，' +
-          "普通 JDK 无法运行，因此这几个版本直接提供 <b>完整包</b>（已内含运行环境，约 270MB）：" +
-          "解压后双击 <code>run.bat</code> 即可运行。若你已有运行环境，也可点卡片上的「仅 jar」只下 jar。" +
-          "<b>2.x 版本不需要</b>完整包。</div></div>";
-    } else {
-      noticeBox.innerHTML = "";
-    }
-
-    verList.innerHTML = items.map(function (it, i) {
-      var isLatest = i === 0;
-      var delay = Math.min(i * 22, 320);
-      var isRt = state.cat === "java" && needRuntime(it.ver);
-      var isFull = isRt && state.sub === "jar";
-      var href = isFull ? fullPkgUrl(it.ver) : toUrl(it.path);
-      var mini = "";
-      if (isRt) {
-        mini = isFull
-          ? '<a class="v-mini" href="' + esc(toUrl(it.path)) + '" download>仅 jar</a>'
-          : '<a class="v-mini" href="' + esc(fullPkgUrl(it.ver)) + '" target="_blank" rel="noopener">运行环境</a>';
-      }
-      return (
-        '<div class="v-card" style="animation-delay:' + delay + 'ms">' +
-          '<div class="v-info">' +
-            '<div class="v-ver">' + esc(it.ver) +
-              (isLatest ? '<span class="v-tag">最新</span>' : "") +
-            '</div>' +
-            '<div class="v-meta">' +
-              '<span class="v-kind">' + esc(isFull ? "完整包" : it.kind) + '</span>' +
-              mini +
-            '</div>' +
-          '</div>' +
-          '<a class="v-dl" href="' + esc(href) + '"' +
-            (isFull ? ' target="_blank" rel="noopener"' : " download") + ">" +
-            "下载" + ICON_DL +
-          '</a>' +
-        '</div>'
-      );
-    }).join("");
-  }
-
-  renderWinllx();
-
-  /* ================= 熙言熙语 ================= */
-  var XI_DATA = [
-    { text: "无人机", note: "六菌稀看到无人机时的感叹" },
-    { text: "火了头", note: "你咋听话的，我说的火车头" },
-    { text: "威廉", note: "六菌稀代号" },
-    { text: "西楼调侃室", note: "行政楼六菌稀住处" },
-    { text: "我仓库没内存了", note: "一局搜打撤结束后对炸仓的感叹" },
-    { text: "这么有", note: "你咋听话的，我说的这么有钱" },
-    { text: "这么水", note: "你会听话吗，我说的地上这么多水" },
-    { text: "你咋听话的", note: "反串" },
-    { text: "你会听话吗", note: "反串" },
-    { text: "一佛大尊", note: "六菌稀看到肉墩子和傻篮子时对他们的描述，原为两佛大尊" },
-    { text: "接水去接水去 / 上厕所去", note: "威廉被串哭的预兆" },
-    { text: "这个赵px也是叫起来接着睡啊", note: "关于上课睡觉的讨论威廉发言，可信度为滚木\n威廉被戳穿后：我说的是之前李晗课...（发动鬼脑）" },
-    { text: "爱几把干啥干啥，你妈死了", note: "威廉睡觉场景", to: "sleep" }
-  ];
-
-  var xiGrid = document.getElementById("xiGrid");
-  var xiCount = document.getElementById("xiCount");
-  var overlay = document.getElementById("overlay");
-  var modalMain = document.getElementById("modalMain");
-  var modalNote = document.getElementById("modalNote");
-  var closeBtn = document.getElementById("closeBtn");
-
-  xiCount.textContent = "共 " + XI_DATA.length + " 条";
-
-  XI_DATA.forEach(function (item, i) {
-    var card = document.createElement("div");
-    card.className = "xi-card";
-    card.setAttribute("role", "button");
-    card.setAttribute("tabindex", "0");
-    card.style.animationDelay = Math.min(i * 26, 300) + "ms";
-    card.innerHTML = "<span>" + esc(item.text) + "</span>" +
-                     '<span class="hint">' + (item.to ? "点击查看场景" : "点击查看注释") + "</span>";
-
-    card.addEventListener("click", function () { openXi(item); });
-    card.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openXi(item);
-      }
-    });
-
-    xiGrid.appendChild(card);
-  });
-
-  function openXi(item) {
-    if (item.to) { closeXi(); show(item.to); return; }
-    modalMain.textContent = item.text;
-    modalNote.textContent = item.note;
-    overlay.classList.add("show");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeXi() {
-    overlay.classList.remove("show");
-    document.body.style.overflow = "";
-  }
-
-  closeBtn.addEventListener("click", closeXi);
-  overlay.addEventListener("click", function (e) {
-    if (e.target === overlay) closeXi();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeXi();
-  });
-
-  /* ================= 玻璃高光跟随 ================= */
-  Array.prototype.forEach.call(document.querySelectorAll("[data-sheen]"), function (host) {
-    var glass = host.querySelector(".glass") || host;
-    host.addEventListener("pointermove", function (e) {
-      var r = host.getBoundingClientRect();
-      glass.style.setProperty("--gx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-      glass.style.setProperty("--gy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
-    }, { passive: true });
-  });
-
-  /* ================= 背景视差 ================= */
-  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"))
-    .map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
-
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && wraps.length) {
-    var mx = 0, my = 0, cx = 0, cy = 0;
-
-    window.addEventListener("pointermove", function (e) {
-      mx = e.clientX / window.innerWidth - 0.5;
-      my = e.clientY / window.innerHeight - 0.5;
-    }, { passive: true });
-
-    (function loop() {
-      cx += (mx - cx) * 0.045;
-      cy += (my - cy) * 0.045;
-      wraps.forEach(function (w) {
-        w.el.style.transform =
-          "translate3d(" + (cx * w.depth).toFixed(2) + "px, " +
-          (cy * w.depth).toFixed(2) + "px, 0)";
-      });
-      requestAnimationFrame(loop);
-    })();
-  }
-})();
-</script>
-</body>
-</html>
+    
