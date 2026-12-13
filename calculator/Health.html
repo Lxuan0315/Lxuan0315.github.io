@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>健康指标计算器 · BMI / BMR / 饮水量 / 体脂率 / 预产期</title>
+<style>
+  :root{
+    --ink:#16202f;
+    --muted:#6b7a90;
+    --line:#e4eaf3;
+    --brand:#0f9b8e;
+    --brand2:#3b82f6;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1000px 520px at 8% -8%, #d9f4f0 0%, transparent 60%),
+      radial-gradient(900px 480px at 95% 0%, #e2e9ff 0%, transparent 62%),
+      #f5f8fc;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:32px 18px 64px;}
+
+  /* ---------- 头部 ---------- */
+  .hero{text-align:center;margin-bottom:26px;}
+  .hero h1{
+    font-size:clamp(24px,4vw,32px);
+    margin:0 0 8px;letter-spacing:-.5px;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .hero h1 .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    box-shadow:0 0 0 5px rgba(15,155,142,.14);
+  }
+  .hero .sub{margin:0;color:var(--muted);font-size:14px;letter-spacing:.5px;}
+  .note{
+    margin:16px auto 0;max-width:760px;text-align:left;
+    font-size:13px;line-height:1.65;color:#8a5a00;
+    background:#fff9e9;border:1px solid #ffe6b0;
+    padding:12px 16px;border-radius:14px;
+  }
+
+  /* ---------- 卡片布局 ---------- */
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+  .span2{grid-column:span 2;}
+  @media(max-width:860px){
+    .cards{grid-template-columns:1fr;}
+    .span2{grid-column:span 1;}
+  }
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px 22px;
+    box-shadow:0 10px 30px -18px rgba(22,32,47,.28);
+  }
+  .card h2{
+    font-size:16px;margin:0 0 16px;font-weight:700;
+    display:flex;align-items:center;gap:9px;
+  }
+  .card h2 .num{
+    display:inline-grid;place-items:center;width:22px;height:22px;flex:none;
+    border-radius:7px;color:#fff;font-size:12px;font-weight:700;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+  }
+
+  /* ---------- 表单 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:14px;}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .field label{font-size:12.5px;color:var(--muted);font-weight:600;}
+  input[type=number],input[type=date]{
+    width:100%;padding:10px 12px;font-size:15px;color:var(--ink);
+    border:1.5px solid #dde5f0;border-radius:11px;background:#fbfcfe;
+    outline:none;transition:.18s;font-family:inherit;
+  }
+  input:hover{border-color:#c9d6e6;}
+  input:focus{
+    border-color:var(--brand);background:#fff;
+    box-shadow:0 0 0 3px rgba(15,155,142,.13);
+  }
+  .segmented{display:flex;gap:4px;background:#eef2f8;border-radius:11px;padding:4px;}
+  .segmented label{flex:1;cursor:pointer;}
+  .segmented input{position:absolute;opacity:0;pointer-events:none;}
+  .segmented span{
+    display:block;text-align:center;padding:8px 0;border-radius:8px;
+    font-size:14px;font-weight:600;color:var(--muted);transition:.18s;
+  }
+  .segmented input:checked + span{
+    background:#fff;color:var(--brand);box-shadow:0 1px 5px rgba(22,32,47,.13);
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- 结果展示 ---------- */
+  .result-row{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px;flex-wrap:wrap;}
+  .big{
+    font-size:40px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;
+    font-variant-numeric:tabular-nums;
+  }
+  .big.date{font-size:22px;letter-spacing:0;line-height:1.4;}
+  .unit{color:var(--muted);font-size:13.5px;font-weight:600;}
+  .tag{
+    margin-left:auto;padding:5px 13px;border-radius:99px;font-size:13px;font-weight:700;
+    background:#eef2f8;color:var(--muted);white-space:nowrap;
+  }
+  .tag.ok{background:#e6f8ea;color:#1f8a33;}
+  .tag.low{background:#e7f2ff;color:#1c6fd0;}
+  .tag.warn{background:#fff5e0;color:#b87400;}
+  .tag.bad{background:#ffe9e9;color:#c92a2a;}
+
+  .hint{font-size:13px;line-height:1.7;color:var(--muted);margin:10px 0 0;}
+  .hint b{color:var(--ink);}
+
+  /* ---------- BMI 色带 ---------- */
+  .bar-wrap{position:relative;margin:20px 0 14px;padding-top:2px;}
+  .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;}
+  .bar i{display:block;height:100%;}
+  .bar i:nth-child(1){width:20.4545%;background:#74c0fc;}
+  .bar i:nth-child(2){width:25%;background:#51cf66;}
+  .bar i:nth-child(3){width:18.1818%;background:#ffd43b;}
+  .bar i:nth-child(4){width:36.3637%;background:#ff8787;}
+  .marker{
+    position:absolute;top:50%;left:0;transform:translate(-50%,-50%);
+    width:16px;height:16px;border-radius:50%;background:#16202f;
+    border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(22,32,47,.35);
+    transition:left .28s cubic-bezier(.4,1.4,.6,1),opacity .2s;opacity:0;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend em{width:9px;height:9px;border-radius:3px;display:inline-block;font-style:normal;}
+
+  /* ---------- TDEE 列表 ---------- */
+  .tdee-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  .tdee-row{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:9px 13px;background:#f7fafc;border-radius:11px;font-size:14px;
+  }
+  .tdee-name{font-weight:600;}
+  .tdee-name em{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .tdee-val{font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+  /* ---------- 水杯 ---------- */
+  .cups{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:14px;font-size:19px;line-height:1;}
+  .cup-label{font-size:12.5px;color:var(--muted);margin-left:6px;font-weight:600;}
+  .cup-more{font-size:12.5px;color:var(--brand);font-weight:700;margin-left:2px;}
+
+  /* ---------- 键值行 ---------- */
+  .kv-list{margin-top:14px;}
+  .kv{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;
+  }
+  .kv:last-child{border-bottom:none;}
+  .kv span{color:var(--muted);font-size:13px;flex:none;}
+  .kv b{text-align:right;font-weight:700;}
+
+  .progress{height:9px;border-radius:99px;background:#eef2f8;overflow:hidden;margin-top:14px;}
+  .progress > i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#f783ac,#f06595);
+    transition:width .35s ease;
+  }
+
+  footer{
+    margin-top:34px;text-align:center;font-size:12px;line-height:1.9;color:#93a1b5;
+  }
+  footer b{color:#6b7a90;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1><span class="dot"></span>健康指标计算器</h1>
+    <p class="sub">BMI · 基础代谢 · 每日饮水 · 体脂率 · 预产期</p>
+    <div class="note">
+      ⚠️ 本页面全部结果由公开公式推算，仅供健康参考，<b>不构成任何医疗诊断、治疗或营养建议</b>。
+      孕妇、儿童青少年、运动员、老年人及患病人群的评估标准不同，请以专业医生意见为准。
+    </div>
+  </header>
+
+  <div class="cards">
+
+    <!-- ① 基础信息 -->
+    <section class="card span2">
+      <h2><span class="num">1</span>基础信息</h2>
+      <div class="grid">
+        <div class="field">
+          <label>性别</label>
+          <div class="segmented">
+            <label><input type="radio" name="sex" value="male" checked><span>男</span></label>
+            <label><input type="radio" name="sex" value="female"><span>女</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="age">年龄（岁）</label>
+          <input id="age" type="number" inputmode="decimal" min="1" max="120" value="28">
+        </div>
+        <div class="field">
+          <label for="height">身高（cm）</label>
+          <input id="height" type="number" inputmode="decimal" min="50" max="250" step="0.1" value="172">
+        </div>
+        <div class="field">
+          <label for="weight">体重（kg）</label>
+          <input id="weight" type="number" inputmode="decimal" min="10" max="300" step="0.1" value="65">
+        </div>
+      </div>
+    </section>
+
+    <!-- ② BMI -->
+    <section class="card">
+      <h2><span class="num">2</span>BMI 身体质量指数</h2>
+      <div class="result-row">
+        <div class="big" id="bmiValue">--</div>
+        <span class="unit">kg/m²</span>
+        <span class="tag" id="bmiTag">待输入</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar"><i></i><i></i><i></i><i></i></div>
+        <div class="marker" id="bmiMarker"></div>
+      </div>
+      <div class="legend">
+        <span><em style="background:#74c0fc"></em>偏瘦 &lt;18.5</span>
+        <span><em style="background:#51cf66"></em>正常 18.5–23.9</span>
+        <span><em style="background:#ffd43b"></em>超重 24–27.9</span>
+        <span><em style="background:#ff8787"></em>肥胖 ≥28</span>
+      </div>
+      <p class="hint" id="bmiHint">请输入有效的身高和体重。</p>
+    </section>
+
+    <!-- ③ BMR -->
+    <section class="card">
+      <h2><span class="num">3</span>基础代谢率 BMR</h2>
+      <div class="result-row">
+        <div class="big" id="bmrValue">--</div>
+        <span class="unit">kcal / 天</span>
+      </div>
+      <p class="hint">Mifflin-St Jeor 公式估算的每日静息消耗，下方为按活动量推算的每日总消耗（TDEE）。</p>
+      <div class="tdee-list" id="tdeeList"></div>
+    </section>
+
+    <!-- ④ 饮水量 -->
+    <section class="card">
+      <h2><span class="num">4</span>每日饮水量估算</h2>
+      <div class="field" style="max-width:240px">
+        <label for="exercise">今日运动时长（分钟）</label>
+        <input id="exercise" type="number" inputmode="decimal" min="0" max="600" value="30">
+      </div>
+      <div class="result-row" style="margin-top:14px">
+        <div class="big" id="waterValue">--</div>
+        <span class="unit">ml / 天</span>
+      </div>
+      <p class="hint" id="waterHint">请输入体重。</p>
+      <div class="cups" id="cups"></div>
+    </section>
+
+    <!-- ⑤ 体脂率 -->
+    <section class="card">
+      <h2><span class="num">5</span>体脂率估算（美国海军公式）</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="waist">腰围（cm）</label>
+          <input id="waist" type="number" inputmode="decimal" min="30" max="200" step="0.1" value="82">
+        </div>
+        <div class="field">
+          <label for="neck">颈围（cm）</label>
+          <input id="neck" type="number" inputmode="decimal" min="20" max="80" step="0.1" value="38">
+        </div>
+        <div class="field female-only hidden">
+          <label for="hip">臀围（cm）</label>
+          <input id="hip" type="number" inputmode="decimal" min="40" max="200" step="0.1" value="95">
+        </div>
+      </div>
+      <div class="result-row" style="margin-top:16px">
+        <div class="big" id="bfValue">--</div>
+        <span class="unit">%</span>
+        <span class="tag" id="bfTag">待输入</span>
+      </div>
+      <p class="hint" id="bfHint">请输入腰围与颈围（女性还需臀围）。</p>
+    </section>
+
+    <!-- ⑥ 预产期 -->
+    <section class="card">
+      <h2><span class="num">6</span>预产期推算</h2>
+      <div class="field" style="max-width:240px">
+        <label for="lmp">末次月经第一天</label>
+        <input id="lmp" type="date">
+      </div>
+      <div class="result-row" style="margin-top:16px">
+        <div class="big date" id="eddValue">--</div>
+      </div>
+      <div class="kv-list" id="pregInfo">
+        <p class="hint" style="margin:0">选择日期后，按 Naegele 法则（+280 天）推算预产期。</p>
+      </div>
+      <div class="progress" id="pregProgressWrap" style="display:none">
+        <i id="pregProgress"></i>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    公式来源：中国成人 BMI 标准（WS/T 428）· Mifflin-St Jeor 方程 · 美国海军体脂公式 · Naegele 法则<br>
+    <b>本工具不存储任何数据，所有计算均在浏览器本地完成。</b>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ========== 工具函数 ========== */
+  const $ = id => document.getElementById(id);
+  const num = id => {
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) ? v : NaN;
+  };
+  const getSex = () => document.querySelector('input[name="sex"]:checked').value;
+  const fmtDate = d => {
+    const wk = ['日','一','二','三','四','五','六'][d.getDay()];
+    return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日（周${wk}）`;
+  };
+
+  /* ========== 活动系数 ========== */
+  const ACTIVITY = [
+    { name: '久坐不动', desc: '几乎不运动 / 办公室工作', f: 1.2 },
+    { name: '轻度活动', desc: '每周运动 1–3 次',        f: 1.375 },
+    { name: '中度活动', desc: '每周运动 3–5 次',        f: 1.55 },
+    { name: '高度活动', desc: '每周运动 6–7 次',        f: 1.725 },
+    { name: '极高活动', desc: '体力劳动 / 每天两练',    f: 1.9 }
+  ];
+
+  /* ========== ① 性别相关字段显隐 ========== */
+  function updateFemaleFields() {
+    const isFemale = getSex() === 'female';
+    document.querySelectorAll('.female-only').forEach(el => {
+      el.classList.toggle('hidden', !isFemale);
+    });
+  }
+
+  /* ========== ② BMI ========== */
+  function bmiCat(bmi) {
+    if (bmi < 18.5) return { name: '偏瘦', cls: 'low'  };
+    if (bmi < 24)   return { name: '正常', cls: 'ok'   };
+    if (bmi < 28)   return { name: '超重', cls: 'warn' };
+    return             { name: '肥胖', cls: 'bad'  };
+  }
+
+  function updateBMI() {
+    const h = num('height'), w = num('weight');
+    const valEl = $('bmiValue'), tagEl = $('bmiTag'),
+          hintEl = $('bmiHint'), marker = $('bmiMarker');
+
+    if (!(h > 0) || !(w > 0)) {
+      valEl.textContent = '--';
+      tagEl.textContent = '待输入';
+      tagEl.className = 'tag';
+      hintEl.textContent = '请输入有效的身高和体重。';
+      marker.style.opacity = '0';
+      return;
+    }
+
+    const bmi = w / Math.pow(h / 100, 2);
+    const cat = bmiCat(bmi);
+
+    valEl.textContent = bmi.toFixed(1);
+    tagEl.textContent = cat.name;
+    tagEl.className = 'tag ' + cat.cls;
+
+    const lo = 18.5 * Math.pow(h / 100, 2);
+    const hi = 23.9 * Math.pow(h / 100, 2);
+    hintEl.innerHTML =
+      `按中国成人标准，BMI 18.5 ~ 23.9 属正常范围。<br>` +
+      `对应你身高的健康体重区间约 <b>${lo.toFixed(1)} ~ ${hi.toFixed(1)} kg</b>。`;
+
+    // 色带范围 14 ~ 36
+    const pct = Math.min(100, Math.max(0, (bmi - 14) / 22 * 100));
+    marker.style.opacity = '1';
+    marker.style.left = pct + '%';
+  }
+
+  /* ========== ③ BMR / TDEE ========== */
+  function updateBMR() {
+    const h = num('height'), w = num('weight'), a = num('age');
+    const isMale = getSex() === 'male';
+    const valEl = $('bmrValue'), listEl = $('tdeeList');
+
+    if (!(h > 0) || !(w > 0) || !(a > 0)) {
+      valEl.textContent = '--';
+      listEl.innerHTML = '<div class="tdee-row" style="color:#93a1b5">请先填写年龄、身高、体重。</div>';
+      return;
+    }
+
+    // Mifflin-St Jeor
+    const bmr = 10 * w + 6.25 * h - 5 * a + (isMale ? 5 : -161);
+    valEl.textContent = Math.round(bmr);
+
+    listEl.innerHTML = ACTIVITY.map(item => `
+      <div class="tdee-row">
+        <span class="tdee-name">${item.name}<em>${item.desc}</em></span>
+        <span class="tdee-val">${Math.round(bmr * item.f)} kcal</span>
+      </div>
+    `).join('');
+  }
+
+  /* ========== ④ 饮水量 ========== */
+  function updateWater() {
+    const w = num('weight');
+    const exRaw = num('exercise');
+    const exMin = Number.isFinite(exRaw) && exRaw > 0 ? exRaw : 0;
+
+    const valEl = $('waterValue'), hintEl = $('waterHint'), cupsEl = $('cups');
+
+    if (!(w > 0)) {
+      valEl.textContent = '--';
+      hintEl.textContent = '请输入体重。';
+      cupsEl.innerHTML = '';
+      return;
+    }
+
+    const base = w * 35;                    // 35 ml / kg
+    const extra = (exMin / 30) * 400;       // 每 30 分钟运动约 +400 ml
+    const total = Math.round((base + extra) / 50) * 50;
+
+    valEl.textContent = total;
+    hintEl.innerHTML =
+      `基础需水量 ≈ 体重 × 35 ml = <b>${Math.round(base)} ml</b>；` +
+      `运动 ${exMin} 分钟额外补充 ≈ <b>${Math.round(extra)} ml</b>。<br>` +
+      `约合 <b>${(total / 1000).toFixed(1)} L</b>，建议少量多次、均匀饮用。`;
+
+    const cups = Math.round(total / 250);
+    const shown = Math.min(cups, 12);
+    let html = '🥛'.repeat(shown);
+    if (cups > 12) html += `<span class="cup-more">+${cups - 12}</span>`;
+    html += `<span class="cup-label">≈ ${cups} 杯（250 ml / 杯）</span>`;
+    cupsEl.innerHTML = html;
+  }
+
+  /* ========== ⑤ 体脂率 ========== */
+  function bfCat(bf, isMale) {
+    if (isMale) {
+      if (bf < 6)  return { name: '偏低',   cls: 'low'  };
+      if (bf < 14) return { name: '运动员型', cls: 'ok' };
+      if (bf < 18) return { name: '健康',   cls: 'ok'   };
+      if (bf < 25) return { name: '可接受', cls: 'warn' };
+      return            { name: '偏高',   cls: 'bad'  };
+    } else {
+      if (bf < 14) return { name: '偏低',   cls: 'low'  };
+      if (bf < 21) return { name: '运动员型', cls: 'ok' };
+      if (bf < 25) return { name: '健康',   cls: 'ok'   };
+      if (bf < 32) return { name: '可接受', cls: 'warn' };
+      return            { name: '偏高',   cls: 'bad'  };
+    }
+  }
+
+  function updateBodyFat() {
+    const isMale = getSex() === 'male';
+    const h = num('height'), waist = num('waist'), neck = num('neck'), hip = num('hip');
+    const valEl = $('bfValue'), tagEl = $('bfTag'), hintEl = $('bfHint');
+
+    const reset = msg => {
+      valEl.textContent = '--';
+      tagEl.textContent = '待输入';
+      tagEl.className = 'tag';
+      hintEl.textContent = msg;
+    };
+
+    if (!(h > 0))                return reset('请先在上方填写身高。');
+    if (!(waist > 0) || !(neck > 0)) return reset('请输入腰围与颈围（女性还需臀围）。');
+    if (!isMale && !(hip > 0))   return reset('女性需要额外填写臀围。');
+
+    const hIn = h / 2.54;
+    const wIn = waist / 2.54;
+    const nIn = neck / 2.54;
+
+    let bf;
+    if (isMale) {
+      const d = wIn - nIn;
+      if (d <= 0) return reset('腰围需大于颈围，请检查输入。');
+      bf = 495 / (1.0324 - 0.19077 * Math.log10(d) + 0.15456 * Math.log10(hIn)) - 450;
+    } else {
+      const hipIn = hip / 2.54;
+      const d = wIn + hipIn - nIn;
+      if (d <= 0) return reset('腰围 + 臀围需大于颈围，请检查输入。');
+      bf = 495 / (1.29579 - 0.35004 * Math.log10(d) + 0.22100 * Math.log10(hIn)) - 450;
+    }
+
+    if (!Number.isFinite(bf) || bf <= 0 || bf > 70) {
+      return reset('测量数据超出合理范围，请重新测量。');
+    }
+
+    const cat = bfCat(bf, isMale);
+    valEl.textContent = bf.toFixed(1);
+    tagEl.textContent = cat.name;
+    tagEl.className = 'tag ' + cat.cls;
+
+    let extraTxt = '';
+    const w = num('weight');
+    if (w > 0) {
+      const lbm = w * (1 - bf / 100);
+      extraTxt = `<br>去脂体重（瘦体重）≈ <b>${lbm.toFixed(1)} kg</b>。`;
+    }
+
+    hintEl.innerHTML =
+      `测量位置：腰围取肚脐水平（女性取腰部最细处），颈围取喉结下方。<br>` +
+      `公式估算误差约 ±3~5%，仅作趋势参考。${extraTxt}`;
+  }
+
+  /* ========== ⑥ 预产期 ========== */
+  function updateEDD() {
+    const v = $('lmp').value;
+    const out = $('eddValue'), info = $('pregInfo'),
+          wrap = $('pregProgressWrap'), bar = $('pregProgress');
+
+    if (!v) {
+      out.textContent = '--';
+      info.innerHTML = '<p class="hint" style="margin:0">选择日期后，按 Naegele 法则（+280 天）推算预产期。</p>';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    const lmp = new Date(v + 'T00:00:00');
+    if (isNaN(lmp.getTime())) {
+      out.textContent = '--';
+      info.innerHTML = '<p class="hint" style="margin:0">日期格式有误，请重新选择。</p>';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    const EDD = new Date(lmp.getTime() + 280 * 86400000);
+    out.textContent = fmtDate(EDD);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const gest = Math.round((today - lmp) / 86400000);
+
+    if (gest < 0) {
+      info.innerHTML = '<p class="hint" style="margin:0">所选日期在今天之后，请检查输入。</p>';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    const weeks = Math.floor(gest / 7);
+    const days = gest % 7;
+    const phase = gest < 14 * 7 ? '孕早期（0–13 周）'
+                : gest < 28 * 7 ? '孕中期（14–27 周）'
+                : '孕晚期（28 周及以后）';
+    const left = Math.round((EDD - today) / 86400000);
+
+    let leftTxt;
+    if (left > 0)      leftTxt = `还有 <b>${left}</b> 天`;
+    else if (left === 0) leftTxt = '就是今天 🎉';
+    else               leftTxt = `已超过 <b>${-left}</b> 天，请及时就医评估`;
+
+    info.innerHTML = `
+      <div class="kv"><span>当前孕周</span><b>${weeks} 周 ${days} 天</b></div>
+      <div class="kv"><span>孕期阶段</span><b>${phase}</b></div>
+      <div class="kv"><span>距预产期</span><b>${leftTxt}</b></div>
+    `;
+
+    wrap.style.display = 'block';
+    bar.style.width = Math.min(100, Math.max(0, gest / 280 * 100)).toFixed(1) + '%';
+  }
+
+  /* ========== 总更新 ========== */
+  function updateAll() {
+    updateFemaleFields();
+    updateBMI();
+    updateBMR();
+    updateWater();
+    updateBodyFat();
+    updateEDD();
+  }
+
+  /* ========== 事件绑定 ========== */
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', updateAll);
+    el.addEventListener('change', updateAll);
+  });
+
+  // 初始化
+  updateAll();
+})();
+</script>
+</body>
+</html>
