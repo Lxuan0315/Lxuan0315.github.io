@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 工程计算器</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --field-bg:rgba(255,255,255,.45);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ok:#2f8f5b; --danger:#c0392b; --warn:#b26a00;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --field-bg:rgba(255,255,255,.05);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+    --ok:#6fd39a; --danger:#ff8a80; --warn:#ffc46b;
+    --blob-op:.35;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
+  ::selection{background:rgba(255,178,116,.32)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .app{position:relative; z-index:1; max-width:1480px; margin:0 auto; display:flex; align-items:flex-start; gap:22px; padding:76px 24px 60px;}
+  .sidebar{position:sticky; top:76px; width:240px; flex:0 0 240px; border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .brand{font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--ink); padding:2px 6px 0;}
+  .brand small{display:block; margin-top:3px; font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--ink-2);}
+  .back-btn{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:8px 14px; border-radius:99px; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--glass-hover-bg); border:1px solid var(--glass-border); box-shadow:0 8px 20px -14px rgba(22,21,26,.6); transition:transform .3s var(--ease), background .3s var(--ease);}
+  .back-btn:hover{transform:translateY(-2px); background:var(--active-bg);}
+  .back-btn:active{transform:scale(.97);}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:2px;}
+  .nav-item{display:block; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:500; color:var(--note-ink); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .nav-item:hover{background:var(--glass-hover-bg); color:var(--ink); transform:translateY(-2px);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  .content{flex:1; min-width:0;}
+  .hero{padding:24px 26px; border-radius:24px; margin-bottom:16px;}
+  .hero h1{margin:0; font-size:22px; font-weight:600; letter-spacing:.01em;}
+  .hero p{margin:9px 0 0; font-size:13.5px; color:var(--note-ink); line-height:1.7;}
+  .touch-tip{display:none; margin:0 0 12px; font-size:12.5px; color:var(--ink-2); padding:0 4px;}
+  @media (hover:none),(pointer:coarse){.touch-tip{display:block}}
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0; margin-bottom:16px; scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto; padding:10px 18px; border-radius:99px; font-size:13.5px; font-weight:500; color:var(--note-ink); cursor:pointer; white-space:nowrap; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .tab:hover{color:var(--ink); transform:translateY(-2px);}
+  .tab:active{transform:scale(.97);}
+  .tab.active{background:var(--accent-soft); border-color:transparent; color:var(--accent); font-weight:600; box-shadow:none;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .3s var(--ease);}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); align-items:start;}
+  .card{padding:18px 18px 16px; border-radius:22px; transition:transform .4s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .card:hover{transform:translateY(-2px);}
+  .card h3{margin:0 0 14px; font-size:14.5px; font-weight:600; display:flex; align-items:center; gap:9px; color:var(--ink); letter-spacing:.01em;}
+  .card h3::before{content:""; width:4px; height:15px; border-radius:2px; background:var(--accent); flex:none;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .field{display:flex; flex-direction:column; gap:5px; min-width:0;}
+  .field label{font-size:11.5px; color:var(--ink-2); font-weight:600; letter-spacing:.02em;}
+  .field input,.field select{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-size:13.5px; font-family:inherit; background:var(--field-bg); color:var(--ink); outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease); -webkit-appearance:none; appearance:none; font-variant-numeric:tabular-nums;}
+  .field input:focus,.field select:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  .field select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%); background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%; background-size:4px 4px,4px 4px; background-repeat:no-repeat; padding-right:26px; cursor:pointer;}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  .dual{display:flex; gap:6px;}
+  .dual input{flex:2; min-width:0;}
+  .dual select{flex:1; min-width:0; padding-right:22px;}
+  textarea{width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:10px; font-size:13.5px; font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--field-bg); color:var(--ink); resize:vertical; min-height:58px; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);}
+  textarea:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  .out{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px; display:flex; flex-direction:column; gap:6px;}
+  .rrow{display:flex; justify-content:space-between; gap:12px; font-size:13px; align-items:baseline;}
+  .rrow span{color:var(--ink-2); flex:1;}
+  .rrow b{font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:600; color:var(--accent); text-align:right; font-variant-numeric:tabular-nums;}
+  .rrow b.warn{color:var(--danger); font-family:inherit; font-weight:500; font-size:12.5px; text-align:right;}
+  .rrow b.ok{color:var(--ok);}
+  .hint{margin:10px 0 0; font-size:11.5px; color:var(--ink-2); line-height:1.65;}
+  .foot{text-align:center; font-size:12px; color:var(--ink-2); padding:8px 20px 40px; line-height:1.8; opacity:.9;}
+  @media(max-width:860px){
+    .app{flex-direction:column; padding:64px 14px 40px; gap:14px;}
+    .sidebar{position:static; top:auto; width:100%; flex:none; flex-direction:row; align-items:center; gap:10px; padding:10px 12px; border-radius:20px; overflow-x:auto; scrollbar-width:none;}
+    .sidebar::-webkit-scrollbar{display:none;}
+    .brand{display:none;}
+    .back-btn{flex:0 0 auto; padding:8px 13px;}
+    .nav{flex-direction:row; gap:8px; margin-top:0;}
+    .nav-item{flex:0 0 auto; white-space:nowrap; padding:9px 14px; font-size:13.5px;}
+    .nav-item:hover{transform:none;}
+    .hero{padding:20px; border-radius:20px;}
+    .hero h1{font-size:19px;}
+    .card{padding:16px; border-radius:18px;}
+    .card:hover{transform:none;}
+  }
+  @media (max-width:640px){
+    .theme-fab{top:14px; right:14px; width:38px; height:38px;}
+    .cards{grid-template-columns:1fr;}
+    .grid{grid-template-columns:1fr;}
+    .tab{padding:9px 15px; font-size:13px;}
+  }
+  @media(max-width:420px){.grid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">Lxuan<small>计算器</small></div>
+    <a class="back-btn" href="../../">← 返回主页</a>
+    <nav class="nav">
+      <a class="nav-item" href="./index.html">普通计算器</a>
+      <a class="nav-item" href="./Health.html">健康</a>
+      <a class="nav-item" href="./Pro.html">Pro</a>
+      <a class="nav-item" href="./Finance.html">金融</a>
+      <a class="nav-item" href="./Conversion.html">转换</a>
+      <a class="nav-item" href="./Business.html">商业</a>
+      <a class="nav-item active" href="./Engineering.html">工程</a>
+      <a class="nav-item" href="./Life.html">生活</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <header class="hero glass">
+      <h1>工程计算器 · 本地工具集</h1>
+      <p>电气 / 机械 / 土木 / 流体热学 · 全部在浏览器本地计算，数据不上传</p>
+    </header>
+    <p class="touch-tip">点选下方分类，输入数值即刻计算</p>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-target="p-elec" type="button">电气电子</button>
+      <button class="tab" data-target="p-mech" type="button">机械结构</button>
+      <button class="tab" data-target="p-civil" type="button">土木建筑</button>
+      <button class="tab" data-target="p-fluid" type="button">流体热学</button>
+    </nav>
+
+    <section class="panel active" id="p-elec">
+      <div class="cards">
+        <section class="card glass" id="c-led">
+          <h3>LED 限流电阻</h3>
+          <div class="grid">
+            <div class="field"><label for="led_vs">电源电压 Vs (V)</label><input id="led_vs" type="number" step="any" value="5"></div>
+            <div class="field"><label for="led_vf">LED 正向压降 Vf (V)</label><input id="led_vf" type="number" step="any" value="2"></div>
+            <div class="field"><label for="led_i">工作电流 I (mA)</label><input id="led_i" type="number" step="any" value="20"></div>
+          </div>
+          <div class="out" id="led_out"></div>
+          <p class="hint">R = (Vs − Vf) / I，推荐值取自 E24 系列并向上取整。</p>
+        </section>
+
+        <section class="card glass" id="c-sp">
+          <h3>电阻 / 电容串并联</h3>
+          <div class="field">
+            <label for="sp_vals">数值列表（逗号、空格或换行分隔）</label>
+            <textarea id="sp_vals">100, 220, 470</textarea>
+          </div>
+          <div class="out" id="sp_out"></div>
+          <p class="hint">电阻串联 = 直接相加；电阻并联 = 倒数和的倒数。电容规律正好相反（串联用并联公式，并联用串联公式）。</p>
+        </section>
+
+        <section class="card glass" id="c-rc">
+          <h3>RC 时间常数</h3>
+          <div class="grid">
+            <div class="field"><label for="rc_r">电阻 R</label>
+              <div class="dual">
+                <input id="rc_r" type="number" step="any" value="10">
+                <select id="rc_ru"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="rc_c">电容 C</label>
+              <div class="dual">
+                <input id="rc_c" type="number" step="any" value="100">
+                <select id="rc_cu">
+                  <option value="0.000001" selected>µF</option>
+                  <option value="1">F</option>
+                  <option value="0.001">mF</option>
+                  <option value="1e-9">nF</option>
+                  <option value="1e-12">pF</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="out" id="rc_out"></div>
+          <p class="hint">τ = R × C；充电至 63.2% 用时一个 τ，半衰期 0.693τ，工程上认为 5τ 基本充满。</p>
+        </section>
+
+        <section class="card glass" id="c-db">
+          <h3>分贝 (dB) 转换</h3>
+          <div class="grid">
+            <div class="field"><label for="db_mode">转换类型</label>
+              <select id="db_mode">
+                <option value="v2db">电压/电流比 → dB</option>
+                <option value="p2db">功率比 → dB</option>
+                <option value="db2v">dB → 电压/电流比</option>
+                <option value="db2p">dB → 功率比</option>
+              </select>
+            </div>
+            <div class="field"><label for="db_val">数值</label><input id="db_val" type="number" step="any" value="2"></div>
+          </div>
+          <div class="out" id="db_out"></div>
+          <p class="hint">电压/电流：dB = 20·log₁₀(A)；功率：dB = 10·log₁₀(P)。</p>
+        </section>
+
+        <section class="card glass" id="c-bat">
+          <h3>电池续航估算</h3>
+          <div class="grid">
+            <div class="field"><label for="bat_cap">电池容量 (mAh)</label><input id="bat_cap" type="number" step="any" value="2000"></div>
+            <div class="field"><label for="bat_cur">平均电流 (mA)</label><input id="bat_cur" type="number" step="any" value="100"></div>
+            <div class="field"><label for="bat_eff">可用系数 (%)</label><input id="bat_eff" type="number" step="any" value="85"></div>
+          </div>
+          <div class="out" id="bat_out"></div>
+          <p class="hint">t = 容量 / 电流。实际放电受温度、放电倍率、截止电压影响，可用系数建议 70%~90%。</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel" id="p-mech">
+      <div class="cards">
+        <section class="card glass" id="c-mat">
+          <h3>材料重量计算</h3>
+          <div class="field"><label for="mw_shape">材料形状</label>
+            <select id="mw_shape">
+              <option value="round">圆钢 / 圆棒</option>
+              <option value="square">方钢</option>
+              <option value="pipe">钢管</option>
+              <option value="plate">铝板 / 板材</option>
+            </select>
+          </div>
+          <div class="grid" data-shape="round" style="margin-top:10px">
+            <div class="field"><label for="mw_d">直径 d (mm)</label><input id="mw_d" type="number" step="any" value="20"></div>
+            <div class="field"><label for="mw_L">长度 L (mm)</label><input id="mw_L" type="number" step="any" value="1000"></div>
+          </div>
+          <div class="grid" data-shape="square" style="margin-top:10px">
+            <div class="field"><label for="mw_a">边长 a (mm)</label><input id="mw_a" type="number" step="any" value="20"></div>
+            <div class="field"><label for="mw_L2">长度 L (mm)</label><input id="mw_L2" type="number" step="any" value="1000"></div>
+          </div>
+          <div class="grid" data-shape="pipe" style="margin-top:10px">
+            <div class="field"><label for="mw_D">外径 D (mm)</label><input id="mw_D" type="number" step="any" value="60"></div>
+            <div class="field"><label for="mw_t">壁厚 t (mm)</label><input id="mw_t" type="number" step="any" value="3"></div>
+            <div class="field"><label for="mw_L3">长度 L (mm)</label><input id="mw_L3" type="number" step="any" value="1000"></div>
+          </div>
+          <div class="grid" data-shape="plate" style="margin-top:10px">
+            <div class="field"><label for="mw_pl">长 (mm)</label><input id="mw_pl" type="number" step="any" value="1000"></div>
+            <div class="field"><label for="mw_pw">宽 (mm)</label><input id="mw_pw" type="number" step="any" value="500"></div>
+            <div class="field"><label for="mw_pt">厚 (mm)</label><input id="mw_pt" type="number" step="any" value="5"></div>
+          </div>
+          <div class="grid" style="margin-top:10px">
+            <div class="field"><label for="mw_rho">密度 (g/cm³)</label><input id="mw_rho" type="number" step="any" value="7.85"></div>
+            <div class="field"><label for="mw_qty">数量</label><input id="mw_qty" type="number" step="any" value="1"></div>
+          </div>
+          <div class="out" id="mw_out"></div>
+          <p class="hint">常用密度：碳钢 7.85 · 不锈钢 7.93 · 铝 2.70 · 铜 8.96 · 黄铜 8.50 (g/cm³)</p>
+        </section>
+
+        <section class="card glass" id="c-gear">
+          <h3>齿轮传动比</h3>
+          <div class="grid">
+            <div class="field"><label for="gear_z1">主动轮齿数 z₁ / 直径</label><input id="gear_z1" type="number" step="any" value="20"></div>
+            <div class="field"><label for="gear_z2">从动轮齿数 z₂ / 直径</label><input id="gear_z2" type="number" step="any" value="60"></div>
+            <div class="field"><label for="gear_n1">主动轮转速 (rpm)</label><input id="gear_n1" type="number" step="any" value="1500"></div>
+          </div>
+          <div class="out" id="gear_out"></div>
+          <p class="hint">传动比 i = z₂ / z₁，输出转速 n₂ = n₁ × z₁ / z₂。齿数与直径成正比，二者任填其一即可。</p>
+        </section>
+
+        <section class="card glass" id="c-torque">
+          <h3>扭矩与功率转换</h3>
+          <div class="field"><label for="tq_mode">计算方向</label>
+            <select id="tq_mode">
+              <option value="p2t">功率 + 转速 → 扭矩</option>
+              <option value="t2p">扭矩 + 转速 → 功率</option>
+            </select>
+          </div>
+          <div class="grid" style="margin-top:10px">
+            <div class="field"><label for="tq_p">功率 P (kW)</label><input id="tq_p" type="number" step="any" value="1.5"></div>
+            <div class="field"><label for="tq_t">扭矩 T (N·m)</label><input id="tq_t" type="number" step="any" value="10"></div>
+            <div class="field"><label for="tq_n">转速 n (rpm)</label><input id="tq_n" type="number" step="any" value="1450"></div>
+          </div>
+          <div class="out" id="tq_out"></div>
+          <p class="hint">T(N·m) = 9550 × P(kW) / n(rpm)</p>
+        </section>
+
+        <section class="card glass" id="c-pulley">
+          <h3>皮带轮转速</h3>
+          <div class="grid">
+            <div class="field"><label for="pl_d1">主动轮直径 D₁ (mm)</label><input id="pl_d1" type="number" step="any" value="100"></div>
+            <div class="field"><label for="pl_n1">主动轮转速 n₁ (rpm)</label><input id="pl_n1" type="number" step="any" value="1450"></div>
+            <div class="field"><label for="pl_d2">从动轮直径 D₂ (mm)</label><input id="pl_d2" type="number" step="any" value="250"></div>
+          </div>
+          <div class="out" id="pl_out"></div>
+          <p class="hint">n₁·D₁ = n₂·D₂（忽略打滑），实际传动效率约 95%~98%。</p>
+        </section>
+
+        <section class="card glass" id="c-bearing">
+          <h3>轴承寿命 L10</h3>
+          <div class="grid">
+            <div class="field"><label for="br_c">额定动载荷 C (kN)</label><input id="br_c" type="number" step="any" value="30"></div>
+            <div class="field"><label for="br_p">当量动载荷 P (kN)</label><input id="br_p" type="number" step="any" value="5"></div>
+            <div class="field"><label for="br_n">转速 n (rpm)</label><input id="br_n" type="number" step="any" value="1450"></div>
+          </div>
+          <div class="out" id="br_out"></div>
+          <p class="hint">球轴承 L₁₀ = (C/P)³ × 10⁶ / (60n) 小时。滚子轴承指数取 10/3，寿命会更长。</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel" id="p-civil">
+      <div class="cards">
+        <section class="card glass" id="c-slope">
+          <h3>坡度转换</h3>
+          <div class="grid">
+            <div class="field"><label for="sl_mode">输入类型</label>
+              <select id="sl_mode">
+                <option value="pct">坡度百分比 %</option>
+                <option value="deg">角度 °</option>
+                <option value="ratio">高宽比 1 : x</option>
+              </select>
+            </div>
+            <div class="field"><label for="sl_val">数值</label><input id="sl_val" type="number" step="any" value="10"></div>
+          </div>
+          <div class="out" id="sl_out"></div>
+          <p class="hint">百分比坡度 = 高度差 / 水平距离 × 100%；角度 = arctan(高度差 / 水平距离)。</p>
+        </section>
+
+        <section class="card glass" id="c-concrete">
+          <h3>混凝土体积与配比</h3>
+          <div class="grid">
+            <div class="field"><label for="cc_l">长 (m)</label><input id="cc_l" type="number" step="any" value="5"></div>
+            <div class="field"><label for="cc_w">宽 (m)</label><input id="cc_w" type="number" step="any" value="4"></div>
+            <div class="field"><label for="cc_h">厚 / 高 (m)</label><input id="cc_h" type="number" step="any" value="0.1"></div>
+            <div class="field"><label for="cc_grade">强度等级</label>
+              <select id="cc_grade">
+                <option value="C20">C20</option>
+                <option value="C25" selected>C25</option>
+                <option value="C30">C30</option>
+              </select>
+            </div>
+          </div>
+          <div class="out" id="cc_out"></div>
+          <p class="hint">用量按每立方米混凝土经验配合比估算（非结构设计依据），实际需按配合比报告调整。</p>
+        </section>
+
+        <section class="card glass" id="c-brick">
+          <h3>标准砖块用量</h3>
+          <div class="grid">
+            <div class="field"><label for="bk_area">墙体面积 (m²)</label><input id="bk_area" type="number" step="any" value="20"></div>
+            <div class="field"><label for="bk_thick">墙厚 (mm)</label><input id="bk_thick" type="number" step="any" value="240"></div>
+            <div class="field"><label for="bk_l">砖长 (mm)</label><input id="bk_l" type="number" step="any" value="240"></div>
+            <div class="field"><label for="bk_w">砖宽 (mm)</label><input id="bk_w" type="number" step="any" value="115"></div>
+            <div class="field"><label for="bk_h">砖高 (mm)</label><input id="bk_h" type="number" step="any" value="53"></div>
+            <div class="field"><label for="bk_joint">灰缝 (mm)</label><input id="bk_joint" type="number" step="any" value="10"></div>
+            <div class="field"><label for="bk_loss">损耗率 (%)</label><input id="bk_loss" type="number" step="any" value="3"></div>
+          </div>
+          <div class="out" id="bk_out"></div>
+          <p class="hint">标准砖 240×115×53、灰缝 10mm 时，一砖墙约 128 块/m²，1m³ 砌体约 512 块。</p>
+        </section>
+
+        <section class="card glass" id="c-room">
+          <h3>房间 / 墙面面积</h3>
+          <div class="grid">
+            <div class="field"><label for="rm_l">房间长 (m)</label><input id="rm_l" type="number" step="any" value="5"></div>
+            <div class="field"><label for="rm_w">房间宽 (m)</label><input id="rm_w" type="number" step="any" value="4"></div>
+            <div class="field"><label for="rm_h">层高 (m)</label><input id="rm_h" type="number" step="any" value="2.8"></div>
+            <div class="field"><label for="rm_door">门窗总面积 (m²)</label><input id="rm_door" type="number" step="any" value="4"></div>
+            <div class="field"><label for="rm_rate">涂料涂布率 (m²/L)</label><input id="rm_rate" type="number" step="any" value="10"></div>
+          </div>
+          <div class="out" id="rm_out"></div>
+          <p class="hint">墙面面积 = 2 × (长 + 宽) × 层高 − 门窗面积；涂布率按刷两遍考虑，一般 8~12 m²/L。</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel" id="p-fluid">
+      <div class="cards">
+        <section class="card glass" id="c-pipe">
+          <h3>管道流速 / 流量</h3>
+          <div class="field"><label for="pipe_mode">计算模式</label>
+            <select id="pipe_mode">
+              <option value="v2q">已知流速 → 求流量</option>
+              <option value="q2v">已知流量 → 求流速</option>
+            </select>
+          </div>
+          <div class="grid" style="margin-top:10px">
+            <div class="field"><label for="pipe_d">管道内径 (mm)</label><input id="pipe_d" type="number" step="any" value="50"></div>
+            <div class="field" data-pm="v2q"><label for="pipe_v">流速 (m/s)</label><input id="pipe_v" type="number" step="any" value="1.5"></div>
+            <div class="field" data-pm="q2v"><label for="pipe_q">流量 (m³/h)</label><input id="pipe_q" type="number" step="any" value="10"></div>
+          </div>
+          <div class="out" id="pipe_out"></div>
+          <p class="hint">Q = A × v，A = π·d²/4。注意填写的是内径，不是公称直径 DN。</p>
+        </section>
+
+        <section class="card glass" id="c-duct">
+          <h3>风管 / 风量计算</h3>
+          <div class="grid">
+            <div class="field"><label for="dt_q">风量 Q (m³/h)</label><input id="dt_q" type="number" step="any" value="1000"></div>
+            <div class="field"><label for="dt_v">风速 v (m/s)</label><input id="dt_v" type="number" step="any" value="8"></div>
+            <div class="field"><label for="dt_r">矩形宽高比 (a:b)</label><input id="dt_r" type="number" step="any" value="1"></div>
+          </div>
+          <div class="out" id="dt_out"></div>
+          <p class="hint">A = Q / (3600 × v)。常规送风风速：主管 6~10 m/s，支管 3~6 m/s。</p>
+        </section>
+
+        <section class="card glass" id="c-pressure">
+          <h3>水压计算（静水压）</h3>
+          <div class="grid">
+            <div class="field"><label for="pw_h">液柱高度 h (m)</label><input id="pw_h" type="number" step="any" value="10"></div>
+            <div class="field"><label for="pw_rho">液体密度 (kg/m³)</label><input id="pw_rho" type="number" step="any" value="1000"></div>
+          </div>
+          <div class="out" id="pw_out"></div>
+          <p class="hint">P = ρ·g·h，g 取 9.80665 m/s²。10m 水柱 ≈ 98 kPa ≈ 0.98 bar。</p>
+        </section>
+      </div>
+    </section>
+
+    <p class="foot">所有计算均在本地浏览器完成 · 结果仅供工程估算参考，正式设计请以规范与实测为准</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow", function () { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if (wraps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", function (e) {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+    (function loop() {
+      cx += (mx - cx) * 0.045;
+      cy += (my - cy) * 0.045;
+      wraps.forEach(function (w) {
+        var d = parseFloat(w.dataset.depth || 20);
+        w.style.transform = "translate3d(" + (cx * d).toFixed(2) + "px, " + (cy * d).toFixed(2) + "px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const $ = id => document.getElementById(id);
+
+  function num(id){
+    const el = $(id);
+    if(!el) return null;
+    const v = parseFloat(el.value);
+    return isNaN(v) ? null : v;
+  }
+
+  function fmt(v, d){
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    if (v === 0) return '0';
+    const a = Math.abs(v);
+    if (a >= 1e7 || a < 1e-4) return v.toExponential(3);
+    if (d !== undefined) return v.toFixed(d);
+    return String(parseFloat(v.toPrecision(6)));
+  }
+
+  function fmtTime(s){
+    if (!isFinite(s) || s < 0) return '—';
+    if (s === 0) return '0 s';
+    if (s >= 1) return fmt(s, 4) + ' s';
+    if (s >= 1e-3) return fmt(s * 1e3, 4) + ' ms';
+    if (s >= 1e-6) return fmt(s * 1e6, 4) + ' µs';
+    if (s >= 1e-9) return fmt(s * 1e9, 4) + ' ns';
+    return fmt(s * 1e12, 4) + ' ps';
+  }
+
+  function out(el, rows){
+    el.innerHTML = rows.map(([k, v, c]) =>
+      `<div class="rrow"><span>${k}</span><b class="${c || ''}">${v}</b></div>`
+    ).join('');
+  }
+
+  const WARN = (msg) => [['⚠ 提示', msg, 'warn']];
+
+  const E24 = [1.0,1.1,1.2,1.3,1.5,1.6,1.8,2.0,2.2,2.4,2.7,3.0,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1];
+  function stdResistor(r){
+    if (!(r > 0)) return null;
+    let best = null;
+    for (let k = -1; k <= 7; k++){
+      const m = Math.pow(10, k);
+      for (const b of E24){
+        const v = b * m;
+        if (v >= r - 1e-9 && (best === null || v < best)) best = v;
+      }
+    }
+    return best;
+  }
+  function pickPower(p){
+    const list = [0.125, 0.25, 0.5, 1, 2, 3, 5, 10, 20];
+    for (const x of list) if (x >= p * 2) return fmt(x) + ' W（按 2 倍余量）';
+    return '≥ ' + fmt(p * 2, 2) + ' W';
+  }
+
+  function calcLED(){
+    const vs = num('led_vs'), vf = num('led_vf'), i = num('led_i'), o = $('led_out');
+    if (vs === null || vf === null || i === null) return out(o, WARN('请填写完整的电压与电流'));
+    if (i <= 0) return out(o, WARN('工作电流必须大于 0'));
+    const dV = vs - vf;
+    if (dV <= 0) return out(o, WARN('电源电压必须大于 LED 正向压降'));
+
+    const R = dV / (i / 1000);
+    const std = stdResistor(R);
+    const rows = [];
+    rows.push(['所需电阻值', fmt(R, R < 10 ? 2 : 1) + ' Ω']);
+
+    if (std !== null){
+      rows.push(['推荐标准电阻 (E24)', fmt(std, std < 10 ? 1 : 0) + ' Ω', 'ok']);
+      const iAct = dV / std * 1000;
+      const pAct = dV * dV / std;
+      rows.push(['选用标准电阻后实际电流', fmt(iAct, 2) + ' mA']);
+      rows.push(['电阻实际功耗', fmt(pAct, 4) + ' W']);
+      rows.push(['建议电阻功率规格', pickPower(pAct)]);
+    }
+    rows.push(['目标电流下理论功耗', fmt(dV * i / 1000, 4) + ' W']);
+    out(o, rows);
+  }
+
+  function calcSP(){
+    const raw = $('sp_vals').value;
+    const arr = raw.split(/[\s,;，；\n]+/).map(parseFloat).filter(v => !isNaN(v) && v >= 0);
+    const o = $('sp_out');
+    if (!arr.length) return out(o, WARN('请输入至少一个数值'));
+
+    const sum = arr.reduce((a, b) => a + b, 0);
+    const par = arr.some(v => v === 0) ? 0 : 1 / arr.reduce((a, b) => a + 1 / b, 0);
+    const rows = [
+      ['数值个数', arr.length],
+      ['串联总值', fmt(sum)],
+      ['并联总值', fmt(par)],
+      ['最小 / 最大', fmt(Math.min(...arr)) + ' / ' + fmt(Math.max(...arr))],
+    ];
+    if (arr.length > 1) rows.push(['算术平均', fmt(sum / arr.length)]);
+    if (arr.some(v => v === 0)) rows.push(['提示', '含 0 值，并联结果为短路 0', 'warn']);
+    out(o, rows);
+  }
+
+  function calcRC(){
+    const r = num('rc_r'), ru = parseFloat($('rc_ru').value);
+    const c = num('rc_c'), cu = parseFloat($('rc_cu').value);
+    const o = $('rc_out');
+    if (r === null || c === null || r <= 0 || c <= 0) return out(o, WARN('R 与 C 需为大于 0 的数值'));
+
+    const R = r * ru, C = c * cu;
+    const tau = R * C;
+    const fc = 1 / (2 * Math.PI * R * C);
+    out(o, [
+      ['时间常数 τ = R×C', fmtTime(tau), 'ok'],
+      ['充电至 63.2% 用时', fmtTime(tau)],
+      ['半衰期 t½ = 0.693τ', fmtTime(0.6931 * tau)],
+      ['充满约 5τ', fmtTime(5 * tau)],
+      ['截止频率 f = 1/(2πRC)', fmt(fc, 3) + ' Hz'],
+    ]);
+  }
+
+  function calcDB(){
+    const mode = $('db_mode').value, v = num('db_val'), o = $('db_out');
+    if (v === null) return out(o, WARN('请输入数值'));
+    const rows = [];
+
+    if (mode === 'v2db'){
+      if (v <= 0) return out(o, WARN('增益比必须大于 0'));
+      const db = 20 * Math.log10(v);
+      rows.push(['电压/电流增益', fmt(v) + ' 倍']);
+      rows.push(['对应 dB', fmt(db, 2) + ' dB', 'ok']);
+      rows.push(['等效功率增益', fmt(v * v) + ' 倍']);
+    } else if (mode === 'p2db'){
+      if (v <= 0) return out(o, WARN('增益比必须大于 0'));
+      const db = 10 * Math.log10(v);
+      rows.push(['功率增益', fmt(v) + ' 倍']);
+      rows.push(['对应 dB', fmt(db, 2) + ' dB', 'ok']);
+      rows.push(['等效电压比', fmt(Math.sqrt(v)) + ' 倍']);
+    } else if (mode === 'db2v'){
+      rows.push(['dB 值', fmt(v, 2) + ' dB']);
+      rows.push(['电压/电流比', fmt(Math.pow(10, v / 20)) + ' 倍', 'ok']);
+      rows.push(['功率比', fmt(Math.pow(10, v / 10)) + ' 倍']);
+    } else {
+      rows.push(['dB 值', fmt(v, 2) + ' dB']);
+      rows.push(['功率比', fmt(Math.pow(10, v / 10)) + ' 倍', 'ok']);
+      rows.push(['电压/电流比', fmt(Math.pow(10, v / 20)) + ' 倍']);
+    }
+    out(o, rows);
+  }
+
+  function calcBat(){
+    const cap = num('bat_cap'), cur = num('bat_cur'), eff = num('bat_eff'), o = $('bat_out');
+    if (!(cap > 0) || !(cur > 0)) return out(o, WARN('容量与电流需大于 0'));
+    const e = (eff === null ? 100 : Math.max(0, eff)) / 100;
+    const h = cap / cur;
+    const hu = h * e;
+    out(o, [
+      ['理论续航（100% 容量）', fmt(h, 2) + ' 小时'],
+      ['折算可用续航', fmt(hu, 2) + ' 小时', 'ok'],
+      ['约合天数', fmt(hu / 24, 2) + ' 天'],
+      ['换算', Math.floor(hu) + ' 小时 ' + Math.round((hu % 1) * 60) + ' 分钟'],
+      ['等效平均电流', fmt(cap / hu, 1) + ' mA'],
+    ]);
+  }
+
+  function calcMat(){
+    const shape = $('mw_shape').value;
+    document.querySelectorAll('#c-mat [data-shape]').forEach(el => {
+      el.style.display = (el.dataset.shape === shape) ? '' : 'none';
+    });
+
+    const rho = num('mw_rho');
+    const qty = (num('mw_qty') || 1);
+    const o = $('mw_out');
+
+    let V = null, L = null, desc = '';
+    if (shape === 'round'){
+      const d = num('mw_d'); L = num('mw_L');
+      if (d > 0 && L > 0){ V = Math.PI / 4 * d * d * L; desc = `φ${d} × ${L} mm`; }
+    } else if (shape === 'square'){
+      const a = num('mw_a'); L = num('mw_L2');
+      if (a > 0 && L > 0){ V = a * a * L; desc = `□${a} × ${L} mm`; }
+    } else if (shape === 'pipe'){
+      const D = num('mw_D'), t = num('mw_t'); L = num('mw_L3');
+      if (D > 0 && t > 0 && t < D / 2 && L > 0){
+        V = Math.PI / 4 * (D * D - (D - 2 * t) * (D - 2 * t)) * L;
+        desc = `φ${D}×${t} × ${L} mm`;
+      }
+    } else {
+      const a = num('mw_pl'), b = num('mw_pw'), t = num('mw_pt');
+      if (a > 0 && b > 0 && t > 0){ V = a * b * t; desc = `${a}×${b}×${t} mm`; }
+    }
+
+    if (V === null || !(rho > 0)) return out(o, WARN('请填写完整尺寸与密度'));
+
+    const cm3 = V / 1000;
+    const kg = cm3 * rho / 1000;
+    const rows = [
+      ['规格', desc],
+      ['单件体积', fmt(cm3, 2) + ' cm³'],
+      ['单件重量', fmt(kg, 4) + ' kg', 'ok'],
+    ];
+    if (L && L > 0) rows.push(['每米重量', fmt(kg / (L / 1000), 4) + ' kg/m']);
+    if (qty !== 1) rows.push([`总重量（× ${qty}）`, fmt(kg * qty, 3) + ' kg', 'ok']);
+    out(o, rows);
+  }
+
+  function calcGear(){
+    const z1 = num('gear_z1'), z2 = num('gear_z2'), n1 = num('gear_n1'), o = $('gear_out');
+    if (!(z1 > 0) || !(z2 > 0)) return out(o, WARN('主动轮与从动轮参数需大于 0'));
+    const i = z2 / z1;
+    const n2 = (n1 === null) ? null : n1 * z1 / z2;
+    const rows = [
+      ['传动比 i = z₂/z₁', fmt(i, 4) + ' : 1', 'ok'],
+    ];
+    if (n2 !== null){
+      rows.push(['输出转速 n₂', fmt(n2, 2) + ' rpm']);
+      rows.push(['传动类型', i > 1.0001 ? '减速（降速增扭）' : (i < 0.9999 ? '增速（升速降扭）' : '等速')]);
+      rows.push(['扭矩变化', fmt(i, 3) + ' 倍（理想无损耗）']);
+    }
+    out(o, rows);
+  }
+
+  function calcTorque(){
+    const mode = $('tq_mode').value;
+    const pEl = $('tq_p'), tEl = $('tq_t'), n = num('tq_n'), o = $('tq_out');
+    pEl.style.opacity = (mode === 'p2t') ? 1 : .45;
+    tEl.style.opacity = (mode === 't2p') ? 1 : .45;
+    if (!(n > 0)) return out(o, WARN('转速需大于 0'));
+
+    if (mode === 'p2t'){
+      const p = num('tq_p');
+      if (p === null) return out(o, WARN('请输入功率'));
+      const T = 9550 * p / n;
+      out(o, [
+        ['输入功率 P', fmt(p, 3) + ' kW'],
+        ['输入转速 n', fmt(n, 1) + ' rpm'],
+        ['输出扭矩 T', fmt(T, 3) + ' N·m', 'ok'],
+        ['换算', fmt(T * 0.10197, 3) + ' kgf·m'],
+      ]);
+    } else {
+      const T = num('tq_t');
+      if (T === null) return out(o, WARN('请输入扭矩'));
+      const p = T * n / 9550;
+      out(o, [
+        ['输入扭矩 T', fmt(T, 3) + ' N·m'],
+        ['输入转速 n', fmt(n, 1) + ' rpm'],
+        ['输出功率 P', fmt(p, 4) + ' kW', 'ok'],
+        ['换算', fmt(p * 1.35962, 3) + ' 马力 (PS)'],
+      ]);
+    }
+  }
+
+  function calcPulley(){
+    const d1 = num('pl_d1'), n1 = num('pl_n1'), d2 = num('pl_d2'), o = $('pl_out');
+    if (!(d1 > 0) || !(d2 > 0)) return out(o, WARN('两轮直径需大于 0'));
+    if (n1 === null) return out(o, WARN('请输入主动轮转速'));
+    const n2 = n1 * d1 / d2;
+    out(o, [
+      ['传动比 D₂/D₁', fmt(d2 / d1, 4)],
+      ['从动轮转速 n₂', fmt(n2, 2) + ' rpm', 'ok'],
+      ['转速变化', fmt(n2 - n1, 2) + ' rpm（' + (n2 < n1 ? '降速' : (n2 > n1 ? '升速' : '等速')) + '）'],
+      ['线速度', fmt(Math.PI * d1 / 1000 * n1 / 60, 3) + ' m/s（主动轮）'],
+    ]);
+  }
+
+  function calcBearing(){
+    const C = num('br_c'), P = num('br_p'), n = num('br_n'), o = $('br_out');
+    if (!(C > 0) || !(P > 0)) return out(o, WARN('C 与 P 需大于 0'));
+    if (!(n > 0)) return out(o, WARN('转速需大于 0'));
+    if (P > C) return out(o, WARN('当量动载荷 P 已超过额定动载荷 C，寿命极短'));
+    const L10 = Math.pow(C / P, 3) * 1e6 / (60 * n);
+    out(o, [
+      ['载荷比 C/P', fmt(C / P, 3)],
+      ['基本额定寿命 L₁₀', fmt(L10, 1) + ' 小时', 'ok'],
+      ['约合', fmt(L10 / 24, 1) + ' 天（连续运转）'],
+      ['按每天 8h 计', fmt(L10 / 8, 1) + ' 天'],
+      ['按每天 8h 计', fmt(L10 / 8 / 365, 2) + ' 年'],
+    ]);
+  }
+
+  function calcSlope(){
+    const mode = $('sl_mode').value, v = num('sl_val'), o = $('sl_out');
+    if (v === null) return out(o, WARN('请输入数值'));
+
+    let pct, deg, ratio;
+    if (mode === 'pct'){
+      pct = v;
+      deg = Math.atan(v / 100) * 180 / Math.PI;
+      ratio = (v === 0) ? null : 100 / v;
+    } else if (mode === 'deg'){
+      if (Math.abs(v) >= 90) return out(o, WARN('角度需在 -90° ~ 90° 之间'));
+      const t = Math.tan(v * Math.PI / 180);
+      pct = t * 100;
+      deg = v;
+      ratio = (t === 0) ? null : 1 / t;
+    } else {
+      if (v === 0) return out(o, WARN('比例分母不能为 0'));
+      pct = 100 / v;
+      deg = Math.atan(1 / v) * 180 / Math.PI;
+      ratio = v;
+    }
+
+    const rows = [
+      ['百分比坡度', fmt(pct, 3) + ' %', 'ok'],
+      ['角度', fmt(deg, 3) + ' °', 'ok'],
+    ];
+    if (ratio !== null && isFinite(ratio)) rows.push(['高宽比', '1 : ' + fmt(Math.abs(ratio), 3)]);
+    rows.push(['高度差 / 水平距离', fmt(pct / 100, 4)]);
+    out(o, rows);
+  }
+
+  const MIX = {
+    C20: { c: 330, s: 700, g: 1200 },
+    C25: { c: 380, s: 680, g: 1180 },
+    C30: { c: 420, s: 650, g: 1150 },
+  };
+  function calcConcrete(){
+    const L = num('cc_l'), W = num('cc_w'), H = num('cc_h'), o = $('cc_out');
+    if (!(L > 0) || !(W > 0) || !(H > 0)) return out(o, WARN('长宽高需大于 0'));
+    const V = L * W * H;
+    const mix = MIX[$('cc_grade').value];
+    const cement = V * mix.c, sand = V * mix.s, stone = V * mix.g;
+    out(o, [
+      ['混凝土体积', fmt(V, 3) + ' m³', 'ok'],
+      ['水泥用量', fmt(cement, 1) + ' kg（约 ' + Math.ceil(cement / 50) + ' 袋 50kg）'],
+      ['砂用量', fmt(sand, 1) + ' kg ≈ ' + fmt(sand / 1450, 3) + ' m³'],
+      ['石子用量', fmt(stone, 1) + ' kg ≈ ' + fmt(stone / 1500, 3) + ' m³'],
+      ['总质量（含骨料）', fmt((cement + sand + stone) / 1000, 2) + ' t'],
+    ]);
+  }
+
+  function calcBrick(){
+    const area = num('bk_area'), th = num('bk_thick');
+    const L = num('bk_l'), W = num('bk_w'), H = num('bk_h');
+    const joint = num('bk_joint'), loss = num('bk_loss') || 0;
+    const o = $('bk_out');
+
+    if (!(area > 0) || !(th > 0)) return out(o, WARN('墙体面积与墙厚需大于 0'));
+    if (!(L > 0) || !(W > 0) || !(H > 0)) return out(o, WARN('砖块尺寸需大于 0'));
+    const j = (joint === null) ? 0 : joint;
+
+    const wallV = area * th / 1000;
+    const Ve = (L + j) * (W + j) * (H + j) / 1e9;
+    const brickNet = L * W * H / 1e9;
+    const N0 = wallV / Ve;
+    const N = Math.ceil(N0 * (1 + loss / 100));
+    const mortar = wallV - N0 * brickNet;
+
+    out(o, [
+      ['砌体体积', fmt(wallV, 3) + ' m³'],
+      ['每平方米用砖', fmt(N0 / area, 1) + ' 块/m²'],
+      ['用砖总量（含损耗）', N + ' 块', 'ok'],
+      ['砂浆用量（净）', fmt(mortar, 3) + ' m³'],
+      ['砂浆用量（含 10% 损耗）', fmt(mortar * 1.1, 3) + ' m³'],
+    ]);
+  }
+
+  function calcRoom(){
+    const L = num('rm_l'), W = num('rm_w'), H = num('rm_h');
+    const dw = num('rm_door') || 0, rate = num('rm_rate');
+    const o = $('rm_out');
+    if (!(L > 0) || !(W > 0) || !(H > 0)) return out(o, WARN('长宽高需大于 0'));
+
+    const wall = Math.max(0, 2 * (L + W) * H - dw);
+    const floor = L * W;
+    const total = wall + floor;
+    const rows = [
+      ['地面面积', fmt(floor, 2) + ' m²'],
+      ['顶面面积', fmt(floor, 2) + ' m²'],
+      ['墙面净面积（扣门窗）', fmt(wall, 2) + ' m²', 'ok'],
+      ['房间周长', fmt(2 * (L + W), 2) + ' m'],
+    ];
+    if (rate > 0){
+      rows.push(['涂刷总面积（墙+顶）', fmt(total, 2) + ' m²']);
+      rows.push(['涂料用量（两遍）', fmt(total / rate, 2) + ' L', 'ok']);
+    }
+    rows.push(['壁纸卷数（按 5.3m²/卷）', Math.ceil(wall / 5.3) + ' 卷']);
+    out(o, rows);
+  }
+
+  function calcPipe(){
+    const mode = $('pipe_mode').value;
+    document.querySelectorAll('#c-pipe [data-pm]').forEach(el => {
+      el.style.display = (el.dataset.pm === mode) ? '' : 'none';
+    });
+
+    const d = num('pipe_d'), o = $('pipe_out');
+    if (!(d > 0)) return out(o, WARN('管道内径需大于 0'));
+    const A = Math.PI / 4 * Math.pow(d / 1000, 2);
+
+    if (mode === 'v2q'){
+      const v = num('pipe_v');
+      if (v === null || v < 0) return out(o, WARN('请输入流速'));
+      const Q = A * v * 3600;
+      out(o, [
+        ['管道截面积', fmt(A * 1e4, 3) + ' cm²'],
+        ['流速', fmt(v, 3) + ' m/s'],
+        ['流量', fmt(Q, 3) + ' m³/h', 'ok'],
+        ['流量', fmt(Q / 3.6, 3) + ' L/s'],
+        ['流量', fmt(Q / 60, 3) + ' m³/min'],
+      ]);
+    } else {
+      const Q = num('pipe_q');
+      if (Q === null || Q < 0) return out(o, WARN('请输入流量'));
+      const v = Q / 3600 / A;
+      out(o, [
+        ['管道截面积', fmt(A * 1e4, 3) + ' cm²'],
+        ['流量', fmt(Q, 3) + ' m³/h'],
+        ['流速', fmt(v, 3) + ' m/s', 'ok'],
+        ['流速', fmt(v * 60, 1) + ' m/min'],
+      ]);
+    }
+  }
+
+  function calcDuct(){
+    const Q = num('dt_q'), v = num('dt_v'), r = num('dt_r'), o = $('dt_out');
+    if (!(Q > 0) || !(v > 0)) return out(o, WARN('风量与风速需大于 0'));
+    const ratio = (r > 0) ? r : 1;
+    const A = Q / 3600 / v;
+    const D = Math.sqrt(4 * A / Math.PI) * 1000;
+    const a = Math.sqrt(A * ratio) * 1000;
+    const b = Math.sqrt(A / ratio) * 1000;
+    out(o, [
+      ['所需截面积', fmt(A, 4) + ' m²（' + fmt(A * 1e4, 1) + ' cm²）', 'ok'],
+      ['等效圆形风管直径', fmt(D, 1) + ' mm'],
+      ['矩形风管（宽 × 高）', fmt(a, 0) + ' × ' + fmt(b, 0) + ' mm'],
+      ['风速', fmt(v, 2) + ' m/s'],
+      ['风量', fmt(Q, 1) + ' m³/h（' + fmt(Q / 3600, 4) + ' m³/s）'],
+    ]);
+  }
+
+  function calcPressure(){
+    const h = num('pw_h'), rho = num('pw_rho'), o = $('pw_out');
+    if (h === null) return out(o, WARN('请输入液柱高度'));
+    if (!(rho > 0)) return out(o, WARN('液体密度需大于 0'));
+    const g = 9.80665;
+    const P = rho * g * h;
+    out(o, [
+      ['静水压力 P', fmt(P / 1000, 3) + ' kPa', 'ok'],
+      ['换算', fmt(P / 1e5, 4) + ' bar'],
+      ['换算', fmt(P / 1000 / 9.80665 * 1000, 3) + ' mmH₂O'],
+      ['换算', fmt(P / 101325, 4) + ' atm'],
+      ['每米液柱', fmt(rho * g / 1000, 3) + ' Pa/m'],
+    ]);
+  }
+
+  const CALC = {
+    'c-led': calcLED,
+    'c-sp': calcSP,
+    'c-rc': calcRC,
+    'c-db': calcDB,
+    'c-bat': calcBat,
+    'c-mat': calcMat,
+    'c-gear': calcGear,
+    'c-torque': calcTorque,
+    'c-pulley': calcPulley,
+    'c-bearing': calcBearing,
+    'c-slope': calcSlope,
+    'c-concrete': calcConcrete,
+    'c-brick': calcBrick,
+    'c-room': calcRoom,
+    'c-pipe': calcPipe,
+    'c-duct': calcDuct,
+    'c-pressure': calcPressure,
+  };
+
+  function runCard(el){
+    const card = el.closest ? el.closest('.card') : null;
+    if (!card) return;
+    const fn = CALC[card.id];
+    if (fn) fn();
+  }
+
+  document.addEventListener('input', e => runCard(e.target));
+  document.addEventListener('change', e => runCard(e.target));
+
+  document.querySelectorAll('#tabs .tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.target));
+    });
+  });
+
+  Object.keys(CALC).forEach(id => {
+    try { CALC[id](); } catch (err) { console.error(id, err); }
+  });
+})();
+</script>
+</body>
+</html>

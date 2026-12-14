@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 商业计算器</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --field-bg:rgba(255,255,255,.45);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ok:#2f8f5b; --danger:#c0392b;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --field-bg:rgba(255,255,255,.05);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+    --ok:#6fd39a; --danger:#ff8a80;
+    --blob-op:.35;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
+  ::selection{background:rgba(255,178,116,.32)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .app{position:relative; z-index:1; max-width:1280px; margin:0 auto; display:flex; align-items:flex-start; gap:22px; padding:76px 24px 90px;}
+  .sidebar{position:sticky; top:76px; width:240px; flex:0 0 240px; border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .brand{font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--ink); padding:2px 6px 0;}
+  .brand small{display:block; margin-top:3px; font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--ink-2);}
+  .back-btn{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:8px 14px; border-radius:99px; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--glass-hover-bg); border:1px solid var(--glass-border); box-shadow:0 8px 20px -14px rgba(22,21,26,.6); transition:transform .3s var(--ease), background .3s var(--ease);}
+  .back-btn:hover{transform:translateY(-2px); background:var(--active-bg);}
+  .back-btn:active{transform:scale(.97);}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:2px;}
+  .nav-item{display:block; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:500; color:var(--note-ink); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .nav-item:hover{background:var(--glass-hover-bg); color:var(--ink); transform:translateY(-2px);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  .content{flex:1; min-width:0; display:flex; flex-direction:column; gap:16px;}
+  .hero{padding:24px 26px; border-radius:24px;}
+  .hero h1{margin:0; font-size:22px; font-weight:600; letter-spacing:.01em;}
+  .hero p{margin:9px 0 0; font-size:13.5px; color:var(--note-ink); line-height:1.7;}
+  .touch-tip{display:none; margin:0; font-size:12.5px; color:var(--ink-2); padding:0 4px;}
+  @media (hover:none),(pointer:coarse){.touch-tip{display:block}}
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0; scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{flex:0 0 auto; padding:10px 18px; border-radius:99px; font-size:13.5px; font-weight:500; color:var(--note-ink); cursor:pointer; white-space:nowrap; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .tab-btn:hover{color:var(--ink); transform:translateY(-2px);}
+  .tab-btn:active{transform:scale(.97);}
+  .tab-btn.active{background:var(--accent-soft); border-color:transparent; color:var(--accent); font-weight:600; box-shadow:none;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .3s var(--ease);}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .card{padding:22px; border-radius:22px; transition:transform .4s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .card:hover{transform:translateY(-2px);}
+  .seg{display:inline-flex; flex-wrap:wrap; gap:6px; padding:5px; border-radius:14px; background:var(--active-bg); border:1px solid var(--line); margin-bottom:18px;}
+  .seg-tight{margin-bottom:0;}
+  .seg-btn{border:0; background:transparent; padding:8px 15px; border-radius:10px; font-size:13px; font-weight:500; color:var(--note-ink); cursor:pointer; transition:background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);}
+  .seg-btn:hover{color:var(--ink);}
+  .seg-btn:active{transform:scale(.97);}
+  .seg-btn.active{background:var(--glass-hover-bg); color:var(--accent); font-weight:600; box-shadow:0 2px 8px -4px rgba(22,21,26,.35);}
+  .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:14px; margin-bottom:18px;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{font-size:12px; font-weight:600; color:var(--ink-2); letter-spacing:.02em;}
+  .field input{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:var(--field-bg); color:var(--ink); font-size:15px; font-family:inherit; font-variant-numeric:tabular-nums; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);}
+  .field input::placeholder{color:var(--ink-2); opacity:.6;}
+  .field input:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  .results{margin-top:4px; padding:18px 20px; border-radius:18px; background:var(--active-bg); border:1px solid var(--line); display:flex; flex-direction:column; gap:11px;}
+  .res-main{display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding-bottom:13px; border-bottom:1px dashed var(--line);}
+  .res-main .rl{font-size:13px; font-weight:600; color:var(--ink-2);}
+  .res-main .rv{font-size:27px; font-weight:700; color:var(--accent); letter-spacing:-.5px; font-variant-numeric:tabular-nums;}
+  .res-row{display:flex; justify-content:space-between; align-items:baseline; gap:14px; font-size:14px;}
+  .res-row .rl{color:var(--ink-2);}
+  .res-row .rv{font-weight:600; font-variant-numeric:tabular-nums;}
+  .pos{color:var(--ok);}
+  .neg{color:var(--danger);}
+  .hint{color:var(--ink-2); font-size:13px; text-align:center; padding:10px 0; opacity:.9;}
+  .tier-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;}
+  .tier-title{font-size:13px; font-weight:600; color:var(--ink-2);}
+  .tier-table{width:100%; border-collapse:collapse; margin-bottom:12px;}
+  .tier-table th{font-size:11.5px; font-weight:600; color:var(--ink-2); text-align:left; padding:0 8px 9px; letter-spacing:.03em;}
+  .tier-table td{padding:5px 8px; vertical-align:middle;}
+  .tier-table td:last-child{width:44px;}
+  .tier-table input{width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:11px; background:var(--field-bg); color:var(--ink); font-size:14px; font-family:inherit; font-variant-numeric:tabular-nums; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease);}
+  .tier-table input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+  .del-btn{width:32px; height:32px; border-radius:10px; border:0; background:var(--accent-soft); color:var(--accent); cursor:pointer; font-size:13px; line-height:1; transition:transform .25s var(--ease);}
+  .del-btn:hover{transform:translateY(-2px);}
+  .del-btn:active{transform:scale(.94);}
+  .ghost-btn{padding:9px 15px; border-radius:12px; border:1px dashed var(--line); background:transparent; color:var(--accent); font-size:13px; font-weight:600; cursor:pointer; transition:transform .25s var(--ease), background .25s var(--ease);}
+  .ghost-btn:hover{background:var(--accent-soft); transform:translateY(-2px);}
+  .ghost-btn:active{transform:scale(.97);}
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px;}
+  .chip{padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--ink-2); font-size:12.5px; font-weight:500; cursor:pointer; transition:transform .25s var(--ease), color .25s var(--ease), background .25s var(--ease);}
+  .chip:hover{color:var(--ink); transform:translateY(-1px);}
+  .chip.active{background:var(--accent-soft); color:var(--accent); border-color:transparent; font-weight:600;}
+  .detail{margin-top:12px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--note-ink);}
+  .detail div{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dotted var(--line);}
+  .detail div:last-child{border-bottom:0;}
+  .switch-row{display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; color:var(--note-ink); cursor:pointer; margin:18px 0 14px; user-select:none;}
+  .switch-row input{width:17px; height:17px; accent-color:var(--accent); cursor:pointer;}
+  .foot{margin-top:16px; text-align:center; font-size:12px; color:var(--ink-2); line-height:1.8; opacity:.9;}
+  @media (max-width:860px){
+    .app{flex-direction:column; padding:64px 14px 70px; gap:14px;}
+    .sidebar{position:static; top:auto; width:100%; flex:none; flex-direction:row; align-items:center; gap:10px; padding:10px 12px; border-radius:20px; overflow-x:auto; scrollbar-width:none;}
+    .sidebar::-webkit-scrollbar{display:none;}
+    .brand{display:none;}
+    .back-btn{flex:0 0 auto; padding:8px 13px;}
+    .nav{flex-direction:row; gap:8px; margin-top:0;}
+    .nav-item{flex:0 0 auto; white-space:nowrap; padding:9px 14px; font-size:13.5px;}
+    .nav-item:hover{transform:none;}
+    .hero{padding:20px; border-radius:20px;}
+    .hero h1{font-size:19px;}
+    .card{padding:18px; border-radius:18px;}
+    .card:hover{transform:none;}
+  }
+  @media (max-width:640px){
+    .theme-fab{top:14px; right:14px; width:38px; height:38px;}
+    .grid2{grid-template-columns:1fr; gap:12px; margin-bottom:16px;}
+    .res-main .rv{font-size:23px;}
+    .tab-btn{padding:9px 15px; font-size:13px;}
+    .seg{width:100%;}
+    .seg-btn{flex:1 0 auto; text-align:center;}
+    .results{padding:16px;}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">Lxuan<small>计算器</small></div>
+    <a class="back-btn" href="../../">← 返回主页</a>
+    <nav class="nav">
+      <a class="nav-item" href="./index.html">普通计算器</a>
+      <a class="nav-item" href="./Health.html">健康</a>
+      <a class="nav-item" href="./Pro.html">Pro</a>
+      <a class="nav-item" href="./Finance.html">金融</a>
+      <a class="nav-item" href="./Conversion.html">转换</a>
+      <a class="nav-item active" href="./Business.html">商业</a>
+      <a class="nav-item" href="./Engineering.html">工程</a>
+      <a class="nav-item" href="./Life.html">生活</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <header class="hero glass">
+      <h1>商业计算器</h1>
+      <p>折扣 · 利润毛利率 · 税费换算 · 工资提成 —— 输入即算，双向推导</p>
+    </header>
+    <p class="touch-tip">点选上方分类，输入数值即刻计算</p>
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="panel-discount" type="button">折扣计算</button>
+      <button class="tab-btn" data-tab="panel-profit" type="button">利润 / 毛利率</button>
+      <button class="tab-btn" data-tab="panel-tax" type="button">税费换算</button>
+      <button class="tab-btn" data-tab="panel-wage" type="button">工资 / 提成</button>
+    </nav>
+    <section class="panel active" id="panel-discount">
+      <div class="card glass">
+        <div class="seg" id="seg-disc">
+          <button class="seg-btn active" data-mode="toFinal" type="button">原价 → 折后价</button>
+          <button class="seg-btn" data-mode="toOriginal" type="button">折后价 → 原价</button>
+          <button class="seg-btn" data-mode="toRate" type="button">原价 + 折后价 → 折扣率</button>
+        </div>
+        <div class="grid2">
+          <div class="field" id="f-d-original">
+            <label for="d-original">原价（元）</label>
+            <input type="number" id="d-original" placeholder="如 199" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field" id="f-d-rate">
+            <label for="d-rate">折扣率（%）</label>
+            <input type="number" id="d-rate" placeholder="80 表示 8 折" step="0.1" min="0" inputmode="decimal">
+          </div>
+          <div class="field" id="f-d-final">
+            <label for="d-final">折后价（元）</label>
+            <input type="number" id="d-final" placeholder="如 159.2" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field" id="f-d-qty">
+            <label for="d-qty">数量（件，可选）</label>
+            <input type="number" id="d-qty" value="1" step="1" min="1" inputmode="numeric">
+          </div>
+        </div>
+        <div class="results" id="disc-out"></div>
+      </div>
+    </section>
+    <section class="panel" id="panel-profit">
+      <div class="card glass">
+        <div class="seg" id="seg-profit">
+          <button class="seg-btn active" data-mode="profit" type="button">成本 + 售价 → 利润</button>
+          <button class="seg-btn" data-mode="price" type="button">成本 + 毛利率 → 售价</button>
+          <button class="seg-btn" data-mode="cost" type="button">售价 + 毛利率 → 成本</button>
+        </div>
+        <div class="grid2">
+          <div class="field" id="f-p-cost">
+            <label for="p-cost">成本（元）</label>
+            <input type="number" id="p-cost" placeholder="如 60" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field" id="f-p-price">
+            <label for="p-price">售价（元）</label>
+            <input type="number" id="p-price" placeholder="如 100" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field" id="f-p-margin">
+            <label for="p-margin">毛利率（%）</label>
+            <input type="number" id="p-margin" placeholder="如 40" step="0.1" max="99.99" inputmode="decimal">
+          </div>
+        </div>
+        <div class="results" id="profit-out"></div>
+      </div>
+    </section>
+    <section class="panel" id="panel-tax">
+      <div class="card glass">
+        <div class="seg" id="seg-tax">
+          <button class="seg-btn active" data-mode="inclusive" type="button">含税价 → 不含税价</button>
+          <button class="seg-btn" data-mode="exclusive" type="button">不含税价 → 含税价</button>
+        </div>
+        <div class="chips" id="tax-chips">
+          <button class="chip active" data-rate="13" type="button">13%</button>
+          <button class="chip" data-rate="9" type="button">9%</button>
+          <button class="chip" data-rate="6" type="button">6%</button>
+          <button class="chip" data-rate="3" type="button">3%</button>
+          <button class="chip" data-rate="1" type="button">1%</button>
+          <button class="chip" data-rate="0" type="button">0%</button>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label id="t-amount-label" for="t-amount">含税金额（元）</label>
+            <input type="number" id="t-amount" placeholder="如 1130" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="t-rate">税率（%）</label>
+            <input type="number" id="t-rate" value="13" step="0.01" min="0" inputmode="decimal">
+          </div>
+        </div>
+        <div class="results" id="tax-out"></div>
+        <p class="foot">仅按固定税率做价税比例换算，不涉及任何税务定性或申报建议。</p>
+      </div>
+    </section>
+    <section class="panel" id="panel-wage">
+      <div class="card glass">
+        <div class="seg" id="seg-wage">
+          <button class="seg-btn active" data-mode="simple" type="button">按比例提成</button>
+          <button class="seg-btn" data-mode="tier" type="button">阶梯提成</button>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="w-base">底薪（元）</label>
+            <input type="number" id="w-base" value="5000" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="w-sales">销售额 / 业绩（元）</label>
+            <input type="number" id="w-sales" value="50000" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field" id="w-rate-field">
+            <label for="w-rate">提成比例（%）</label>
+            <input type="number" id="w-rate" value="5" step="0.1" min="0" inputmode="decimal">
+          </div>
+        </div>
+        <div id="tier-wrap">
+          <div class="tier-head">
+            <span class="tier-title">阶梯提成设置</span>
+            <div class="seg seg-tight" id="seg-tier-calc">
+              <button class="seg-btn active" data-mode="progressive" type="button">超额累进</button>
+              <button class="seg-btn" data-mode="flat" type="button">全额累进</button>
+            </div>
+          </div>
+          <table class="tier-table">
+            <thead>
+              <tr>
+                <th>业绩下限（元）</th>
+                <th>提成比例（%）</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tier-body"></tbody>
+          </table>
+          <button class="ghost-btn" id="add-tier" type="button">+ 添加档位</button>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" id="w-tax">
+          估算个税与实发工资
+        </label>
+        <div class="grid2" id="tax-extra" style="display:none;">
+          <div class="field">
+            <label for="w-social">社保公积金（元/月）</label>
+            <input type="number" id="w-social" value="0" step="0.01" min="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="w-special">专项附加扣除（元/月）</label>
+            <input type="number" id="w-special" value="0" step="0.01" min="0" inputmode="decimal">
+          </div>
+        </div>
+        <div class="results" id="wage-out"></div>
+        <div class="detail" id="wage-detail"></div>
+      </div>
+    </section>
+    <p class="foot">所有结果按固定公式计算，仅供日常经营与个人估算参考。<br>涉及税务、劳动关系等事项请以专业意见为准。</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow", function () { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if (wraps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", function (e) {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+    (function loop() {
+      cx += (mx - cx) * 0.045;
+      cy += (my - cy) * 0.045;
+      wraps.forEach(function (w) {
+        var d = parseFloat(w.dataset.depth || 20);
+        w.style.transform = "translate3d(" + (cx * d).toFixed(2) + "px, " + (cy * d).toFixed(2) + "px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const $  = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  function num(v){
+    if(v === null || v === undefined || v === '') return NaN;
+    const n = parseFloat(v);
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n, d = 2){
+    if(!isFinite(n)) return '—';
+    return n.toLocaleString('zh-CN', {minimumFractionDigits: d, maximumFractionDigits: d});
+  }
+  function money(n, d = 2){
+    if(!isFinite(n)) return '—';
+    return (n < 0 ? '-¥' : '¥') + fmt(Math.abs(n), d);
+  }
+  function pct(n, d = 2){
+    return isFinite(n) ? fmt(n, d) + '%' : '—';
+  }
+  function trimNum(n, d = 2){
+    if(!isFinite(n)) return '—';
+    let s = n.toFixed(d);
+    if(s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return (s === '' || s === '-') ? '0' : s;
+  }
+  function resultRows(el, main, rows){
+    let html = '';
+    if(main){
+      html += `<div class="res-main"><span class="rl">${main.label}</span><span class="rv">${main.value}</span></div>`;
+    }
+    html += rows.map(r =>
+      `<div class="res-row"><span class="rl">${r.label}</span><span class="rv ${r.cls || ''}">${r.value}</span></div>`
+    ).join('');
+    el.innerHTML = html;
+  }
+  function hint(el, text){
+    el.innerHTML = `<div class="hint">${text || '请输入完整数据以查看结果'}</div>`;
+  }
+  function bindSeg(id, onChange){
+    const seg = document.getElementById(id);
+    if(!seg) return;
+    seg.addEventListener('click', e => {
+      const btn = e.target.closest('.seg-btn');
+      if(!btn || btn.classList.contains('active')) return;
+      Array.from(seg.children).forEach(b => b.classList.toggle('active', b === btn));
+      onChange(btn.dataset.mode);
+    });
+  }
+
+  $$('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      $$('.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.tab));
+    });
+  });
+
+  let discMode = 'toFinal';
+  const dEl = {
+    orig: $('#d-original'),
+    rate: $('#d-rate'),
+    fin:  $('#d-final'),
+    qty:  $('#d-qty'),
+    out:  $('#disc-out')
+  };
+
+  function applyDiscMode(mode){
+    discMode = mode;
+    $('#f-d-original').style.display = (mode === 'toFinal' || mode === 'toRate') ? '' : 'none';
+    $('#f-d-rate').style.display     = (mode === 'toFinal' || mode === 'toOriginal') ? '' : 'none';
+    $('#f-d-final').style.display    = (mode === 'toOriginal' || mode === 'toRate') ? '' : 'none';
+    $('#f-d-qty').style.display      = (mode === 'toFinal') ? '' : 'none';
+    calcDiscount();
+  }
+
+  function calcDiscount(){
+    const orig = num(dEl.orig.value);
+    const rate = num(dEl.rate.value);
+    const fin  = num(dEl.fin.value);
+    let qty = num(dEl.qty.value);
+    if(!isFinite(qty) || qty <= 0) qty = 1;
+
+    if(discMode === 'toFinal'){
+      if(!isFinite(orig) || !isFinite(rate) || orig < 0 || rate < 0){
+        return hint(dEl.out, '请输入原价与折扣率');
+      }
+      const f = orig * rate / 100;
+      const save = orig - f;
+      const rows = [
+        {label: '原价', value: money(orig)},
+        {label: '折扣率', value: `${fmt(rate, 2)}% · ${trimNum(rate / 10, 2)} 折`},
+        {label: '节省金额', value: money(save), cls: save >= 0 ? 'pos' : 'neg'}
+      ];
+      if(qty > 1){
+        rows.push({label: '数量', value: `${trimNum(qty, 0)} 件`});
+        rows.push({label: '总原价', value: money(orig * qty)});
+        rows.push({label: '合计应付', value: money(f * qty)});
+        rows.push({label: '合计节省', value: money(save * qty), cls: save >= 0 ? 'pos' : 'neg'});
+      }
+      resultRows(dEl.out, {label: '折后价', value: money(f)}, rows);
+    }
+
+    else if(discMode === 'toOriginal'){
+      if(!isFinite(fin) || !isFinite(rate) || rate <= 0){
+        return hint(dEl.out, '请输入折后价与折扣率（折扣率需大于 0）');
+      }
+      const o = fin / (rate / 100);
+      resultRows(dEl.out, {label: '原价', value: money(o)}, [
+        {label: '折后价', value: money(fin)},
+        {label: '折扣率', value: `${fmt(rate, 2)}% · ${trimNum(rate / 10, 2)} 折`},
+        {label: '节省金额', value: money(o - fin), cls: 'pos'}
+      ]);
+    }
+
+    else {
+      if(!isFinite(orig) || !isFinite(fin) || orig <= 0){
+        return hint(dEl.out, '请输入原价与折后价（原价需大于 0）');
+      }
+      const r = fin / orig * 100;
+      const save = orig - fin;
+      resultRows(dEl.out, {label: '折扣率', value: `${fmt(r, 2)}%`}, [
+        {label: '相当于', value: `${trimNum(r / 10, 2)} 折`},
+        {label: '原价', value: money(orig)},
+        {label: '折后价', value: money(fin)},
+        {label: '节省金额', value: money(save), cls: save >= 0 ? 'pos' : 'neg'}
+      ]);
+    }
+  }
+
+  ['#d-original', '#d-rate', '#d-final', '#d-qty'].forEach(s =>
+    $(s).addEventListener('input', calcDiscount)
+  );
+  bindSeg('seg-disc', applyDiscMode);
+
+  let profitMode = 'profit';
+  const pEl = {
+    cost:   $('#p-cost'),
+    price:  $('#p-price'),
+    margin: $('#p-margin'),
+    out:    $('#profit-out')
+  };
+
+  function applyProfitMode(mode){
+    profitMode = mode;
+    $('#f-p-cost').style.display   = (mode === 'profit' || mode === 'price') ? '' : 'none';
+    $('#f-p-price').style.display  = (mode === 'profit' || mode === 'cost')  ? '' : 'none';
+    $('#f-p-margin').style.display = (mode === 'price'  || mode === 'cost')  ? '' : 'none';
+    calcProfit();
+  }
+
+  function calcProfit(){
+    const cost   = num(pEl.cost.value);
+    const price  = num(pEl.price.value);
+    const margin = num(pEl.margin.value);
+
+    if(profitMode === 'profit'){
+      if(!isFinite(cost) || !isFinite(price)) return hint(pEl.out, '请输入成本与售价');
+      const profit = price - cost;
+      const m = price !== 0 ? profit / price * 100 : NaN;
+      const markup = cost !== 0 ? profit / cost * 100 : NaN;
+      resultRows(pEl.out,
+        {label: profit >= 0 ? '利润' : '亏损', value: money(profit)},
+        [
+          {label: '成本', value: money(cost)},
+          {label: '售价', value: money(price)},
+          {label: '毛利率（利润 ÷ 售价）', value: pct(m), cls: m >= 0 ? 'pos' : 'neg'},
+          {label: '加价率（利润 ÷ 成本）', value: pct(markup)}
+        ]
+      );
+    }
+    else if(profitMode === 'price'){
+      if(!isFinite(cost) || !isFinite(margin)) return hint(pEl.out, '请输入成本与目标毛利率');
+      if(margin >= 100) return hint(pEl.out, '毛利率需小于 100%');
+      if(margin <= -100) return hint(pEl.out, '毛利率需大于 -100%');
+      const p = cost / (1 - margin / 100);
+      const profit = p - cost;
+      resultRows(pEl.out, {label: '建议售价', value: money(p)}, [
+        {label: '成本', value: money(cost)},
+        {label: '利润', value: money(profit), cls: profit >= 0 ? 'pos' : 'neg'},
+        {label: '目标毛利率', value: pct(margin)},
+        {label: '加价率', value: pct(cost !== 0 ? profit / cost * 100 : NaN)}
+      ]);
+    }
+    else {
+      if(!isFinite(price) || !isFinite(margin)) return hint(pEl.out, '请输入售价与毛利率');
+      if(margin >= 100) return hint(pEl.out, '毛利率需小于 100%');
+      const c = price * (1 - margin / 100);
+      const profit = price - c;
+      resultRows(pEl.out, {label: '可承受成本', value: money(c)}, [
+        {label: '售价', value: money(price)},
+        {label: '利润', value: money(profit), cls: profit >= 0 ? 'pos' : 'neg'},
+        {label: '毛利率', value: pct(margin)},
+        {label: '加价率', value: pct(c !== 0 ? profit / c * 100 : NaN)}
+      ]);
+    }
+  }
+
+  ['#p-cost', '#p-price', '#p-margin'].forEach(s =>
+    $(s).addEventListener('input', calcProfit)
+  );
+  bindSeg('seg-profit', applyProfitMode);
+
+  let taxMode = 'inclusive';
+  const tEl = {
+    amount: $('#t-amount'),
+    rate:   $('#t-rate'),
+    out:    $('#tax-out')
+  };
+
+  function applyTaxMode(mode){
+    taxMode = mode;
+    $('#t-amount-label').textContent = mode === 'inclusive' ? '含税金额（元）' : '不含税金额（元）';
+    calcTax();
+  }
+
+  function calcTax(){
+    const amt  = num(tEl.amount.value);
+    const rate = num(tEl.rate.value);
+    if(!isFinite(amt) || !isFinite(rate) || rate < 0){
+      return hint(tEl.out, '请输入金额与税率');
+    }
+    const r = rate / 100;
+
+    if(taxMode === 'inclusive'){
+      const ex  = amt / (1 + r);
+      const tax = amt - ex;
+      resultRows(tEl.out, {label: '不含税金额', value: money(ex)}, [
+        {label: '含税金额', value: money(amt)},
+        {label: '税额', value: money(tax), cls: 'pos'},
+        {label: '税率', value: pct(rate)},
+        {label: '税额占含税价比例', value: pct(amt !== 0 ? tax / amt * 100 : NaN)}
+      ]);
+    } else {
+      const tax = amt * r;
+      const inc = amt + tax;
+      resultRows(tEl.out, {label: '含税金额', value: money(inc)}, [
+        {label: '不含税金额', value: money(amt)},
+        {label: '税额', value: money(tax), cls: 'pos'},
+        {label: '税率', value: pct(rate)},
+        {label: '税额占含税价比例', value: pct(inc !== 0 ? tax / inc * 100 : NaN)}
+      ]);
+    }
+  }
+
+  $$('#tax-chips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      $$('#tax-chips .chip').forEach(c => c.classList.toggle('active', c === chip));
+      tEl.rate.value = chip.dataset.rate;
+      calcTax();
+    });
+  });
+  tEl.rate.addEventListener('input', () => {
+    const v = parseFloat(tEl.rate.value);
+    $$('#tax-chips .chip').forEach(c =>
+      c.classList.toggle('active', isFinite(v) && Math.abs(parseFloat(c.dataset.rate) - v) < 1e-9)
+    );
+    calcTax();
+  });
+  tEl.amount.addEventListener('input', calcTax);
+  bindSeg('seg-tax', applyTaxMode);
+
+  let wageMode = 'simple';
+  let tierCalcMode = 'progressive';
+  let tiers = [
+    {from: 0,     rate: 3},
+    {from: 10000, rate: 5},
+    {from: 30000, rate: 8},
+    {from: 60000, rate: 12}
+  ];
+
+  const TAX_BRACKETS = [
+    {limit: 3000,   rate: 0.03, quick: 0},
+    {limit: 12000,  rate: 0.10, quick: 210},
+    {limit: 25000,  rate: 0.20, quick: 1410},
+    {limit: 35000,  rate: 0.25, quick: 2660},
+    {limit: 55000,  rate: 0.30, quick: 4410},
+    {limit: 80000,  rate: 0.35, quick: 7160},
+    {limit: Infinity, rate: 0.45, quick: 15160}
+  ];
+  function calcIncomeTax(taxable){
+    if(!isFinite(taxable) || taxable <= 0) return 0;
+    for(const b of TAX_BRACKETS){
+      if(taxable <= b.limit) return Math.max(0, taxable * b.rate - b.quick);
+    }
+    return 0;
+  }
+
+  function renderTiers(){
+    const body = $('#tier-body');
+    body.innerHTML = tiers.map((t, i) => `
+      <tr>
+        <td><input type="number" class="tier-from" data-i="${i}" value="${t.from}" min="0" step="100" inputmode="decimal"></td>
+        <td><input type="number" class="tier-rate" data-i="${i}" value="${t.rate}" min="0" step="0.1" inputmode="decimal"></td>
+        <td><button class="del-btn" data-i="${i}" type="button" title="删除该档位">✕</button></td>
+      </tr>`).join('');
+  }
+
+  $('#tier-body').addEventListener('input', e => {
+    const i = e.target.dataset.i;
+    if(i === undefined) return;
+    const idx = +i;
+    if(e.target.classList.contains('tier-from')){
+      tiers[idx].from = Math.max(0, parseFloat(e.target.value) || 0);
+    } else if(e.target.classList.contains('tier-rate')){
+      tiers[idx].rate = Math.max(0, parseFloat(e.target.value) || 0);
+    }
+    calcWage();
+  });
+
+  $('#tier-body').addEventListener('click', e => {
+    const btn = e.target.closest('.del-btn');
+    if(!btn) return;
+    tiers.splice(+btn.dataset.i, 1);
+    if(tiers.length === 0) tiers.push({from: 0, rate: 0});
+    renderTiers();
+    calcWage();
+  });
+
+  $('#add-tier').addEventListener('click', () => {
+    const last = tiers[tiers.length - 1];
+    const nf = last ? last.from + 20000 : 0;
+    tiers.push({from: nf, rate: last ? last.rate : 0});
+    renderTiers();
+    calcWage();
+  });
+
+  function applyWageMode(mode){
+    wageMode = mode;
+    $('#w-rate-field').style.display = (mode === 'simple') ? '' : 'none';
+    $('#tier-wrap').style.display     = (mode === 'tier')   ? '' : 'none';
+    calcWage();
+  }
+
+  function calcWage(){
+    const out = $('#wage-out');
+    const detailEl = $('#wage-detail');
+    const base  = num($('#w-base').value) || 0;
+    const sales = num($('#w-sales').value);
+
+    if(!isFinite(sales) || sales < 0){
+      detailEl.style.display = 'none';
+      return hint(out, '请输入销售额 / 业绩');
+    }
+
+    let commission = 0;
+    let detail = [];
+
+    if(wageMode === 'simple'){
+      const rate = num($('#w-rate').value);
+      if(!isFinite(rate) || rate < 0){
+        detailEl.style.display = 'none';
+        return hint(out, '请输入提成比例');
+      }
+      commission = sales * rate / 100;
+    }
+    else {
+      const sorted = tiers.slice().sort((a, b) => a.from - b.from);
+      if(tierCalcMode === 'progressive'){
+        for(let i = 0; i < sorted.length; i++){
+          const start = sorted[i].from;
+          const end = (i + 1 < sorted.length) ? sorted[i + 1].from : Infinity;
+          if(sales <= start) break;
+          const seg = Math.min(sales, end) - start;
+          if(seg > 0){
+            const amt = seg * sorted[i].rate / 100;
+            commission += amt;
+            detail.push({start, end, seg, rate: sorted[i].rate, amt});
+          }
+        }
+      } else {
+        let idx = 0;
+        for(let i = 0; i < sorted.length; i++){
+          if(sales >= sorted[i].from) idx = i;
+        }
+        commission = sales * sorted[idx].rate / 100;
+        detail.push({start: sorted[idx].from, end: Infinity, seg: sales,
+                     rate: sorted[idx].rate, amt: commission});
+      }
+    }
+
+    const gross = base + commission;
+    const rows = [
+      {label: '底薪', value: money(base)},
+      {label: wageMode === 'simple' ? '提成' : '提成合计', value: money(commission), cls: 'pos'},
+      {label: '综合提成比例', value: pct(sales > 0 ? commission / sales * 100 : NaN)}
+    ];
+
+    if($('#w-tax').checked){
+      const social  = num($('#w-social').value) || 0;
+      const special = num($('#w-special').value) || 0;
+      const taxable = gross - social - special - 5000;
+      const tax = calcIncomeTax(taxable);
+      const net = gross - social - tax;
+      rows.push({label: '社保公积金', value: money(social)});
+      rows.push({label: '应纳税所得额', value: money(Math.max(0, taxable))});
+      rows.push({label: '个税（估算）', value: money(tax), cls: 'neg'});
+      rows.push({label: '实发工资（估算）', value: money(net), cls: 'pos'});
+    }
+
+    resultRows(out, {label: '应发工资', value: money(gross)}, rows);
+
+    if(wageMode === 'tier' && detail.length){
+      detailEl.style.display = '';
+      detailEl.innerHTML = detail.map(d => {
+        const range = (d.end === Infinity)
+          ? `${fmt(d.start, 0)} 以上`
+          : `${fmt(d.start, 0)} – ${fmt(d.end, 0)}`;
+        return `<div><span>${range} × ${trimNum(d.rate, 2)}%（计奖基数 ${fmt(d.seg, 2)}）</span><span>${money(d.amt)}</span></div>`;
+      }).join('');
+    } else {
+      detailEl.style.display = 'none';
+      detailEl.innerHTML = '';
+    }
+  }
+
+  ['#w-base', '#w-sales', '#w-rate', '#w-social', '#w-special'].forEach(s =>
+    $(s).addEventListener('input', calcWage)
+  );
+  $('#w-tax').addEventListener('change', e => {
+    $('#tax-extra').style.display = e.target.checked ? '' : 'none';
+    calcWage();
+  });
+  bindSeg('seg-wage', applyWageMode);
+  bindSeg('seg-tier-calc', mode => { tierCalcMode = mode; calcWage(); });
+
+  renderTiers();
+  applyDiscMode('toFinal');
+  applyProfitMode('profit');
+  applyTaxMode('inclusive');
+  applyWageMode('simple');
+})();
+</script>
+</body>
+</html>

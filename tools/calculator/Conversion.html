@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 转换计算器</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --field-bg:rgba(255,255,255,.45);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --field-bg:rgba(255,255,255,.05);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+    --blob-op:.35;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease); padding-bottom:calc(40px + env(safe-area-inset-bottom));}
+  ::selection{background:rgba(255,178,116,.32)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .app{position:relative; z-index:1; max-width:1280px; margin:0 auto; display:flex; align-items:flex-start; gap:22px; padding:76px 24px 40px;}
+  .sidebar{position:sticky; top:76px; width:240px; flex:0 0 240px; border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .brand{font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--ink); padding:2px 6px 0;}
+  .brand small{display:block; margin-top:3px; font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--ink-2);}
+  .back-btn{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:8px 14px; border-radius:99px; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--glass-hover-bg); border:1px solid var(--glass-border); box-shadow:0 8px 20px -14px rgba(22,21,26,.6); transition:transform .3s var(--ease), background .3s var(--ease);}
+  .back-btn:hover{transform:translateY(-2px); background:var(--active-bg);}
+  .back-btn:active{transform:scale(.97);}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:2px;}
+  .nav-item{display:block; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:500; color:var(--note-ink); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .nav-item:hover{background:var(--glass-hover-bg); color:var(--ink); transform:translateY(-2px);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  .content{flex:1; min-width:0; max-width:680px; margin:0 auto;}
+  .tabs{display:flex; gap:8px; padding:6px 0 12px; overflow-x:auto; scrollbar-width:none; position:sticky; top:0; z-index:20; background:var(--paper);}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto; padding:9px 18px; border-radius:99px; font-size:13.5px; font-weight:500; color:var(--note-ink); cursor:pointer; white-space:nowrap; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .tab:hover{color:var(--ink); transform:translateY(-2px);}
+  .tab:active{transform:scale(.97);}
+  .tab.active{background:var(--accent-soft); border-color:transparent; color:var(--accent); font-weight:600; box-shadow:none;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .25s var(--ease);}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{padding:18px 20px; border-radius:22px; margin-bottom:14px; transition:transform .4s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .card:hover{transform:translateY(-2px);}
+  h3{margin:0 0 12px; font-size:14px; font-weight:600; color:var(--ink); letter-spacing:.01em; display:flex; align-items:center; gap:8px;}
+  h3::before{content:""; width:4px; height:13px; border-radius:2px; background:var(--accent);}
+  .lbl{display:block; font-size:12px; color:var(--ink-2); margin-bottom:6px; font-weight:600; letter-spacing:.02em;}
+  input,select{width:100%; padding:11px 13px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); font-size:15.5px; font-family:inherit; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease); -webkit-appearance:none; appearance:none;}
+  input:focus,select:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:34px; cursor:pointer;}
+  input[type=date]{min-height:44px}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  .row{display:flex; gap:8px; align-items:center;}
+  .row>*{flex:1; min-width:0;}
+  .row .fixed{flex:0 0 auto;}
+  .chips{display:flex; flex-wrap:wrap; gap:7px;}
+  .chip{padding:6px 13px; border-radius:10px; background:var(--field-bg); border:1px solid var(--line); color:var(--ink-2); font-size:13px; cursor:pointer; font-family:inherit; font-weight:500; transition:transform .25s var(--ease), color .25s var(--ease), background .25s var(--ease);}
+  .chip:hover{color:var(--ink); transform:translateY(-1px);}
+  .chip.active{background:var(--accent-soft); border-color:transparent; color:var(--accent); font-weight:600;}
+  .big-result{margin-top:12px; padding:14px; border-radius:14px; background:var(--accent-soft); border:1px solid var(--line); font-size:23px; font-weight:600; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; text-align:center; word-break:break-all; color:var(--accent); -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; line-height:1.4;}
+  .big-result .u{font-size:14px; color:var(--ink-2); font-weight:500;}
+  .res-list{margin-top:6px;}
+  .res{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); font-size:14px;}
+  .res:last-child{border-bottom:none;}
+  .res .k{color:var(--ink-2); flex:0 0 auto; font-size:12.5px; font-weight:600;}
+  .res .v{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; text-align:right; word-break:break-all; flex:1; color:var(--ink); -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+  .copy{cursor:pointer; transition:color .15s;}
+  .copy:active{color:var(--accent);}
+  .swap{flex:0 0 40px; width:40px; height:40px; border-radius:50%; background:var(--accent-soft); border:1px solid var(--line); color:var(--accent); font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; line-height:1; font-family:inherit; transition:transform .25s var(--ease), background .25s var(--ease);}
+  .swap:hover{background:var(--accent-soft); transform:translateY(-2px);}
+  .swap:active{transform:scale(.94);}
+  #toast{position:fixed; left:50%; bottom:60px; transform:translate(-50%,16px); background:var(--btn-bg); color:var(--btn-ink); padding:10px 22px; border-radius:99px; font-size:13.5px; font-weight:500; opacity:0; pointer-events:none; transition:opacity .22s var(--ease), transform .22s var(--ease); z-index:999; white-space:nowrap; box-shadow:0 8px 28px -12px rgba(22,21,26,.5);}
+  #toast.show{opacity:1; transform:translate(-50%,0);}
+  .tip{text-align:center; color:var(--ink-2); font-size:12px; margin:4px 0 12px;}
+  @media (max-width:860px){
+    .app{flex-direction:column; padding:64px 14px 30px; gap:14px;}
+    .sidebar{position:static; top:auto; width:100%; flex:none; flex-direction:row; align-items:center; gap:10px; padding:10px 12px; border-radius:20px; overflow-x:auto; scrollbar-width:none;}
+    .sidebar::-webkit-scrollbar{display:none;}
+    .brand{display:none;}
+    .back-btn{flex:0 0 auto; padding:8px 13px;}
+    .nav{flex-direction:row; gap:8px; margin-top:0;}
+    .nav-item{flex:0 0 auto; white-space:nowrap; padding:9px 14px; font-size:13.5px;}
+    .nav-item:hover{transform:none;}
+    .content{max-width:100%;}
+    .card{padding:16px; border-radius:18px;}
+    .card:hover{transform:none;}
+  }
+  @media (max-width:640px){
+    .theme-fab{top:14px; right:14px; width:38px; height:38px;}
+    .big-result{font-size:20px;}
+    .tab{padding:9px 15px; font-size:13px;}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">Lxuan<small>计算器</small></div>
+    <a class="back-btn" href="../../">← 返回主页</a>
+    <nav class="nav">
+      <a class="nav-item" href="./index.html">普通计算器</a>
+      <a class="nav-item" href="./Health.html">健康</a>
+      <a class="nav-item" href="./Pro.html">Pro</a>
+      <a class="nav-item" href="./Finance.html">金融</a>
+      <a class="nav-item active" href="./Conversion.html">转换</a>
+      <a class="nav-item" href="./Business.html">商业</a>
+      <a class="nav-item" href="./Engineering.html">工程</a>
+      <a class="nav-item" href="./Life.html">生活</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-p="unit" type="button">单位换算</button>
+      <button class="tab" data-p="date" type="button">日期计算</button>
+      <button class="tab" data-p="base" type="button">进制转换</button>
+      <button class="tab" data-p="num" type="button">数字格式</button>
+    </div>
+
+    <div class="tip">长按任意结果即可复制</div>
+
+    <section id="p-unit" class="panel active">
+      <div class="card glass">
+        <div class="chips" id="unitCats"></div>
+      </div>
+      <div class="card glass">
+        <label class="lbl" for="unitInput">数值</label>
+        <input id="unitInput" type="text" inputmode="decimal" value="1" spellcheck="false" autocomplete="off">
+        <div class="row" style="margin-top:10px">
+          <select id="unitFrom"></select>
+          <button id="swapBtn" class="swap" title="交换" type="button">⇄</button>
+          <select id="unitTo"></select>
+        </div>
+        <div class="big-result copy" id="unitMain">—</div>
+      </div>
+      <div class="card glass">
+        <h3>全部单位</h3>
+        <div class="res-list" id="unitAll"></div>
+      </div>
+    </section>
+
+    <section id="p-date" class="panel">
+      <div class="card glass">
+        <h3>日期差</h3>
+        <div class="row">
+          <div>
+            <label class="lbl" for="d1">开始日期</label>
+            <input type="date" id="d1">
+          </div>
+          <div>
+            <label class="lbl" for="d2">结束日期</label>
+            <input type="date" id="d2">
+          </div>
+        </div>
+        <div class="res-list" id="dDiff"></div>
+      </div>
+      <div class="card glass">
+        <h3>日期推算</h3>
+        <label class="lbl" for="dBase">基准日期</label>
+        <input type="date" id="dBase">
+        <div class="row" style="margin-top:10px">
+          <select id="dOp" class="fixed" style="flex:0 0 92px">
+            <option value="1">之后</option>
+            <option value="-1">之前</option>
+          </select>
+          <input id="dNum" type="number" value="30" inputmode="numeric">
+          <select id="dUnit" class="fixed" style="flex:0 0 92px">
+            <option value="d">天</option>
+            <option value="w">周</option>
+            <option value="m">月</option>
+            <option value="y">年</option>
+          </select>
+        </div>
+        <div class="big-result copy" id="dRes">—</div>
+      </div>
+      <div class="card glass">
+        <h3>年龄计算</h3>
+        <label class="lbl" for="dBirth">出生日期</label>
+        <input type="date" id="dBirth">
+        <div class="res-list" id="dAge"></div>
+      </div>
+    </section>
+
+    <section id="p-base" class="panel">
+      <div class="card glass">
+        <label class="lbl" for="bIn">输入数值</label>
+        <div class="row">
+          <input id="bIn" type="text" value="255" spellcheck="false" autocomplete="off">
+          <select id="bBase" class="fixed" style="flex:0 0 112px">
+            <option value="10">十进制</option>
+            <option value="16">十六进制</option>
+            <option value="8">八进制</option>
+            <option value="2">二进制</option>
+          </select>
+        </div>
+        <div class="res-list" id="bOut"></div>
+      </div>
+      <div class="card glass">
+        <h3>位运算（十进制输入）</h3>
+        <div class="row">
+          <input id="opA" type="text" value="12" spellcheck="false" autocomplete="off">
+          <select id="opSel" class="fixed" style="flex:0 0 118px">
+            <option value="&amp;">AND 与</option>
+            <option value="|">OR 或</option>
+            <option value="^">XOR 异或</option>
+            <option value="+">加</option>
+            <option value="-">减</option>
+            <option value="*">乘</option>
+            <option value="/">除</option>
+            <option value="%">取余</option>
+            <option value="&lt;&lt;">左移</option>
+            <option value="&gt;&gt;">右移</option>
+          </select>
+          <input id="opB" type="text" value="10" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="res-list" id="opOut"></div>
+      </div>
+    </section>
+
+    <section id="p-num" class="panel">
+      <div class="card glass">
+        <label class="lbl" for="nIn">输入数值（支持 1e5、-0.75 等写法）</label>
+        <input id="nIn" type="text" value="0.75" spellcheck="false" autocomplete="off">
+        <div class="res-list" id="nOut"></div>
+      </div>
+      <div class="card glass">
+        <h3>四舍五入</h3>
+        <label class="lbl" for="nDigits">保留小数位</label>
+        <input id="nDigits" type="number" value="2" min="0" max="15" inputmode="numeric">
+        <div class="res-list" id="nRound"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script>
+(function () {
+  'use strict';
+
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow", function () { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if (wraps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var mxx = 0, myy = 0, cxx = 0, cyy = 0;
+    window.addEventListener("pointermove", function (e) {
+      mxx = e.clientX / window.innerWidth - 0.5;
+      myy = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+    (function loop() {
+      cxx += (mxx - cxx) * 0.045;
+      cyy += (myy - cyy) * 0.045;
+      wraps.forEach(function (w) {
+        var d = parseFloat(w.dataset.depth || 20);
+        w.style.transform = "translate3d(" + (cxx * d).toFixed(2) + "px, " + (cyy * d).toFixed(2) + "px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+  const pad = n => n < 10 ? '0' + n : '' + n;
+
+  function fmt(n){
+    if(typeof n === 'bigint') return n.toString();
+    if(n === 0) return '0';
+    if(!isFinite(n)) return String(n);
+    const a = Math.abs(n);
+    if(a >= 1e-9 && a < 1e15){
+      return parseFloat(n.toPrecision(12)).toString();
+    }
+    return n.toExponential(6)
+            .replace(/\.?0+e/, 'e')
+            .replace(/e([+-])0*(\d)/, 'e$1$2');
+  }
+
+  function withCommas(s){
+    if(/[eE]/.test(s)) return s;
+    const neg = s.charAt(0) === '-';
+    let body = neg ? s.slice(1) : s;
+    const parts = body.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+
+  function decToFrac(x, maxDen){
+    maxDen = maxDen || 1e7;
+    if(!isFinite(x)) return null;
+    const sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    const intPart = Math.floor(x);
+    let fracPart = x - intPart;
+    if(fracPart < 1e-12) return { n: sign * intPart, d: 1 };
+
+    let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+    let b = fracPart;
+    for(let i = 0; i < 64; i++){
+      const a = Math.floor(b);
+      const h = a * h1 + h2;
+      const k = a * k1 + k2;
+      if(k > maxDen) break;
+      h2 = h1; h1 = h; k2 = k1; k1 = k;
+      const r = b - a;
+      if(r < 1e-13) break;
+      b = 1 / r;
+      if(!isFinite(b)) break;
+    }
+    const num = intPart * k1 + h1;
+    return { n: sign * num, d: k1 };
+  }
+
+  function sciHTML(x, digits){
+    digits = digits || 10;
+    if(x === 0) return '0';
+    let e = Math.floor(Math.log10(Math.abs(x)));
+    let m = x / Math.pow(10, e);
+    if(Math.abs(m) >= 10){ m /= 10; e++; }
+    if(Math.abs(m) < 1){ m *= 10; e--; }
+    const ms = parseFloat(m.toPrecision(digits)).toString();
+    if(e === 0) return ms;
+    return ms + ' × 10<sup>' + e + '</sup>';
+  }
+
+  let toastTimer = null;
+  const toastEl = $('#toast');
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
+  }
+
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) {}
+    ta.remove();
+    toast(ok ? '已复制' : '复制失败');
+  }
+
+  function copyText(text){
+    if(!text) return;
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(
+        () => { toast('已复制'); if(navigator.vibrate) navigator.vibrate(12); },
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function getCopyEl(e){
+    let t = e.target;
+    while(t && t !== document){
+      if(t.classList && t.classList.contains('copy')) return t;
+      t = t.parentNode;
+    }
+    return null;
+  }
+
+  let pressTimer = null, pressEl = null, sx = 0, sy = 0;
+
+  function beginPress(el, x, y){
+    sx = x; sy = y; pressEl = el;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      if(pressEl){
+        const el2 = pressEl;
+        pressEl = null;
+        copyText(el2.dataset.copy || el2.textContent.trim());
+      }
+    }, 420);
+  }
+  function cancelPress(){
+    clearTimeout(pressTimer);
+    pressTimer = null;
+    pressEl = null;
+  }
+
+  document.addEventListener('touchstart', e => {
+    const el = getCopyEl(e);
+    if(!el) return;
+    const t = e.touches[0];
+    beginPress(el, t.clientX, t.clientY);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    if(!pressTimer) return;
+    const t = e.touches[0];
+    if(Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) cancelPress();
+  }, { passive: true });
+
+  ['touchend', 'touchcancel'].forEach(ev =>
+    document.addEventListener(ev, cancelPress, { passive: true })
+  );
+
+  document.addEventListener('mousedown', e => {
+    const el = getCopyEl(e);
+    if(!el) return;
+    beginPress(el, e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', e => {
+    if(!pressTimer) return;
+    if(Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) cancelPress();
+  });
+  document.addEventListener('mouseup', cancelPress);
+
+  document.addEventListener('contextmenu', e => {
+    if(getCopyEl(e)) e.preventDefault();
+  });
+
+  $('#tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab');
+    if(!btn) return;
+    $$('.tab').forEach(t => t.classList.toggle('active', t === btn));
+    $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + btn.dataset.p));
+  });
+
+  const CATS = {
+    length:{ label:'长度', units:{
+      m:['米',1], km:['千米',1000], dm:['分米',0.1], cm:['厘米',0.01],
+      mm:['毫米',0.001], um:['微米',1e-6], nm:['纳米',1e-9],
+      mi:['英里',1609.344], yd:['码',0.9144], ft:['英尺',0.3048],
+      in:['英寸',0.0254], nmi:['海里',1852], ly:['光年',9.4607304725808e15],
+      li:['里',500], zhang:['丈',10/3], chi:['尺',1/3], cun:['寸',1/30]
+    }},
+    area:{ label:'面积', units:{
+      m2:['平方米',1], km2:['平方千米',1e6], cm2:['平方厘米',1e-4],
+      mm2:['平方毫米',1e-6], ha:['公顷',1e4], mu:['亩',10000/15],
+      qing:['顷',100000/1.5], ac:['英亩',4046.8564224],
+      mi2:['平方英里',2589988.110336], yd2:['平方码',0.83612736],
+      ft2:['平方英尺',0.09290304], in2:['平方英寸',0.00064516]
+    }},
+    volume:{ label:'体积', units:{
+      L:['升',1], mL:['毫升',0.001], m3:['立方米',1000],
+      cm3:['立方厘米',0.001], mm3:['立方毫米',1e-6],
+      ft3:['立方英尺',28.316846592], in3:['立方英寸',0.016387064],
+      gal:['加仑(美)',3.785411784], qt:['夸脱(美)',0.946352946],
+      pt:['品脱(美)',0.473176473], floz:['液量盎司(美)',0.0295735295625],
+      cup:['杯(美)',0.2365882365], galuk:['加仑(英)',4.54609],
+      ptuk:['品脱(英)',0.56826125]
+    }},
+    mass:{ label:'质量', units:{
+      kg:['千克',1], g:['克',0.001], mg:['毫克',1e-6], ug:['微克',1e-9],
+      t:['吨',1000], lb:['磅',0.45359237], oz:['盎司',0.028349523125],
+      st:['英石',6.35029318], ct:['克拉',0.0002],
+      jin:['斤',0.5], liang:['两',0.05], qian:['钱',0.005]
+    }},
+    temp:{ label:'温度', units:{
+      c:['摄氏度 °C',1,273.15],
+      f:['华氏度 °F',5/9,255.37222222222],
+      k:['开尔文 K',1,0],
+      r:['兰氏度 °R',5/9,0]
+    }},
+    speed:{ label:'速度', units:{
+      ms:['米/秒',1], kmh:['千米/小时',1/3.6], mph:['英里/小时',0.44704],
+      kn:['节',0.51444444444444], fts:['英尺/秒',0.3048], mach:['马赫',340.3]
+    }},
+    time:{ label:'时间', units:{
+      s:['秒',1], ms:['毫秒',0.001], us:['微秒',1e-6], ns:['纳秒',1e-9],
+      min:['分钟',60], h:['小时',3600], d:['天',86400], wk:['周',604800],
+      mo:['月(30天)',2592000], yr:['年(365天)',31536000], decade:['十年',315360000]
+    }},
+    data:{ label:'数据', units:{
+      bit:['比特 bit',0.125], B:['字节 B',1],
+      KB:['千字节 KB',1024], MB:['兆字节 MB',1048576],
+      GB:['吉字节 GB',1073741824], TB:['太字节 TB',1099511627776],
+      PB:['拍字节 PB',1125899906842624],
+      Kibit:['Kibit',128], Mibit:['Mibit',131072], Gibit:['Gibit',134217728]
+    }},
+    pressure:{ label:'压力', units:{
+      pa:['帕斯卡 Pa',1], kpa:['千帕 kPa',1000], mpa:['兆帕 MPa',1e6],
+      bar:['巴 bar',1e5], mbar:['毫巴 mbar',100],
+      atm:['标准大气压',101325], mmhg:['毫米汞柱',133.322387415],
+      psi:['psi',6894.757293168], kgf:['kgf/cm²',98066.5]
+    }},
+    energy:{ label:'能量', units:{
+      j:['焦耳 J',1], kj:['千焦 kJ',1000], cal:['卡路里 cal',4.184],
+      kcal:['千卡 kcal',4184], wh:['瓦时 Wh',3600], kwh:['千瓦时 kWh',3600000],
+      ev:['电子伏特 eV',1.602176634e-19], btu:['BTU',1055.05585262],
+      ftlb:['英尺·磅',1.3558179483314]
+    }},
+    power:{ label:'功率', units:{
+      w:['瓦 W',1], kw:['千瓦 kW',1000],
+      hp:['马力(公制)',735.49875], hpuk:['马力(英制)',745.6998715823],
+      btuh:['BTU/小时',0.29307107017], cals:['卡/秒',4.184]
+    }},
+    angle:{ label:'角度', units:{
+      deg:['度 °',1], rad:['弧度 rad',57.29577951308232], grad:['百分度',0.9],
+      amin:['角分 ′',1/60], asec:['角秒 ″',1/3600], turn:['转',360]
+    }}
+  };
+
+  const unitCatsEl  = $('#unitCats');
+  const unitInputEl = $('#unitInput');
+  const unitFromEl  = $('#unitFrom');
+  const unitToEl    = $('#unitTo');
+  const unitMainEl  = $('#unitMain');
+  const unitAllEl   = $('#unitAll');
+
+  let uCat = 'length';
+  let uFrom = 'm';
+  let uTo = 'km';
+
+  function convertUnit(val, cat, from, to){
+    const U = CATS[cat].units;
+    const ff = U[from][1], fo = U[from][2] || 0;
+    const tf = U[to][1],   to2 = U[to][2] || 0;
+    const base = val * ff + fo;
+    return (base - to2) / tf;
+  }
+
+  function renderUnitChips(){
+    unitCatsEl.innerHTML = Object.keys(CATS).map(k =>
+      '<button class="chip' + (k === uCat ? ' active' : '') + '" data-cat="' + k + '" type="button">' +
+        CATS[k].label + '</button>'
+    ).join('');
+  }
+
+  function renderUnitSelects(){
+    const list = Object.keys(CATS[uCat].units);
+    const html = list.map(k =>
+      '<option value="' + k + '">' + CATS[uCat].units[k][0] + '</option>'
+    ).join('');
+    unitFromEl.innerHTML = html;
+    unitToEl.innerHTML = html;
+    unitFromEl.value = uFrom;
+    unitToEl.value = uTo;
+  }
+
+  function setUnitCat(k){
+    uCat = k;
+    const keys = Object.keys(CATS[k].units);
+    uFrom = keys[0];
+    uTo = keys[1] || keys[0];
+    renderUnitChips();
+    renderUnitSelects();
+    updateUnit();
+  }
+
+  function updateUnit(){
+    const raw = unitInputEl.value.trim();
+    const val = parseFloat(raw);
+    const U = CATS[uCat].units;
+
+    if(raw === '' || isNaN(val)){
+      unitMainEl.innerHTML = '—';
+      unitMainEl.dataset.copy = '';
+      unitAllEl.innerHTML = '';
+      return;
+    }
+
+    const main = fmt(convertUnit(val, uCat, uFrom, uTo));
+    unitMainEl.innerHTML = main +
+      ' <span class="u">' + U[uTo][0] + '</span>';
+    unitMainEl.dataset.copy = main;
+
+    unitAllEl.innerHTML = Object.keys(U).map(k => {
+      const r = fmt(convertUnit(val, uCat, uFrom, k));
+      return '<div class="res">' +
+               '<span class="k">' + U[k][0] + '</span>' +
+               '<span class="v copy" data-copy="' + r + '">' + r + '</span>' +
+             '</div>';
+    }).join('');
+  }
+
+  unitCatsEl.addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if(b) setUnitCat(b.dataset.cat);
+  });
+  unitInputEl.addEventListener('input', updateUnit);
+  unitFromEl.addEventListener('change', () => { uFrom = unitFromEl.value; updateUnit(); });
+  unitToEl.addEventListener('change',   () => { uTo   = unitToEl.value;   updateUnit(); });
+  $('#swapBtn').addEventListener('click', () => {
+    const t = uFrom; uFrom = uTo; uTo = t;
+    unitFromEl.value = uFrom;
+    unitToEl.value = uTo;
+    updateUnit();
+  });
+
+  const d1El     = $('#d1');
+  const d2El     = $('#d2');
+  const dBaseEl  = $('#dBase');
+  const dOpEl    = $('#dOp');
+  const dNumEl   = $('#dNum');
+  const dUnitEl  = $('#dUnit');
+  const dResEl   = $('#dRes');
+  const dBirthEl = $('#dBirth');
+  const dDiffEl  = $('#dDiff');
+  const dAgeEl   = $('#dAge');
+
+  function parseDate(s){
+    if(!s) return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if(!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return dt;
+  }
+  function todayUTC(){
+    const n = new Date();
+    return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
+  }
+  function addDaysUTC(d, n){
+    return new Date(d.getTime() + n * 86400000);
+  }
+  function addMonthsUTC(d, n){
+    const y = d.getUTCFullYear(), m = d.getUTCMonth(), day = d.getUTCDate();
+    const t = new Date(Date.UTC(y, m + n, 1));
+    const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+    t.setUTCDate(Math.min(day, last));
+    return t;
+  }
+  function diffYMD(a, b){
+    let y = b.getUTCFullYear() - a.getUTCFullYear();
+    let m = b.getUTCMonth() - a.getUTCMonth();
+    let d = b.getUTCDate() - a.getUTCDate();
+    if(d < 0){
+      m--;
+      d += new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate();
+    }
+    if(m < 0){ y--; m += 12; }
+    return { y: y, m: m, d: d };
+  }
+  function workdaysBetween(a, b){
+    const total = Math.round((b - a) / 86400000);
+    if(total <= 0) return 0;
+    const fullWeeks = Math.floor(total / 7);
+    let count = fullWeeks * 5;
+    let rem = total % 7;
+    let wd = a.getUTCDay();
+    for(let i = 0; i < rem; i++){
+      if(wd !== 0 && wd !== 6) count++;
+      wd = (wd + 1) % 7;
+    }
+    return count;
+  }
+  const WEEK = ['日','一','二','三','四','五','六'];
+  function fmtDateCN(d){
+    return d.getUTCFullYear() + '年' + (d.getUTCMonth() + 1) + '月' +
+           d.getUTCDate() + '日 星期' + WEEK[d.getUTCDay()];
+  }
+  function fmtDateISO(d){
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  }
+
+  function resRow(label, value, copy){
+    return '<div class="res">' +
+             '<span class="k">' + label + '</span>' +
+             '<span class="v copy" data-copy="' + (copy !== undefined ? copy : value) + '">' +
+               value + '</span>' +
+           '</div>';
+  }
+
+  function updateDateDiff(){
+    const a = parseDate(d1El.value);
+    const b = parseDate(d2El.value);
+    if(!a || !b){ dDiffEl.innerHTML = ''; return; }
+
+    const totalDays = Math.round((b - a) / 86400000);
+    const abs = Math.abs(totalDays);
+    const early = totalDays >= 0 ? a : b;
+    const late  = totalDays >= 0 ? b : a;
+
+    const ymd = diffYMD(early, late);
+    const weeks = Math.floor(abs / 7);
+    const rem = abs % 7;
+    const totalMonths = ymd.y * 12 + ymd.m;
+    const wd = workdaysBetween(early, late);
+
+    dDiffEl.innerHTML =
+      resRow('相差天数', abs + ' 天', abs) +
+      resRow('折合', ymd.y + ' 年 ' + ymd.m + ' 个月 ' + ymd.d + ' 天', ymd.y + '年' + ymd.m + '月' + ymd.d + '天') +
+      resRow('折合周数', weeks + ' 周 ' + rem + ' 天', weeks + '周' + rem + '天') +
+      resRow('总月数', totalMonths + ' 个月', totalMonths) +
+      resRow('工作日', wd + ' 天', wd) +
+      resRow('总小时', withCommas(String(abs * 24)) + ' 小时', abs * 24);
+  }
+
+  function updateDateAdd(){
+    const d = parseDate(dBaseEl.value);
+    if(!d){ dResEl.textContent = '—'; dResEl.dataset.copy = ''; return; }
+
+    let n = parseInt(dNumEl.value, 10);
+    if(isNaN(n)) n = 0;
+    n *= parseInt(dOpEl.value, 10);
+
+    const unit = dUnitEl.value;
+    let r;
+    if(unit === 'd')      r = addDaysUTC(d, n);
+    else if(unit === 'w') r = addDaysUTC(d, n * 7);
+    else if(unit === 'm') r = addMonthsUTC(d, n);
+    else                  r = addMonthsUTC(d, n * 12);
+
+    dResEl.textContent = fmtDateCN(r);
+    dResEl.dataset.copy = fmtDateISO(r);
+  }
+
+  function updateAge(){
+    const b = parseDate(dBirthEl.value);
+    if(!b){ dAgeEl.innerHTML = ''; return; }
+    const today = todayUTC();
+
+    if(b.getTime() > today.getTime()){
+      dAgeEl.innerHTML = resRow('提示', '出生日期在未来', '');
+      return;
+    }
+
+    const ymd = diffYMD(b, today);
+    const totalDays = Math.round((today - b) / 86400000);
+
+    const y = today.getUTCFullYear();
+    const bm = b.getUTCMonth(), bd = b.getUTCDate();
+    const lastDayThisYear = new Date(Date.UTC(y, bm + 1, 0)).getUTCDate();
+    let nb = new Date(Date.UTC(y, bm, Math.min(bd, lastDayThisYear)));
+    if(nb.getTime() <= today.getTime()){
+      const y2 = y + 1;
+      const lastDayNext = new Date(Date.UTC(y2, bm + 1, 0)).getUTCDate();
+      nb = new Date(Date.UTC(y2, bm, Math.min(bd, lastDayNext)));
+    }
+    const daysToBirthday = Math.round((nb - today) / 86400000);
+
+    dAgeEl.innerHTML =
+      resRow('年龄', ymd.y + ' 岁 ' + ymd.m + ' 个月 ' + ymd.d + ' 天', ymd.y + '岁' + ymd.m + '个月' + ymd.d + '天') +
+      resRow('出生天数', withCommas(String(totalDays)) + ' 天', totalDays) +
+      resRow('出生周数', withCommas(String(Math.floor(totalDays / 7))) + ' 周', Math.floor(totalDays / 7)) +
+      resRow('下次生日', fmtDateCN(nb), fmtDateISO(nb)) +
+      resRow('距生日', daysToBirthday + ' 天', daysToBirthday);
+  }
+
+  [d1El, d2El].forEach(el => el.addEventListener('change', updateDateDiff));
+  [dBaseEl, dOpEl, dNumEl, dUnitEl].forEach(el => {
+    el.addEventListener('input', updateDateAdd);
+    el.addEventListener('change', updateDateAdd);
+  });
+  dBirthEl.addEventListener('change', updateAge);
+
+  const bInEl  = $('#bIn');
+  const bBaseEl = $('#bBase');
+  const bOutEl = $('#bOut');
+  const opAEl  = $('#opA');
+  const opBEl  = $('#opB');
+  const opSelEl = $('#opSel');
+  const opOutEl = $('#opOut');
+
+  function parseBase(str, base){
+    str = String(str).trim().replace(/[\s_,]/g, '');
+    if(!str) return null;
+
+    let sign = 1n;
+    if(str.charAt(0) === '-'){ sign = -1n; str = str.slice(1); }
+    else if(str.charAt(0) === '+'){ str = str.slice(1); }
+
+    if(/^0[xX]/.test(str) && base === 16) str = str.slice(2);
+    else if(/^0[bB]/.test(str) && base === 2) str = str.slice(2);
+    else if(/^0[oO]/.test(str) && base === 8) str = str.slice(2);
+
+    if(!str) return null;
+    str = str.toLowerCase();
+
+    let val = 0n;
+    const B = BigInt(base);
+    for(let i = 0; i < str.length; i++){
+      const ch = str.charAt(i);
+      let d;
+      if(ch >= '0' && ch <= '9') d = ch.charCodeAt(0) - 48;
+      else if(ch >= 'a' && ch <= 'z') d = ch.charCodeAt(0) - 87;
+      else return null;
+      if(d >= base) return null;
+      val = val * B + BigInt(d);
+    }
+    return val * sign;
+  }
+
+  function groupBin(s){
+    const neg = s.charAt(0) === '-';
+    if(neg) s = s.slice(1);
+    const padded = s.padStart(Math.ceil(s.length / 4) * 4, '0');
+    return (neg ? '-' : '') + (padded.match(/.{1,4}/g) || ['0']).join(' ');
+  }
+
+  function updateBase(){
+    const base = parseInt(bBaseEl.value, 10);
+    const v = parseBase(bInEl.value, base);
+
+    if(v === null){
+      bOutEl.innerHTML = resRow('错误', '请输入合法的 ' + base + ' 进制数', '');
+      return;
+    }
+    const bin = v.toString(2);
+    bOutEl.innerHTML =
+      resRow('十进制 DEC', withCommas(v.toString(10)), v.toString(10)) +
+      resRow('十六进制 HEX', v.toString(16).toUpperCase(), v.toString(16).toUpperCase()) +
+      resRow('八进制 OCT', v.toString(8), v.toString(8)) +
+      resRow('二进制 BIN', groupBin(bin), bin);
+  }
+
+  function updateOp(){
+    const a = parseBase(opAEl.value, 10);
+    const b = parseBase(opBEl.value, 10);
+    if(a === null || b === null){
+      opOutEl.innerHTML = resRow('错误', '请输入十进制整数', '');
+      return;
+    }
+
+    let r;
+    const op = opSelEl.value;
+    try{
+      switch(op){
+        case '&':  r = a & b; break;
+        case '|':  r = a | b; break;
+        case '^':  r = a ^ b; break;
+        case '+':  r = a + b; break;
+        case '-':  r = a - b; break;
+        case '*':  r = a * b; break;
+        case '/':
+          if(b === 0n){ opOutEl.innerHTML = resRow('错误', '除数不能为 0', ''); return; }
+          r = a / b; break;
+        case '%':
+          if(b === 0n){ opOutEl.innerHTML = resRow('错误', '除数不能为 0', ''); return; }
+          r = a % b; break;
+        case '<<': r = a << b; break;
+        case '>>': r = a >> b; break;
+        default:   r = 0n;
+      }
+    } catch(err){
+      opOutEl.innerHTML = resRow('错误', '运算失败', '');
+      return;
+    }
+
+    opOutEl.innerHTML =
+      resRow('十进制', withCommas(r.toString(10)), r.toString(10)) +
+      resRow('十六进制', r.toString(16).toUpperCase(), r.toString(16).toUpperCase()) +
+      resRow('二进制', groupBin(r.toString(2)), r.toString(2));
+  }
+
+  bInEl.addEventListener('input', updateBase);
+  bBaseEl.addEventListener('change', updateBase);
+  [opAEl, opBEl, opSelEl].forEach(el => {
+    el.addEventListener('input', updateOp);
+    el.addEventListener('change', updateOp);
+  });
+
+  const nInEl     = $('#nIn');
+  const nOutEl    = $('#nOut');
+  const nDigitsEl = $('#nDigits');
+  const nRoundEl  = $('#nRound');
+
+  function updateNum(){
+    const raw = nInEl.value.trim();
+    const v = parseFloat(raw);
+
+    if(raw === '' || isNaN(v)){
+      nOutEl.innerHTML = '';
+      nRoundEl.innerHTML = '';
+      return;
+    }
+
+    const rows = [];
+    rows.push(resRow('小数', fmt(v), fmt(v)));
+    rows.push(resRow('千分位', withCommas(fmt(v)), fmt(v)));
+
+    const f = decToFrac(v);
+    if(f && f.d !== 1 && f.d <= 1e7){
+      const exact = Math.abs(f.n / f.d - v) < 1e-10;
+      const pre = exact ? '' : '≈ ';
+      rows.push(resRow('分数', pre + f.n + '/' + f.d, f.n + '/' + f.d));
+
+      const neg = f.n < 0;
+      const an = Math.abs(f.n);
+      const whole = Math.floor(an / f.d);
+      const rem = an % f.d;
+      if(whole > 0 && rem > 0){
+        const mixed = (neg ? '-' : '') + whole + ' ' + rem + '/' + f.d;
+        rows.push(resRow('带分数', pre + mixed, mixed));
+      }
+    } else if(f && f.d === 1){
+      rows.push(resRow('分数', v + '/1', v + '/1'));
+    }
+
+    rows.push(resRow('科学计数法', sciHTML(v, 10), sciHTML(v, 10).replace(/<[^>]+>/g, '')));
+    rows.push(resRow('百分比', fmt(v * 100) + '%', fmt(v * 100)));
+    rows.push(resRow('整数部分', fmt(Math.trunc(v)), fmt(Math.trunc(v))));
+    rows.push(resRow('绝对值', fmt(Math.abs(v)), fmt(Math.abs(v))));
+
+    nOutEl.innerHTML = rows.join('');
+
+    updateRound(v);
+  }
+
+  function updateRound(v){
+    if(v === undefined){
+      v = parseFloat(nInEl.value);
+    }
+    if(isNaN(v)){ nRoundEl.innerHTML = ''; return; }
+
+    let d = parseInt(nDigitsEl.value, 10);
+    if(isNaN(d)) d = 2;
+    d = Math.max(0, Math.min(15, d));
+
+    const rounded = Number(v.toFixed(d));
+    const fixedStr = v.toFixed(d);
+    const truncated = Math.trunc(v * Math.pow(10, d)) / Math.pow(10, d);
+
+    nRoundEl.innerHTML =
+      resRow('四舍五入', fixedStr, fixedStr) +
+      resRow('截断', truncated.toFixed(d), truncated.toFixed(d)) +
+      resRow('向上取整', String(Math.ceil(v)), String(Math.ceil(v))) +
+      resRow('向下取整', String(Math.floor(v)), String(Math.floor(v))) +
+      resRow('数值', fmt(rounded), fmt(rounded));
+  }
+
+  nInEl.addEventListener('input', updateNum);
+  nDigitsEl.addEventListener('input', updateNum);
+  nDigitsEl.addEventListener('change', updateNum);
+
+  (function init(){
+    setUnitCat('length');
+
+    const today = todayUTC();
+    d2El.value = fmtDateISO(today);
+    d1El.value = fmtDateISO(addDaysUTC(today, -30));
+    dBaseEl.value = fmtDateISO(today);
+    dBirthEl.value = '2000-01-01';
+    updateDateDiff();
+    updateDateAdd();
+    updateAge();
+
+    updateBase();
+    updateOp();
+
+    updateNum();
+  })();
+
+})();
+</script>
+</body>
+</html>

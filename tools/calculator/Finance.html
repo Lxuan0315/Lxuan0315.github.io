@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 金融计算器</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --field-bg:rgba(255,255,255,.45);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ok:#2f8f5b; --danger:#c0392b; --warn:#b26a00;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --field-bg:rgba(255,255,255,.05);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+    --ok:#6fd39a; --danger:#ff8a80; --warn:#ffc46b;
+    --blob-op:.35;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
+  ::selection{background:rgba(255,178,116,.32)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .app{position:relative; z-index:1; max-width:1340px; margin:0 auto; display:flex; align-items:flex-start; gap:22px; padding:76px 24px 90px;}
+  .sidebar{position:sticky; top:76px; width:240px; flex:0 0 240px; border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .brand{font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--ink); padding:2px 6px 0;}
+  .brand small{display:block; margin-top:3px; font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--ink-2);}
+  .back-btn{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:8px 14px; border-radius:99px; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--glass-hover-bg); border:1px solid var(--glass-border); box-shadow:0 8px 20px -14px rgba(22,21,26,.6); transition:transform .3s var(--ease), background .3s var(--ease);}
+  .back-btn:hover{transform:translateY(-2px); background:var(--active-bg);}
+  .back-btn:active{transform:scale(.97);}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:2px;}
+  .nav-item{display:block; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:500; color:var(--note-ink); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .nav-item:hover{background:var(--glass-hover-bg); color:var(--ink); transform:translateY(-2px);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  .content{flex:1; min-width:0;}
+  .hero{padding:24px 26px; border-radius:24px; margin-bottom:16px;}
+  .hero h1{margin:0; font-size:22px; font-weight:600; letter-spacing:.01em;}
+  .hero p{margin:9px 0 0; font-size:13.5px; color:var(--note-ink); line-height:1.7;}
+  .touch-tip{display:none; margin:0 0 12px; font-size:12.5px; color:var(--ink-2); padding:0 4px;}
+  @media (hover:none),(pointer:coarse){.touch-tip{display:block}}
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0; margin-bottom:16px; scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto; padding:10px 18px; border-radius:99px; font-size:13.5px; font-weight:500; color:var(--note-ink); cursor:pointer; white-space:nowrap; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .tab:hover{color:var(--ink); transform:translateY(-2px);}
+  .tab:active{transform:scale(.97);}
+  .tab.active{background:var(--accent-soft); border-color:transparent; color:var(--accent); font-weight:600; box-shadow:none;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .3s var(--ease);}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .grid-2{display:grid; grid-template-columns:1fr 1.12fr; gap:18px; align-items:start;}
+  @media(max-width:840px){.grid-2{grid-template-columns:1fr;}}
+  .card{padding:20px 22px; border-radius:22px; transition:transform .4s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .card:hover{transform:translateY(-2px);}
+  .card.mt{margin-top:18px;}
+  .card h2{font-size:15px; margin:0 0 18px; font-weight:600; letter-spacing:.01em; display:flex; align-items:center; gap:9px; color:var(--ink);}
+  .card h2::before{content:""; width:4px; height:14px; border-radius:2px; background:var(--accent);}
+  .badge{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:7px; font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-soft);}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:12px; color:var(--ink-2); margin-bottom:7px; font-weight:600; letter-spacing:.02em;}
+  input[type=number],select{width:100%; padding:11px 13px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); font-size:15px; font-family:inherit; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease); font-variant-numeric:tabular-nums;}
+  input[type=number]:focus,select:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:36px; cursor:pointer;}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .chip{padding:4px 11px; border-radius:99px; border:1px solid var(--line); font-size:12px; color:var(--ink-2); cursor:pointer; transition:transform .25s var(--ease), color .25s var(--ease), background .25s var(--ease); user-select:none; font-weight:500;}
+  .chip:hover{color:var(--accent); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px);}
+  .segmented{display:flex; background:var(--active-bg); border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px;}
+  .seg{flex:1; padding:9px; border:none; border-radius:9px; background:transparent; color:var(--ink-2); cursor:pointer; font-size:13.5px; font-family:inherit; font-weight:500; transition:background .25s var(--ease), color .25s var(--ease);}
+  .seg:hover{color:var(--ink);}
+  .seg.active{background:var(--glass-hover-bg); color:var(--accent); font-weight:600; box-shadow:0 2px 6px -3px rgba(22,21,26,.4);}
+  .hint{font-size:12.5px; color:var(--note-ink); line-height:1.75; margin:10px 0 0;}
+  .mt{margin-top:14px;}
+  .big-stat{text-align:center; padding:18px; border-radius:16px; margin-bottom:16px; background:var(--accent-soft); border:1px solid var(--line);}
+  .big-label{font-size:12.5px; color:var(--note-ink); margin-bottom:8px;}
+  .big-value{font-size:31px; font-weight:700; color:var(--accent); letter-spacing:.5px; font-variant-numeric:tabular-nums; line-height:1.15; word-break:break-all;}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .stat{background:var(--active-bg); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0;}
+  .s-label{font-size:12px; color:var(--ink-2); margin-bottom:6px;}
+  .s-value{font-size:15.5px; font-weight:600; font-variant-numeric:tabular-nums; word-break:break-all; color:var(--ink);}
+  .s-value.accent{color:var(--accent);}
+  .bar{display:flex; height:10px; border-radius:6px; overflow:hidden; background:var(--active-bg); margin-top:18px; border:1px solid var(--line);}
+  .bar-p{background:var(--accent);}
+  .bar-i{background:var(--warn);}
+  .bar-legend{display:flex; gap:18px; font-size:12px; color:var(--ink-2); margin-top:9px;}
+  .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px;}
+  .dot.p{background:var(--accent);}
+  .dot.i{background:var(--warn);}
+  .table-wrap{max-height:400px; overflow:auto; margin-top:4px; border:1px solid var(--line); border-radius:14px; background:var(--active-bg);}
+  table{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums;}
+  thead th{position:sticky; top:0; background:var(--paper); color:var(--ink-2); font-weight:600; padding:10px 12px; text-align:right; font-size:12px; border-bottom:1px solid var(--line); white-space:nowrap; z-index:1;}
+  thead th:first-child{text-align:left;}
+  tbody td{padding:9px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; color:var(--ink);}
+  tbody td:first-child{text-align:left; color:var(--ink-2);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--glass-hover-bg);}
+  .cmp-table thead th{font-size:12.5px;}
+  .cmp-table .t-left{text-align:left; color:var(--ink-2);}
+  .up{color:var(--danger); font-weight:600;}
+  .down{color:var(--ok); font-weight:600;}
+  .flat{color:var(--ink-2);}
+  .table-wrap::-webkit-scrollbar{width:9px; height:9px;}
+  .table-wrap::-webkit-scrollbar-thumb{background:var(--line); border-radius:6px;}
+  .table-wrap::-webkit-scrollbar-track{background:transparent;}
+  .conclusion{margin-top:16px; padding:13px 15px; border-radius:14px; font-size:13.5px; line-height:1.7; border:1px solid var(--line); background:var(--active-bg); color:var(--note-ink);}
+  .conclusion.good{border-color:var(--line); background:rgba(47,143,91,.1); color:var(--ok);}
+  .conclusion.bad{border-color:var(--line); background:rgba(192,57,43,.1); color:var(--danger);}
+  .btn{padding:10px 16px; border-radius:12px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); cursor:pointer; font-size:13.5px; font-family:inherit; font-weight:500; transition:transform .25s var(--ease), background .25s var(--ease);}
+  .btn:hover{background:var(--glass-hover-bg); transform:translateY(-1px);}
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--btn-bg); color:var(--btn-ink); font-weight:600; border:none;}
+  .btn.primary:hover{opacity:.9; transform:translateY(-2px);}
+  .btn.ghost{background:transparent;}
+  .btn.full{width:100%; margin-top:16px;}
+  .row-btns{display:flex; gap:10px;}
+  .row-btns .btn{flex:1;}
+  .cf-list{max-height:330px; overflow:auto; padding-right:6px; margin-bottom:14px;}
+  .cf-list::-webkit-scrollbar{width:8px;}
+  .cf-list::-webkit-scrollbar-thumb{background:var(--line); border-radius:6px;}
+  .cf-row{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .cf-idx{width:34px; font-size:12px; color:var(--ink-2); text-align:right; font-variant-numeric:tabular-nums; flex:none; font-weight:600;}
+  .cf-row input{flex:1; padding:9px 12px; border-radius:11px; border:1px solid var(--line); background:var(--field-bg); color:var(--ink); font-size:14px; font-family:inherit; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease); font-variant-numeric:tabular-nums; min-width:0;}
+  .cf-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:var(--paper);}
+  .cf-del{width:32px; height:32px; flex:none; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink-2); cursor:pointer; font-size:13px; transition:transform .25s var(--ease), color .25s var(--ease), background .25s var(--ease);}
+  .cf-del:hover{color:var(--danger); border-color:var(--danger); background:rgba(192,57,43,.08); transform:translateY(-1px);}
+  .foot{margin-top:24px; text-align:center; color:var(--ink-2); font-size:12px; line-height:1.8; opacity:.9;}
+  @media (max-width:860px){
+    .app{flex-direction:column; padding:64px 14px 70px; gap:14px;}
+    .sidebar{position:static; top:auto; width:100%; flex:none; flex-direction:row; align-items:center; gap:10px; padding:10px 12px; border-radius:20px; overflow-x:auto; scrollbar-width:none;}
+    .sidebar::-webkit-scrollbar{display:none;}
+    .brand{display:none;}
+    .back-btn{flex:0 0 auto; padding:8px 13px;}
+    .nav{flex-direction:row; gap:8px; margin-top:0;}
+    .nav-item{flex:0 0 auto; white-space:nowrap; padding:9px 14px; font-size:13.5px;}
+    .nav-item:hover{transform:none;}
+    .hero{padding:20px; border-radius:20px;}
+    .hero h1{font-size:19px;}
+    .card{padding:18px; border-radius:18px;}
+    .card:hover{transform:none;}
+  }
+  @media (max-width:640px){
+    .theme-fab{top:14px; right:14px; width:38px; height:38px;}
+    .big-value{font-size:25px;}
+    .stat-grid{grid-template-columns:1fr;}
+    .row-btns{flex-direction:column;}
+    .tab{padding:9px 15px; font-size:13px;}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">Lxuan<small>计算器</small></div>
+    <a class="back-btn" href="../../">← 返回主页</a>
+    <nav class="nav">
+      <a class="nav-item" href="./index.html">普通计算器</a>
+      <a class="nav-item" href="./Health.html">健康</a>
+      <a class="nav-item" href="./Pro.html">Pro</a>
+      <a class="nav-item active" href="./Finance.html">金融</a>
+      <a class="nav-item" href="./Conversion.html">转换</a>
+      <a class="nav-item" href="./Business.html">商业</a>
+      <a class="nav-item" href="./Engineering.html">工程</a>
+      <a class="nav-item" href="./Life.html">生活</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <header class="hero glass">
+      <h1>金融计算器工具箱</h1>
+      <p>房贷车贷 · 复利投资 · 方案对比 · IRR 内部收益率 —— 纯公式计算，全部在本地浏览器运行，数据不上传。</p>
+    </header>
+    <p class="touch-tip">点选下方分类，输入数值即刻计算</p>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="loan" type="button">贷款计算</button>
+      <button class="tab" data-tab="compound" type="button">复利投资</button>
+      <button class="tab" data-tab="compare" type="button">贷款对比</button>
+      <button class="tab" data-tab="irr" type="button">IRR 收益率</button>
+    </nav>
+
+    <section class="panel active" id="panel-loan">
+      <div class="grid-2">
+        <div class="card glass">
+          <h2>输入参数</h2>
+          <div class="field">
+            <label for="loanAmount">贷款总额（元）</label>
+            <input type="number" id="loanAmount" value="1000000" step="10000" min="0">
+          </div>
+          <div class="field">
+            <label for="loanRate">年利率（%）</label>
+            <input type="number" id="loanRate" value="3.85" step="0.01" min="0">
+            <div class="chips">
+              <span class="chip" data-target="loanRate" data-val="2.6">2.6%</span>
+              <span class="chip" data-target="loanRate" data-val="3.1">3.1%</span>
+              <span class="chip" data-target="loanRate" data-val="3.85">3.85%</span>
+              <span class="chip" data-target="loanRate" data-val="4.9">4.9%</span>
+              <span class="chip" data-target="loanRate" data-val="5.88">5.88%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="loanYears">贷款年限（年）</label>
+            <input type="number" id="loanYears" value="30" step="1" min="0">
+            <div class="chips">
+              <span class="chip" data-target="loanYears" data-val="5">5年</span>
+              <span class="chip" data-target="loanYears" data-val="10">10年</span>
+              <span class="chip" data-target="loanYears" data-val="20">20年</span>
+              <span class="chip" data-target="loanYears" data-val="30">30年</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>还款方式</label>
+            <div class="segmented" id="loanType">
+              <button class="seg active" data-val="equal-payment" type="button">等额本息</button>
+              <button class="seg" data-val="equal-principal" type="button">等额本金</button>
+            </div>
+          </div>
+          <p class="hint">等额本息：每月还款额固定，前期利息占比高。<br>等额本金：每月本金固定、利息递减，总利息更少但前期压力大。</p>
+        </div>
+        <div class="card glass">
+          <h2>计算结果</h2>
+          <div id="loanResults"></div>
+        </div>
+      </div>
+      <div class="card glass mt">
+        <h2>还款计划表</h2>
+        <div id="loanSchedule"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-compound">
+      <div class="grid-2">
+        <div class="card glass">
+          <h2>输入参数</h2>
+          <div class="field">
+            <label for="cpP">初始本金（元）</label>
+            <input type="number" id="cpP" value="100000" step="1000" min="0">
+          </div>
+          <div class="field">
+            <label for="cpR">年化收益率（%）</label>
+            <input type="number" id="cpR" value="8" step="0.1">
+            <div class="chips">
+              <span class="chip" data-target="cpR" data-val="2">2%</span>
+              <span class="chip" data-target="cpR" data-val="4">4%</span>
+              <span class="chip" data-target="cpR" data-val="8">8%</span>
+              <span class="chip" data-target="cpR" data-val="12">12%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cpY">投资年限（年）</label>
+            <input type="number" id="cpY" value="20" step="1" min="0">
+          </div>
+          <div class="field">
+            <label for="cpFreq">复利频率</label>
+            <select id="cpFreq">
+              <option value="year">每年复利</option>
+              <option value="quarter">每季复利</option>
+              <option value="month" selected>每月复利</option>
+              <option value="day">每日复利</option>
+              <option value="continuous">连续复利（e^rt）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cpAdd">每期追加投入（元，可选）</label>
+            <input type="number" id="cpAdd" value="0" step="100">
+          </div>
+          <p class="hint">「每期」跟随上方复利频率：选每月复利即每月追加一次，选每年复利即每年追加一次（期末投入）。</p>
+        </div>
+        <div class="card glass">
+          <h2>计算结果</h2>
+          <div id="cpResults"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-compare">
+      <div class="grid-2">
+        <div class="card glass">
+          <h2><span class="badge">A</span> 方案 A</h2>
+          <div class="field">
+            <label for="cmpAP">贷款总额（元）</label>
+            <input type="number" id="cmpAP" value="1000000" step="10000" min="0">
+          </div>
+          <div class="field">
+            <label for="cmpAR">年利率（%）</label>
+            <input type="number" id="cmpAR" value="3.85" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label for="cmpAY">贷款年限（年）</label>
+            <input type="number" id="cmpAY" value="30" step="1" min="0">
+          </div>
+          <div class="field">
+            <label>还款方式</label>
+            <div class="segmented" id="cmpAType">
+              <button class="seg active" data-val="equal-payment" type="button">等额本息</button>
+              <button class="seg" data-val="equal-principal" type="button">等额本金</button>
+            </div>
+          </div>
+        </div>
+        <div class="card glass">
+          <h2><span class="badge">B</span> 方案 B</h2>
+          <div class="field">
+            <label for="cmpBP">贷款总额（元）</label>
+            <input type="number" id="cmpBP" value="1000000" step="10000" min="0">
+          </div>
+          <div class="field">
+            <label for="cmpBR">年利率（%）</label>
+            <input type="number" id="cmpBR" value="4.9" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label for="cmpBY">贷款年限（年）</label>
+            <input type="number" id="cmpBY" value="30" step="1" min="0">
+          </div>
+          <div class="field">
+            <label>还款方式</label>
+            <div class="segmented" id="cmpBType">
+              <button class="seg active" data-val="equal-payment" type="button">等额本息</button>
+              <button class="seg" data-val="equal-principal" type="button">等额本金</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card glass mt">
+        <h2>对比结果</h2>
+        <div id="cmpResults"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-irr">
+      <div class="grid-2">
+        <div class="card glass">
+          <h2>现金流序列</h2>
+          <div id="cfList" class="cf-list"></div>
+          <div class="row-btns">
+            <button class="btn" id="cfAdd" type="button">＋ 添加一期</button>
+            <button class="btn ghost" id="cfReset" type="button">↺ 重置示例</button>
+          </div>
+          <div class="field mt">
+            <label>现金流周期</label>
+            <div class="segmented" id="irrPeriod">
+              <button class="seg active" data-val="year" type="button">按年</button>
+              <button class="seg" data-val="month" type="button">按月</button>
+            </div>
+          </div>
+          <button class="btn primary full" id="irrCalc" type="button">计算 IRR</button>
+          <p class="hint">T0 通常为初始投入（负数），后续为各期净回收（正数）。算法：牛顿迭代法，失败时自动回退二分法。</p>
+        </div>
+        <div class="card glass">
+          <h2>计算结果</h2>
+          <div id="irrResults"><p class="hint">输入现金流后点击「计算 IRR」。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">所有计算均为标准金融公式，结果四舍五入至分位，仅供参考 · 无任何投资建议</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow", function () { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if (wraps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", function (e) {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+    (function loop() {
+      cx += (mx - cx) * 0.045;
+      cy += (my - cy) * 0.045;
+      wraps.forEach(function (w) {
+        var d = parseFloat(w.dataset.depth || 20);
+        w.style.transform = "translate3d(" + (cx * d).toFixed(2) + "px, " + (cy * d).toFixed(2) + "px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const $ = id => document.getElementById(id);
+  const val = id => { const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+  const fmtMoney = n => '¥' + (n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pctStr = (v, d = 2) => (v * 100).toFixed(d) + '%';
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  const segVal = id => document.querySelector('#' + id + ' .seg.active').dataset.val;
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.tab));
+    });
+  });
+
+  document.querySelectorAll('.segmented').forEach(group => {
+    group.querySelectorAll('.seg').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.seg').forEach(b => b.classList.toggle('active', b === btn));
+        group.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  });
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const el = $(chip.dataset.target);
+      el.value = chip.dataset.val;
+      el.dispatchEvent(new Event('input'));
+    });
+  });
+
+  function computeLoan(P, annualRatePct, years, type) {
+    const n = Math.round(years * 12);
+    const r = annualRatePct / 100 / 12;
+    if (!(P > 0) || n <= 0) return null;
+
+    const sched = [];
+    let totalInterest = 0;
+
+    if (type === 'equal-payment') {
+      const monthly = r === 0
+        ? P / n
+        : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+
+      let bal = P;
+      for (let k = 1; k <= n; k++) {
+        const interest = bal * r;
+        const principal = monthly - interest;
+        bal -= principal;
+        totalInterest += interest;
+        sched.push({ k, payment: monthly, principal, interest, balance: Math.max(bal, 0) });
+      }
+      return {
+        type, n, monthly,
+        firstMonthly: monthly, lastMonthly: monthly,
+        totalInterest, total: P + totalInterest, sched
+      };
+    } else {
+      const pp = P / n;
+      let bal = P;
+      for (let k = 1; k <= n; k++) {
+        const interest = bal * r;
+        const payment = pp + interest;
+        bal -= pp;
+        totalInterest += interest;
+        sched.push({ k, payment, principal: pp, interest, balance: Math.max(bal, 0) });
+      }
+      return {
+        type, n, monthly: null,
+        firstMonthly: sched[0].payment, lastMonthly: sched[n - 1].payment,
+        totalInterest, total: P + totalInterest, sched
+      };
+    }
+  }
+
+  function renderLoan() {
+    const P = val('loanAmount');
+    const rate = val('loanRate');
+    const years = val('loanYears');
+    const type = segVal('loanType');
+    const box = $('loanResults');
+    const sbox = $('loanSchedule');
+
+    const res = computeLoan(P, rate, years, type);
+    if (!res) {
+      box.innerHTML = '<p class="hint">请输入有效的贷款总额与年限。</p>';
+      sbox.innerHTML = '<p class="hint">暂无数据。</p>';
+      return;
+    }
+
+    const interestRatio = res.totalInterest / res.total;
+    const principalRatio = 1 - interestRatio;
+
+    let html = '';
+    if (type === 'equal-payment') {
+      html += `<div class="big-stat">
+        <div class="big-label">每月月供（等额本息）</div>
+        <div class="big-value">${fmtMoney(res.monthly)}</div>
+      </div>`;
+    } else {
+      html += `<div class="big-stat">
+        <div class="big-label">首月月供（等额本金）</div>
+        <div class="big-value">${fmtMoney(res.firstMonthly)}</div>
+      </div>`;
+    }
+
+    html += `<div class="stat-grid">
+      <div class="stat"><div class="s-label">还款总额</div><div class="s-value">${fmtMoney(res.total)}</div></div>
+      <div class="stat"><div class="s-label">支付总利息</div><div class="s-value accent">${fmtMoney(res.totalInterest)}</div></div>
+      <div class="stat"><div class="s-label">贷款本金</div><div class="s-value">${fmtMoney(P)}</div></div>
+      <div class="stat"><div class="s-label">还款期数</div><div class="s-value">${res.n} 期</div></div>`;
+
+    if (type === 'equal-principal') {
+      html += `<div class="stat"><div class="s-label">末月月供</div><div class="s-value">${fmtMoney(res.lastMonthly)}</div></div>
+      <div class="stat"><div class="s-label">每月递减额</div><div class="s-value">${fmtMoney(P / res.n * rate / 100 / 12)}</div></div>`;
+    } else {
+      html += `<div class="stat"><div class="s-label">利息占还款比</div><div class="s-value">${(interestRatio * 100).toFixed(2)}%</div></div>
+      <div class="stat"><div class="s-label">每万元本金月供</div><div class="s-value">${fmtMoney(res.monthly / (P / 10000))}</div></div>`;
+    }
+    html += `</div>`;
+
+    html += `<div class="bar">
+        <div class="bar-p" style="width:${(principalRatio * 100).toFixed(2)}%"></div>
+        <div class="bar-i" style="width:${(interestRatio * 100).toFixed(2)}%"></div>
+      </div>
+      <div class="bar-legend">
+        <span><i class="dot p"></i>本金 ${(principalRatio * 100).toFixed(1)}%</span>
+        <span><i class="dot i"></i>利息 ${(interestRatio * 100).toFixed(1)}%</span>
+      </div>`;
+
+    box.innerHTML = html;
+
+    let rows = '';
+    for (const s of res.sched) {
+      rows += `<tr>
+        <td>${s.k}</td>
+        <td>${fmtMoney(s.payment)}</td>
+        <td>${fmtMoney(s.principal)}</td>
+        <td>${fmtMoney(s.interest)}</td>
+        <td>${fmtMoney(s.balance)}</td>
+      </tr>`;
+    }
+    sbox.innerHTML = `<div class="table-wrap">
+      <table>
+        <thead><tr><th>期数</th><th>月供</th><th>本金</th><th>利息</th><th>剩余本金</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }
+
+  ['loanAmount', 'loanRate', 'loanYears'].forEach(id => {
+    $(id).addEventListener('input', debounce(renderLoan, 120));
+  });
+  $('loanType').addEventListener('change', renderLoan);
+
+  function computeCompound(P, ratePct, years, freq, contribution) {
+    const r = ratePct / 100;
+
+    if (freq === 'continuous') {
+      const fv = P * Math.exp(r * years);
+      return {
+        fv,
+        totalInvested: P,
+        interest: fv - P,
+        eff: Math.exp(r) - 1,
+        note: '连续复利模式下，追加投入不参与计算（公式 FV = P·e^(r·t)）。'
+      };
+    }
+
+    const m = { year: 1, quarter: 4, month: 12, day: 365 }[freq];
+    const i = r / m;
+    const n = years * m;
+
+    const fvP = P * Math.pow(1 + i, n);
+    let fvA = 0;
+    if (contribution > 0 && n > 0) {
+      fvA = i === 0
+        ? contribution * n
+        : contribution * ((Math.pow(1 + i, n) - 1) / i);
+    }
+
+    const fv = fvP + fvA;
+    const totalInvested = P + contribution * n;
+
+    return {
+      fv,
+      totalInvested,
+      interest: fv - totalInvested,
+      eff: Math.pow(1 + i, m) - 1,
+      note: ''
+    };
+  }
+
+  function renderCompound() {
+    const P = val('cpP');
+    const ratePct = val('cpR');
+    const years = val('cpY');
+    const freq = $('cpFreq').value;
+    const add = val('cpAdd');
+    const box = $('cpResults');
+
+    if (years <= 0 || (P <= 0 && add <= 0)) {
+      box.innerHTML = '<p class="hint">请输入有效的本金 / 年限（本金与追加投入不能同时为 0）。</p>';
+      return;
+    }
+
+    const res = computeCompound(P, ratePct, years, freq, add);
+    const gainRatio = res.totalInvested > 0 ? res.interest / res.totalInvested : 0;
+
+    let html = `
+      <div class="big-stat">
+        <div class="big-label">最终金额（本息合计）</div>
+        <div class="big-value">${fmtMoney(res.fv)}</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="s-label">复利收益（利息）</div><div class="s-value accent">${fmtMoney(res.interest)}</div></div>
+        <div class="stat"><div class="s-label">累计投入本金</div><div class="s-value">${fmtMoney(res.totalInvested)}</div></div>
+        <div class="stat"><div class="s-label">实际年化收益率 EAR</div><div class="s-value">${pctStr(res.eff, 3)}</div></div>
+        <div class="stat"><div class="s-label">收益 / 投入</div><div class="s-value">${pctStr(gainRatio, 1)}</div></div>
+      </div>`;
+
+    if (res.note) html += `<p class="hint mt">${res.note}</p>`;
+
+    box.innerHTML = html;
+  }
+
+  ['cpP', 'cpR', 'cpY', 'cpAdd'].forEach(id => {
+    $(id).addEventListener('input', debounce(renderCompound, 120));
+  });
+  $('cpFreq').addEventListener('change', renderCompound);
+
+  function renderCompare() {
+    const A = { P: val('cmpAP'), r: val('cmpAR'), y: val('cmpAY'), t: segVal('cmpAType') };
+    const B = { P: val('cmpBP'), r: val('cmpBR'), y: val('cmpBY'), t: segVal('cmpBType') };
+    const box = $('cmpResults');
+
+    const ra = computeLoan(A.P, A.r, A.y, A.t);
+    const rb = computeLoan(B.P, B.r, B.y, B.t);
+
+    if (!ra || !rb) {
+      box.innerHTML = '<p class="hint">请输入有效的方案参数。</p>';
+      return;
+    }
+
+    const mA = A.t === 'equal-payment' ? ra.monthly : ra.firstMonthly;
+    const mB = B.t === 'equal-payment' ? rb.monthly : rb.firstMonthly;
+    const monthlyLabel = (A.t === 'equal-principal' || B.t === 'equal-principal')
+      ? '月供（等额本金取首月）' : '每月月供';
+
+    const rows = [
+      { label: monthlyLabel, a: mA, b: mB },
+      { label: '支付总利息', a: ra.totalInterest, b: rb.totalInterest },
+      { label: '还款总额', a: ra.total, b: rb.total }
+    ];
+
+    let html = `<div class="table-wrap" style="max-height:none;border:none;background:transparent;">
+      <table class="cmp-table">
+        <thead><tr><th>指标</th><th>方案 A</th><th>方案 B</th><th>差额（B − A）</th></tr></thead>
+        <tbody>`;
+
+    for (const row of rows) {
+      const diff = row.b - row.a;
+      const cls = Math.abs(diff) < 0.005 ? 'flat' : (diff > 0 ? 'up' : 'down');
+      const sign = diff > 0 ? '＋' : (diff < 0 ? '−' : '');
+      html += `<tr>
+        <td class="t-left">${row.label}</td>
+        <td>${fmtMoney(row.a)}</td>
+        <td>${fmtMoney(row.b)}</td>
+        <td class="${cls}">${sign}${fmtMoney(Math.abs(diff))}</td>
+      </tr>`;
+    }
+    html += `</tbody></table></div>`;
+
+    const interestDiff = rb.totalInterest - ra.totalInterest;
+    if (Math.abs(interestDiff) < 1) {
+      html += `<div class="conclusion">两个方案支付的总利息基本持平。</div>`;
+    } else if (interestDiff < 0) {
+      html += `<div class="conclusion good">方案 B 更省：总利息少付 ${fmtMoney(-interestDiff)}，平均每年少支出约 ${fmtMoney(-interestDiff / Math.max(B.y, 1))}。</div>`;
+    } else {
+      html += `<div class="conclusion bad">方案 A 更省：方案 B 需多付利息 ${fmtMoney(interestDiff)}，平均每年多支出约 ${fmtMoney(interestDiff / Math.max(B.y, 1))}。</div>`;
+    }
+
+    box.innerHTML = html;
+  }
+
+  ['cmpAP', 'cmpAR', 'cmpAY', 'cmpBP', 'cmpBR', 'cmpBY'].forEach(id => {
+    $(id).addEventListener('input', debounce(renderCompare, 120));
+  });
+  $('cmpAType').addEventListener('change', renderCompare);
+  $('cmpBType').addEventListener('change', renderCompare);
+
+  function npv(rate, cfs) {
+    let s = 0;
+    for (let t = 0; t < cfs.length; t++) s += cfs[t] / Math.pow(1 + rate, t);
+    return s;
+  }
+  function dnpv(rate, cfs) {
+    let s = 0;
+    for (let t = 1; t < cfs.length; t++) s -= t * cfs[t] / Math.pow(1 + rate, t + 1);
+    return s;
+  }
+
+  function irr(cfs) {
+    const hasPos = cfs.some(v => v > 0);
+    const hasNeg = cfs.some(v => v < 0);
+    if (!hasPos || !hasNeg) {
+      return { ok: false, error: '现金流必须同时包含正数和负数，才可能存在 IRR。' };
+    }
+
+    let rate = 0.1;
+    let iter = 0;
+    while (iter < 100) {
+      const f = npv(rate, cfs);
+      if (Math.abs(f) < 1e-9) {
+        return { ok: true, rate, iter, method: '牛顿法', npv: f };
+      }
+      const d = dnpv(rate, cfs);
+      if (!isFinite(d) || Math.abs(d) < 1e-12) break;
+
+      const next = rate - f / d;
+      if (!isFinite(next) || next <= -1) break;
+
+      iter++;
+      if (Math.abs(next - rate) < 1e-12) {
+        return { ok: true, rate: next, iter, method: '牛顿法', npv: npv(next, cfs) };
+      }
+      rate = next;
+    }
+
+    let lo = -0.999, hi = 100;
+    let flo = npv(lo, cfs), fhi = npv(hi, cfs);
+    if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) {
+      return { ok: false, error: '未找到 IRR（现金流可能存在多个解或无解）。' };
+    }
+    for (let k = 0; k < 300; k++) {
+      const mid = (lo + hi) / 2;
+      const fm = npv(mid, cfs);
+      if (Math.abs(fm) < 1e-10 || (hi - lo) < 1e-12) {
+        return { ok: true, rate: mid, iter: k + 1, method: '二分法', npv: fm };
+      }
+      if (flo * fm <= 0) { hi = mid; fhi = fm; }
+      else { lo = mid; flo = fm; }
+    }
+    return { ok: false, error: 'IRR 迭代未收敛，请检查现金流数据。' };
+  }
+
+  const SAMPLE_CF = [-100000, 25000, 25000, 25000, 25000, 25000];
+
+  function renumberCF() {
+    const rows = [...document.querySelectorAll('#cfList .cf-row')];
+    rows.forEach((row, i) => { row.querySelector('.cf-idx').textContent = 'T' + i; });
+  }
+
+  function addCF(v) {
+    const row = document.createElement('div');
+    row.className = 'cf-row';
+    row.innerHTML = `<span class="cf-idx"></span>
+      <input type="number" class="cf-input" step="any" value="${v}">
+      <button class="cf-del" title="删除本期" type="button">✕</button>`;
+    $('cfList').appendChild(row);
+    row.querySelector('.cf-del').addEventListener('click', () => {
+      if (document.querySelectorAll('#cfList .cf-row').length <= 2) return;
+      row.remove();
+      renumberCF();
+    });
+    renumberCF();
+  }
+
+  function resetCF() {
+    $('cfList').innerHTML = '';
+    SAMPLE_CF.forEach(v => addCF(v));
+  }
+
+  $('cfAdd').addEventListener('click', () => {
+    const inputs = document.querySelectorAll('.cf-input');
+    const last = inputs.length ? (parseFloat(inputs[inputs.length - 1].value) || 0) : 0;
+    addCF(last > 0 ? last : 0);
+    const rows = document.querySelectorAll('.cf-input');
+    const el = rows[rows.length - 1];
+    el.focus(); el.select();
+  });
+  $('cfReset').addEventListener('click', resetCF);
+
+  function doIRR() {
+    const cfs = [...document.querySelectorAll('.cf-input')]
+      .map(inp => { const v = parseFloat(inp.value); return isNaN(v) ? 0 : v; });
+    const box = $('irrResults');
+
+    if (cfs.length < 2) {
+      box.innerHTML = '<p class="conclusion bad">至少需要 2 期现金流。</p>';
+      return;
+    }
+
+    const res = irr(cfs);
+    if (!res.ok) {
+      box.innerHTML = `<div class="conclusion bad">${res.error}</div>`;
+      return;
+    }
+
+    const period = segVal('irrPeriod');
+    const annual = period === 'month' ? Math.pow(1 + res.rate, 12) - 1 : res.rate;
+
+    const totalIn = cfs.filter(v => v < 0).reduce((a, b) => a + b, 0);
+    const totalOut = cfs.filter(v => v > 0).reduce((a, b) => a + b, 0);
+
+    box.innerHTML = `
+      <div class="big-stat">
+        <div class="big-label">年化内部收益率 IRR</div>
+        <div class="big-value">${pctStr(annual, 3)}</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="s-label">每期收益率</div><div class="s-value">${pctStr(res.rate, 4)}</div></div>
+        <div class="stat"><div class="s-label">现金流期数</div><div class="s-value">${cfs.length} 期</div></div>
+        <div class="stat"><div class="s-label">NPV 校验（应≈0）</div><div class="s-value">${res.npv.toExponential(2)}</div></div>
+        <div class="stat"><div class="s-label">求解算法</div><div class="s-value">${res.method} · ${res.iter} 次</div></div>
+        <div class="stat"><div class="s-label">累计投入</div><div class="s-value">${fmtMoney(totalIn)}</div></div>
+        <div class="stat"><div class="s-label">累计回收</div><div class="s-value">${fmtMoney(totalOut)}</div></div>
+      </div>
+      <p class="hint mt">
+        IRR 是使 NPV = Σ CFt / (1+r)^t = 0 的折现率。
+        按${period === 'month' ? '月' : '年'}计算，年化口径为
+        ${period === 'month' ? '(1 + 每期收益率)^12 − 1' : '每期收益率本身'}。
+      </p>`;
+  }
+
+  $('irrCalc').addEventListener('click', doIRR);
+
+  resetCF();
+  renderLoan();
+  renderCompound();
+  renderCompare();
+  doIRR();
+})();
+</script>
+</body>
+</html>

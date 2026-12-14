@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 生活计算器</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --field-bg:rgba(255,255,255,.45);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ok:#2f8f5b; --danger:#c0392b; --warn:#b26a00;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --field-bg:rgba(255,255,255,.05);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+    --ok:#6fd39a; --danger:#ff8a80; --warn:#ffc46b;
+    --blob-op:.35;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
+  ::selection{background:rgba(255,178,116,.32)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .app{position:relative; z-index:1; max-width:1280px; margin:0 auto; display:flex; align-items:flex-start; gap:22px; padding:76px 24px 90px;}
+  .sidebar{position:sticky; top:76px; width:240px; flex:0 0 240px; border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .brand{font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--ink); padding:2px 6px 0;}
+  .brand small{display:block; margin-top:3px; font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--ink-2);}
+  .back-btn{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:8px 14px; border-radius:99px; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--glass-hover-bg); border:1px solid var(--glass-border); box-shadow:0 8px 20px -14px rgba(22,21,26,.6); transition:transform .3s var(--ease), background .3s var(--ease);}
+  .back-btn:hover{transform:translateY(-2px); background:var(--active-bg);}
+  .back-btn:active{transform:scale(.97);}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:2px;}
+  .nav-item{display:block; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:500; color:var(--note-ink); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .nav-item:hover{background:var(--glass-hover-bg); color:var(--ink); transform:translateY(-2px);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  .content{flex:1; min-width:0; display:flex; flex-direction:column; gap:16px;}
+  .hero{padding:24px 26px; border-radius:24px;}
+  .hero h1{margin:0; font-size:22px; font-weight:600; letter-spacing:.01em;}
+  .hero p{margin:9px 0 0; font-size:13.5px; color:var(--note-ink); line-height:1.7;}
+  .touch-tip{display:none; margin:0; font-size:12.5px; color:var(--ink-2); padding:0 4px;}
+  @media (hover:none),(pointer:coarse){.touch-tip{display:block}}
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0; scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{flex:0 0 auto; padding:10px 18px; border-radius:99px; font-size:13.5px; font-weight:500; color:var(--note-ink); cursor:pointer; white-space:nowrap; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .tab-btn:hover{color:var(--ink); transform:translateY(-2px);}
+  .tab-btn:active{transform:scale(.97);}
+  .tab-btn.active{background:var(--accent-soft); border-color:transparent; color:var(--accent); font-weight:600; box-shadow:none;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .3s var(--ease);}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .card{padding:22px; border-radius:22px; transition:transform .4s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease); margin-bottom:16px;}
+  .card:hover{transform:translateY(-2px);}
+  .card h2{margin:0 0 16px; font-size:13px; font-weight:600; letter-spacing:.06em; color:var(--ink-2); display:flex; align-items:center; gap:9px;}
+  .card h2::before{content:""; width:4px; height:14px; border-radius:2px; background:var(--accent);}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:14px;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field span{font-size:12px; font-weight:600; color:var(--ink-2); letter-spacing:.02em;}
+  .field input,.field select{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:var(--field-bg); color:var(--ink); font-size:15px; font-family:inherit; outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);}
+  .field input:focus,.field select:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  .field input:disabled{opacity:.45;}
+  .big{padding:20px 22px; border-radius:20px; background:var(--accent-soft); border:1px solid var(--line); display:flex; flex-direction:column; gap:4px;}
+  .big .label{font-size:12.5px; font-weight:600; color:var(--note-ink); letter-spacing:.04em;}
+  .big .value{font-size:34px; font-weight:700; letter-spacing:-.8px; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.15;}
+  .big .sub{font-size:12.5px; color:var(--ink-2);}
+  .rows{margin-top:14px; display:grid; gap:8px;}
+  .row{display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:9px 12px; border-radius:12px; background:var(--active-bg); border:1px solid transparent;}
+  .row span{color:var(--ink-2);}
+  .row b{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink);}
+  .row.hl{border-color:var(--line);}
+  .row.hl b{color:var(--accent);}
+  .note{margin:14px 0 0; font-size:12.5px; color:var(--note-ink); line-height:1.8;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .chip{padding:7px 13px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--ink-2); font-size:12.5px; font-weight:500; cursor:pointer; transition:transform .25s var(--ease), color .25s var(--ease), background .25s var(--ease);}
+  .chip:hover{color:var(--ink); transform:translateY(-1px);}
+  .chip.active{background:var(--accent-soft); color:var(--accent); border-color:transparent; font-weight:600;}
+  .foot{margin-top:16px; text-align:center; font-size:12px; color:var(--ink-2); line-height:1.8; opacity:.9;}
+  @media (max-width:860px){
+    .app{flex-direction:column; padding:64px 14px 70px; gap:14px;}
+    .sidebar{position:static; top:auto; width:100%; flex:none; flex-direction:row; align-items:center; gap:10px; padding:10px 12px; border-radius:20px; overflow-x:auto; scrollbar-width:none;}
+    .sidebar::-webkit-scrollbar{display:none;}
+    .brand{display:none;}
+    .back-btn{flex:0 0 auto; padding:8px 13px;}
+    .nav{flex-direction:row; gap:8px; margin-top:0;}
+    .nav-item{flex:0 0 auto; white-space:nowrap; padding:9px 14px; font-size:13.5px;}
+    .nav-item:hover{transform:none;}
+    .hero{padding:20px; border-radius:20px;}
+    .hero h1{font-size:19px;}
+    .card{padding:18px; border-radius:18px;}
+    .card:hover{transform:none;}
+  }
+  @media (max-width:640px){
+    .theme-fab{top:14px; right:14px; width:38px; height:38px;}
+    .grid{grid-template-columns:1fr; gap:12px;}
+    .big .value{font-size:28px;}
+    .tab-btn{padding:9px 15px; font-size:13px;}
+    .big{padding:16px 18px; border-radius:18px;}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">Lxuan<small>计算器</small></div>
+    <a class="back-btn" href="../../">← 返回主页</a>
+    <nav class="nav">
+      <a class="nav-item" href="./index.html">普通计算器</a>
+      <a class="nav-item" href="./Health.html">健康</a>
+      <a class="nav-item" href="./Pro.html">Pro</a>
+      <a class="nav-item" href="./Finance.html">金融</a>
+      <a class="nav-item" href="./Conversion.html">转换</a>
+      <a class="nav-item" href="./Business.html">商业</a>
+      <a class="nav-item" href="./Engineering.html">工程</a>
+      <a class="nav-item active" href="./Life.html">生活</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <header class="hero glass">
+      <h1>生活计算器</h1>
+      <p>AA 分摊 · 小费 · 装修面积 · 旅行预算，随手一算</p>
+    </header>
+    <p class="touch-tip">点选下方分类，输入数值即刻计算</p>
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="panel-split" type="button">AA 分摊</button>
+      <button class="tab-btn" data-tab="panel-tip" type="button">小费计算</button>
+      <button class="tab-btn" data-tab="panel-deco" type="button">装修面积</button>
+      <button class="tab-btn" data-tab="panel-travel" type="button">旅行预算</button>
+    </nav>
+
+    <section class="panel active" id="panel-split">
+      <div class="card glass">
+        <h2>输入</h2>
+        <div class="grid">
+          <label class="field">
+            <span>总金额（元）</span>
+            <input type="number" id="s-total" value="300" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>人数</span>
+            <input type="number" id="s-people" value="4" min="1" step="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>小费 / 服务费方式</span>
+            <select id="s-tipmode">
+              <option value="none">不含小费</option>
+              <option value="pct" selected>按比例（%）</option>
+              <option value="fixed">固定金额（元）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="s-tip-label">小费比例（%）</span>
+            <input type="number" id="s-tipvalue" value="10" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>抹零方式</span>
+            <select id="s-round">
+              <option value="none">不抹零（精确到分）</option>
+              <option value="jiao">每人抹零到角（向上）</option>
+              <option value="up" selected>每人抹零到元（向上）</option>
+              <option value="down">每人抹零到元（向下）</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="card glass">
+        <h2>结果</h2>
+        <div class="big">
+          <span class="label">每人应付</span>
+          <span class="value" id="s-each">¥0.00</span>
+          <span class="sub" id="s-sub">精确值 ¥0.00</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span>消费金额</span><b id="s-out-total">¥0.00</b></div>
+          <div class="row"><span>小费 / 服务费</span><b id="s-out-tip">¥0.00</b></div>
+          <div class="row"><span>合计应付</span><b id="s-out-grand">¥0.00</b></div>
+          <div class="row"><span>按每人应付实收合计</span><b id="s-out-collect">¥0.00</b></div>
+          <div class="row hl"><span>差额</span><b id="s-out-diff">正好</b></div>
+        </div>
+        <p class="note">抹零向上时通常会多收一点点，可作为跑腿费或下次抵扣。</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-tip">
+      <div class="card glass">
+        <h2>输入</h2>
+        <div class="grid">
+          <label class="field">
+            <span>账单金额（元）</span>
+            <input type="number" id="tp-bill" value="268" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>小费比例（%）</span>
+            <input type="number" id="tp-pct" value="15" min="0" step="1" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>人数（用于人均）</span>
+            <input type="number" id="tp-people" value="3" min="1" step="1" inputmode="numeric">
+          </label>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" data-pct="5">5%</button>
+          <button type="button" class="chip" data-pct="10">10%</button>
+          <button type="button" class="chip" data-pct="12">12%</button>
+          <button type="button" class="chip" data-pct="15">15%</button>
+          <button type="button" class="chip" data-pct="18">18%</button>
+          <button type="button" class="chip" data-pct="20">20%</button>
+          <button type="button" class="chip" data-pct="0">0%</button>
+        </div>
+      </div>
+      <div class="card glass">
+        <h2>结果</h2>
+        <div class="big">
+          <span class="label">应付总计</span>
+          <span class="value" id="tp-total">¥0.00</span>
+          <span class="sub" id="tp-per-sub">人均 ¥0.00</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span>账单金额</span><b id="tp-bill-out">¥0.00</b></div>
+          <div class="row"><span>小费金额</span><b id="tp-tip">¥0.00</b></div>
+          <div class="row hl"><span>人均应付（含小费）</span><b id="tp-per">¥0.00</b></div>
+          <div class="row"><span>人均小费</span><b id="tp-tipper">¥0.00</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-deco">
+      <div class="card glass">
+        <h2>房间尺寸</h2>
+        <div class="grid">
+          <label class="field">
+            <span>房间长（米）</span>
+            <input type="number" id="dc-len" value="4.2" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>房间宽（米）</span>
+            <input type="number" id="dc-wid" value="3.6" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>层高（米）</span>
+            <input type="number" id="dc-h" value="2.8" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>门窗面积合计（㎡）</span>
+            <input type="number" id="dc-open" value="3.5" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>地砖规格</span>
+            <select id="dc-tile">
+              <option value="0.09">300×300 mm（0.09㎡）</option>
+              <option value="0.18">300×600 mm（0.18㎡）</option>
+              <option value="0.36" selected>600×600 mm（0.36㎡）</option>
+              <option value="0.64">800×800 mm（0.64㎡）</option>
+              <option value="0.72">600×1200 mm（0.72㎡）</option>
+              <option value="1.125">750×1500 mm（1.125㎡）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>损耗率（%）</span>
+            <input type="number" id="dc-loss" value="8" min="0" step="1" inputmode="numeric">
+          </label>
+        </div>
+      </div>
+      <div class="card glass">
+        <h2>结果</h2>
+        <div class="big">
+          <span class="label">地面面积</span>
+          <span class="value" id="dc-floor">0.00 ㎡</span>
+          <span class="sub" id="dc-size-sub">房间尺寸 0 × 0 米</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span>墙面面积（已扣门窗）</span><b id="dc-wall">0.00 ㎡</b></div>
+          <div class="row"><span>顶面面积</span><b id="dc-ceil">0.00 ㎡</b></div>
+          <div class="row hl"><span>地砖数量（含损耗）</span><b id="dc-tiles">0 块</b></div>
+          <div class="row"><span>单块砖面积 / 损耗</span><b id="dc-tileinfo">—</b></div>
+          <div class="row"><span>涂料估算（两遍）</span><b id="dc-paint">0 L</b></div>
+        </div>
+        <p class="note">墙面面积 = 2×(长+宽)×层高 − 门窗面积；地砖数 = ⌈地面面积×(1+损耗率)÷单块面积⌉。<br>涂料按「墙面+顶面，刷两遍，每升约 10㎡（单遍）」估算，实际请以产品说明为准。</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-travel">
+      <div class="card glass">
+        <h2>基本行程</h2>
+        <div class="grid">
+          <label class="field">
+            <span>出行人数</span>
+            <input type="number" id="tr-people" value="2" min="1" step="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>行程天数</span>
+            <input type="number" id="tr-days" value="5" min="1" step="1" inputmode="numeric">
+          </label>
+        </div>
+      </div>
+      <div class="card glass">
+        <h2>费用明细</h2>
+        <div class="grid">
+          <label class="field">
+            <span>交通（人均，元）</span>
+            <input type="number" id="tr-transport" value="1200" min="0" step="10" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>住宿（每间每晚，元）</span>
+            <input type="number" id="tr-room" value="400" min="0" step="10" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>房间数</span>
+            <input type="number" id="tr-rooms" value="1" min="0" step="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>住宿晚数</span>
+            <input type="number" id="tr-nights" value="4" min="0" step="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>餐饮（人均每天，元）</span>
+            <input type="number" id="tr-food" value="150" min="0" step="10" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>门票（人均，元）</span>
+            <input type="number" id="tr-ticket" value="300" min="0" step="10" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>其他杂费（总额，元）</span>
+            <input type="number" id="tr-other" value="200" min="0" step="10" inputmode="decimal">
+          </label>
+        </div>
+      </div>
+      <div class="card glass">
+        <h2>结果</h2>
+        <div class="big">
+          <span class="label">人均预算</span>
+          <span class="value" id="tr-per">¥0.00</span>
+          <span class="sub" id="tr-total-sub">总计 ¥0.00</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span>交通合计</span><b id="tr-out-transport">¥0.00</b></div>
+          <div class="row"><span>住宿合计</span><b id="tr-out-stay">¥0.00</b></div>
+          <div class="row"><span>餐饮合计</span><b id="tr-out-food">¥0.00</b></div>
+          <div class="row"><span>门票合计</span><b id="tr-out-ticket">¥0.00</b></div>
+          <div class="row"><span>其他杂费</span><b id="tr-out-other">¥0.00</b></div>
+          <div class="row hl"><span>预算总计</span><b id="tr-out-total">¥0.00</b></div>
+        </div>
+        <p class="note">交通按人均计；住宿按「房费 × 房间数 × 晚数」；餐饮按「人均每天 × 人数 × 天数」。</p>
+      </div>
+    </section>
+
+    <p class="foot">结果仅供参考，实际以真实价格与尺寸为准。</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow", function () { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if (wraps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", function (e) {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+    (function loop() {
+      cx += (mx - cx) * 0.045;
+      cy += (my - cy) * 0.045;
+      wraps.forEach(function (w) {
+        var d = parseFloat(w.dataset.depth || 20);
+        w.style.transform = "translate3d(" + (cx * d).toFixed(2) + "px, " + (cy * d).toFixed(2) + "px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const $ = s => document.querySelector(s);
+  const num = el => { const v = parseFloat(el.value); return isNaN(v) ? 0 : v; };
+  const money = n => '¥' + (Number(n) || 0).toLocaleString('zh-CN', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.tab));
+    });
+  });
+
+  function updateTipLabel() {
+    const mode = $('#s-tipmode').value;
+    const label = $('#s-tip-label');
+    const input = $('#s-tipvalue');
+    if (mode === 'none') {
+      label.textContent = '数值（无需填写）';
+      input.disabled = true;
+    } else if (mode === 'pct') {
+      label.textContent = '小费比例（%）';
+      input.disabled = false;
+    } else {
+      label.textContent = '小费金额（元）';
+      input.disabled = false;
+    }
+  }
+
+  function calcSplit() {
+    const total  = Math.max(0, num($('#s-total')));
+    const people = Math.max(1, Math.floor(num($('#s-people')) || 1));
+    const mode   = $('#s-tipmode').value;
+    const val    = Math.max(0, num($('#s-tipvalue')));
+
+    let tip = 0;
+    if (mode === 'pct')   tip = total * val / 100;
+    if (mode === 'fixed') tip = val;
+
+    const grand = total + tip;
+    const raw   = grand / people;
+
+    const roundMode = $('#s-round').value;
+    let each;
+    if (roundMode === 'up')        each = Math.ceil(raw);
+    else if (roundMode === 'down') each = Math.floor(raw);
+    else if (roundMode === 'jiao') each = Math.ceil(raw * 10) / 10;
+    else                           each = Math.round(raw * 100) / 100;
+
+    const collected = each * people;
+    const diff = collected - grand;
+
+    $('#s-each').textContent = money(each);
+    $('#s-sub').textContent  = '精确值 ' + money(raw) + ' / 人';
+    $('#s-out-total').textContent   = money(total);
+    $('#s-out-tip').textContent     = money(tip);
+    $('#s-out-grand').textContent   = money(grand);
+    $('#s-out-collect').textContent = money(collected);
+
+    const d = $('#s-out-diff');
+    if (Math.abs(diff) < 0.005) {
+      d.textContent = '正好对平';
+      d.style.color = 'var(--ok)';
+    } else if (diff > 0) {
+      d.textContent = '多收 ' + money(diff);
+      d.style.color = 'var(--warn)';
+    } else {
+      d.textContent = '少收 ' + money(-diff);
+      d.style.color = 'var(--danger)';
+    }
+  }
+
+  function calcTip() {
+    const bill   = Math.max(0, num($('#tp-bill')));
+    const pct    = Math.max(0, num($('#tp-pct')));
+    const people = Math.max(1, Math.floor(num($('#tp-people')) || 1));
+
+    const tip   = bill * pct / 100;
+    const total = bill + tip;
+
+    $('#tp-total').textContent   = money(total);
+    $('#tp-per-sub').textContent = '人均 ' + money(total / people);
+    $('#tp-bill-out').textContent = money(bill);
+    $('#tp-tip').textContent      = money(tip);
+    $('#tp-per').textContent      = money(total / people);
+    $('#tp-tipper').textContent   = money(tip / people);
+  }
+
+  document.querySelectorAll('.chip[data-pct]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip[data-pct]').forEach(c => c.classList.toggle('active', c === chip));
+      $('#tp-pct').value = chip.dataset.pct;
+      calcTip();
+    });
+  });
+
+  function calcDeco() {
+    const L    = Math.max(0, num($('#dc-len')));
+    const W    = Math.max(0, num($('#dc-wid')));
+    const H    = Math.max(0, num($('#dc-h')));
+    const open = Math.max(0, num($('#dc-open')));
+    const tileArea = parseFloat($('#dc-tile').value) || 0.36;
+    const loss = Math.max(0, num($('#dc-loss'))) / 100;
+
+    const floor   = L * W;
+    const wall    = Math.max(0, 2 * (L + W) * H - open);
+    const ceiling = floor;
+    const tiles   = tileArea > 0 ? Math.ceil(floor * (1 + loss) / tileArea) : 0;
+    const paintL  = (wall + ceiling) * 2 / 10;
+
+    $('#dc-floor').textContent = floor.toFixed(2) + ' ㎡';
+    $('#dc-size-sub').textContent = `房间 ${L} × ${W} × 高 ${H} 米`;
+    $('#dc-wall').textContent  = wall.toFixed(2) + ' ㎡';
+    $('#dc-ceil').textContent  = ceiling.toFixed(2) + ' ㎡';
+    $('#dc-tiles').textContent = tiles + ' 块';
+    $('#dc-tileinfo').textContent =
+      `${tileArea} ㎡ / 块 · 损耗 ${(loss * 100).toFixed(0)}%`;
+    $('#dc-paint').textContent = paintL.toFixed(1) + ' L';
+  }
+
+  function calcTravel() {
+    const people = Math.max(1, Math.floor(num($('#tr-people')) || 1));
+    const days   = Math.max(1, Math.floor(num($('#tr-days')) || 1));
+
+    const transport = Math.max(0, num($('#tr-transport'))) * people;
+    const stay      = Math.max(0, num($('#tr-room'))) *
+                      Math.max(0, num($('#tr-rooms'))) *
+                      Math.max(0, num($('#tr-nights')));
+    const food      = Math.max(0, num($('#tr-food'))) * people * days;
+    const tickets   = Math.max(0, num($('#tr-ticket'))) * people;
+    const other     = Math.max(0, num($('#tr-other')));
+
+    const total = transport + stay + food + tickets + other;
+    const per   = total / people;
+
+    $('#tr-out-transport').textContent = money(transport);
+    $('#tr-out-stay').textContent      = money(stay);
+    $('#tr-out-food').textContent      = money(food);
+    $('#tr-out-ticket').textContent    = money(tickets);
+    $('#tr-out-other').textContent     = money(other);
+    $('#tr-out-total').textContent     = money(total);
+    $('#tr-per').textContent           = money(per);
+    $('#tr-total-sub').textContent     = `总计 ${money(total)} · ${people} 人 ${days} 天`;
+  }
+
+  function calcAll() {
+    updateTipLabel();
+    calcSplit();
+    calcTip();
+    calcDeco();
+    calcTravel();
+  }
+
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', calcAll);
+    el.addEventListener('change', calcAll);
+  });
+
+  calcAll();
+})();
+</script>
+</body>
+</html>

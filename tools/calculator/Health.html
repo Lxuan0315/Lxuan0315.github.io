@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 健康指标计算器</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --field-bg:rgba(255,255,255,.45);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ok:#2f8f5b; --danger:#c0392b; --warn:#b26a00;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+    --cat-low:#74b9d9; --cat-ok:#5fbf7e; --cat-warn:#e0b53c; --cat-bad:#e07a7a;
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --field-bg:rgba(255,255,255,.05);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110;
+    --ok:#6fd39a; --danger:#ff8a80; --warn:#ffc46b;
+    --blob-op:.35;
+    --cat-low:#4f8fbf; --cat-ok:#4aad6f; --cat-warn:#c79b2a; --cat-bad:#cf6060;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
+  ::selection{background:rgba(255,178,116,.32)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .app{position:relative; z-index:1; max-width:1280px; margin:0 auto; display:flex; align-items:flex-start; gap:22px; padding:76px 24px 90px;}
+  .sidebar{position:sticky; top:76px; width:240px; flex:0 0 240px; border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .brand{font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--ink); padding:2px 6px 0;}
+  .brand small{display:block; margin-top:3px; font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--ink-2);}
+  .back-btn{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:8px 14px; border-radius:99px; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--glass-hover-bg); border:1px solid var(--glass-border); box-shadow:0 8px 20px -14px rgba(22,21,26,.6); transition:transform .3s var(--ease), background .3s var(--ease);}
+  .back-btn:hover{transform:translateY(-2px); background:var(--active-bg);}
+  .back-btn:active{transform:scale(.97);}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:2px;}
+  .nav-item{display:block; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:500; color:var(--note-ink); transition:transform .3s var(--ease), background .3s var(--ease), color .3s var(--ease);}
+  .nav-item:hover{background:var(--glass-hover-bg); color:var(--ink); transform:translateY(-2px);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  .content{flex:1; min-width:0;}
+  .hero{padding:24px 26px; border-radius:24px; margin-bottom:16px;}
+  .hero h1{margin:0; font-size:22px; font-weight:600; letter-spacing:.01em;}
+  .hero p{margin:9px 0 0; font-size:13.5px; color:var(--note-ink); line-height:1.7;}
+  .disclaimer{margin:14px 0 0; padding:12px 16px; border-radius:14px; font-size:12.5px; line-height:1.75; color:var(--warn); background:var(--accent-soft); border:1px solid var(--line);}
+  .disclaimer b{color:var(--ink);}
+  .touch-tip{display:none; margin:0 0 12px; font-size:12.5px; color:var(--ink-2); padding:0 4px;}
+  @media (hover:none),(pointer:coarse){.touch-tip{display:block}}
+  .cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px;}
+  .span2{grid-column:span 2;}
+  @media(max-width:860px){
+    .cards{grid-template-columns:1fr;}
+    .span2{grid-column:span 1;}
+  }
+  .card{padding:20px 22px 22px; border-radius:22px; transition:transform .4s var(--ease), background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .card:hover{transform:translateY(-2px);}
+  .card h2{font-size:15px; margin:0 0 16px; font-weight:600; letter-spacing:.01em; display:flex; align-items:center; gap:10px; color:var(--ink);}
+  .card h2 .num{display:inline-grid; place-items:center; width:22px; height:22px; flex:none; border-radius:7px; color:var(--accent); font-size:12px; font-weight:600; background:var(--accent-soft);}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:14px;}
+  .field{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .field label{font-size:12px; color:var(--ink-2); font-weight:600; letter-spacing:.02em;}
+  input[type=number],input[type=date]{width:100%; padding:11px 13px; font-size:15px; color:var(--ink); border:1px solid var(--line); border-radius:12px; background:var(--field-bg); outline:none; transition:border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease); font-family:inherit; font-variant-numeric:tabular-nums;}
+  input:focus{border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 3px var(--accent-soft);}
+  .segmented{display:flex; gap:4px; background:var(--active-bg); border-radius:12px; padding:4px;}
+  .segmented label{flex:1; cursor:pointer;}
+  .segmented input{position:absolute; opacity:0; pointer-events:none;}
+  .segmented span{display:block; text-align:center; padding:8px 0; border-radius:9px; font-size:14px; font-weight:600; color:var(--ink-2); transition:background .25s var(--ease), color .25s var(--ease);}
+  .segmented input:checked + span{background:var(--glass-hover-bg); color:var(--accent); box-shadow:0 1px 5px rgba(22,21,26,.12);}
+  .hidden{display:none !important;}
+  .result-row{display:flex; align-items:baseline; gap:10px; margin:2px 0 8px; flex-wrap:wrap;}
+  .big{font-size:40px; font-weight:700; letter-spacing:-1.5px; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--accent);}
+  .big.date{font-size:22px; letter-spacing:0; line-height:1.4;}
+  .unit{color:var(--ink-2); font-size:13px; font-weight:600;}
+  .tag{margin-left:auto; padding:5px 13px; border-radius:99px; font-size:12.5px; font-weight:600; background:var(--active-bg); color:var(--ink-2); white-space:nowrap; border:1px solid var(--line);}
+  .tag.ok{background:rgba(95,191,126,.16); color:var(--ok); border-color:transparent;}
+  .tag.low{background:rgba(116,185,217,.16); color:var(--cat-low); border-color:transparent;}
+  .tag.warn{background:rgba(224,181,60,.16); color:var(--warn); border-color:transparent;}
+  .tag.bad{background:rgba(224,122,122,.16); color:var(--danger); border-color:transparent;}
+  .hint{font-size:12.5px; line-height:1.75; color:var(--note-ink); margin:10px 0 0;}
+  .hint b{color:var(--ink);}
+  .bar-wrap{position:relative; margin:20px 0 14px; padding-top:2px;}
+  .bar{display:flex; height:14px; border-radius:99px; overflow:hidden;}
+  .bar i{display:block; height:100%;}
+  .bar i:nth-child(1){width:20.4545%; background:var(--cat-low);}
+  .bar i:nth-child(2){width:25%; background:var(--cat-ok);}
+  .bar i:nth-child(3){width:18.1818%; background:var(--cat-warn);}
+  .bar i:nth-child(4){width:36.3637%; background:var(--cat-bad);}
+  .marker{position:absolute; top:50%; left:0; transform:translate(-50%,-50%); width:16px; height:16px; border-radius:50%; background:var(--ink); border:3px solid var(--paper); box-shadow:0 0 0 1.5px var(--ink-2); transition:left .28s cubic-bezier(.4,1.4,.6,1), opacity .2s; opacity:0;}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--ink-2);}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .legend em{width:9px; height:9px; border-radius:3px; display:inline-block; font-style:normal;}
+  .tdee-list{display:flex; flex-direction:column; gap:8px; margin-top:16px;}
+  .tdee-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 13px; background:var(--active-bg); border-radius:12px; font-size:14px; border:1px solid transparent;}
+  .tdee-name{font-weight:600; color:var(--ink);}
+  .tdee-name em{display:block; font-style:normal; font-weight:400; font-size:11.5px; color:var(--ink-2); margin-top:2px;}
+  .tdee-val{font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .cups{display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin-top:14px; font-size:19px; line-height:1;}
+  .cup-label{font-size:12.5px; color:var(--ink-2); margin-left:6px; font-weight:600;}
+  .cup-more{font-size:12.5px; color:var(--accent); font-weight:600; margin-left:2px;}
+  .kv-list{margin-top:14px;}
+  .kv{display:flex; justify-content:space-between; align-items:center; gap:14px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14px;}
+  .kv:last-child{border-bottom:none;}
+  .kv span{color:var(--ink-2); font-size:13px; flex:none;}
+  .kv b{text-align:right; font-weight:600; color:var(--ink);}
+  .progress{height:9px; border-radius:99px; background:var(--active-bg); overflow:hidden; margin-top:14px; border:1px solid var(--line);}
+  .progress > i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg, #f7a8c0, var(--accent)); transition:width .35s var(--ease);}
+  .foot{margin-top:24px; text-align:center; font-size:12px; line-height:1.9; color:var(--ink-2); opacity:.9;}
+  .foot b{color:var(--note-ink);}
+  @media (max-width:860px){
+    .app{flex-direction:column; padding:64px 14px 70px; gap:14px;}
+    .sidebar{position:static; top:auto; width:100%; flex:none; flex-direction:row; align-items:center; gap:10px; padding:10px 12px; border-radius:20px; overflow-x:auto; scrollbar-width:none;}
+    .sidebar::-webkit-scrollbar{display:none;}
+    .brand{display:none;}
+    .back-btn{flex:0 0 auto; padding:8px 13px;}
+    .nav{flex-direction:row; gap:8px; margin-top:0;}
+    .nav-item{flex:0 0 auto; white-space:nowrap; padding:9px 14px; font-size:13.5px;}
+    .nav-item:hover{transform:none;}
+    .hero{padding:20px; border-radius:20px;}
+    .hero h1{font-size:19px;}
+    .card{padding:18px; border-radius:18px;}
+    .card:hover{transform:none;}
+  }
+  @media (max-width:640px){
+    .theme-fab{top:14px; right:14px; width:38px; height:38px;}
+    .big{font-size:32px;}
+    .big.date{font-size:18px;}
+    .grid{grid-template-columns:1fr;}
+    .result-row{gap:8px;}
+    .card h2{font-size:14px;}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">Lxuan<small>计算器</small></div>
+    <a class="back-btn" href="../../">← 返回主页</a>
+    <nav class="nav">
+      <a class="nav-item" href="./index.html">普通计算器</a>
+      <a class="nav-item active" href="./Health.html">健康</a>
+      <a class="nav-item" href="./Pro.html">Pro</a>
+      <a class="nav-item" href="./Finance.html">金融</a>
+      <a class="nav-item" href="./Conversion.html">转换</a>
+      <a class="nav-item" href="./Business.html">商业</a>
+      <a class="nav-item" href="./Engineering.html">工程</a>
+      <a class="nav-item" href="./Life.html">生活</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <header class="hero glass">
+      <h1>健康指标计算器</h1>
+      <p>BMI · 基础代谢 · 每日饮水 · 体脂率 · 预产期</p>
+      <div class="disclaimer">
+        本页面全部结果由公开公式推算，仅供健康参考，<b>不构成任何医疗诊断、治疗或营养建议</b>。孕妇、儿童青少年、运动员、老年人及患病人群的评估标准不同，请以专业医生意见为准。
+      </div>
+    </header>
+    <p class="touch-tip">输入数值，各项指标会自动实时更新</p>
+
+    <div class="cards">
+      <section class="card glass span2">
+        <h2><span class="num">1</span>基础信息</h2>
+        <div class="grid">
+          <div class="field">
+            <label>性别</label>
+            <div class="segmented">
+              <label><input type="radio" name="sex" value="male" checked><span>男</span></label>
+              <label><input type="radio" name="sex" value="female"><span>女</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="age">年龄（岁）</label>
+            <input id="age" type="number" inputmode="decimal" min="1" max="120" value="28">
+          </div>
+          <div class="field">
+            <label for="height">身高（cm）</label>
+            <input id="height" type="number" inputmode="decimal" min="50" max="250" step="0.1" value="172">
+          </div>
+          <div class="field">
+            <label for="weight">体重（kg）</label>
+            <input id="weight" type="number" inputmode="decimal" min="10" max="300" step="0.1" value="65">
+          </div>
+        </div>
+      </section>
+
+      <section class="card glass">
+        <h2><span class="num">2</span>BMI 身体质量指数</h2>
+        <div class="result-row">
+          <div class="big" id="bmiValue">--</div>
+          <span class="unit">kg/m²</span>
+          <span class="tag" id="bmiTag">待输入</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar"><i></i><i></i><i></i><i></i></div>
+          <div class="marker" id="bmiMarker"></div>
+        </div>
+        <div class="legend">
+          <span><em style="background:var(--cat-low)"></em>偏瘦 &lt;18.5</span>
+          <span><em style="background:var(--cat-ok)"></em>正常 18.5–23.9</span>
+          <span><em style="background:var(--cat-warn)"></em>超重 24–27.9</span>
+          <span><em style="background:var(--cat-bad)"></em>肥胖 ≥28</span>
+        </div>
+        <p class="hint" id="bmiHint">请输入有效的身高和体重。</p>
+      </section>
+
+      <section class="card glass">
+        <h2><span class="num">3</span>基础代谢率 BMR</h2>
+        <div class="result-row">
+          <div class="big" id="bmrValue">--</div>
+          <span class="unit">kcal / 天</span>
+        </div>
+        <p class="hint">Mifflin-St Jeor 公式估算的每日静息消耗，下方为按活动量推算的每日总消耗（TDEE）。</p>
+        <div class="tdee-list" id="tdeeList"></div>
+      </section>
+
+      <section class="card glass">
+        <h2><span class="num">4</span>每日饮水量估算</h2>
+        <div class="field" style="max-width:240px">
+          <label for="exercise">今日运动时长（分钟）</label>
+          <input id="exercise" type="number" inputmode="decimal" min="0" max="600" value="30">
+        </div>
+        <div class="result-row" style="margin-top:14px">
+          <div class="big" id="waterValue">--</div>
+          <span class="unit">ml / 天</span>
+        </div>
+        <p class="hint" id="waterHint">请输入体重。</p>
+        <div class="cups" id="cups"></div>
+      </section>
+
+      <section class="card glass">
+        <h2><span class="num">5</span>体脂率估算（美国海军公式）</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="waist">腰围（cm）</label>
+            <input id="waist" type="number" inputmode="decimal" min="30" max="200" step="0.1" value="82">
+          </div>
+          <div class="field">
+            <label for="neck">颈围（cm）</label>
+            <input id="neck" type="number" inputmode="decimal" min="20" max="80" step="0.1" value="38">
+          </div>
+          <div class="field female-only hidden">
+            <label for="hip">臀围（cm）</label>
+            <input id="hip" type="number" inputmode="decimal" min="40" max="200" step="0.1" value="95">
+          </div>
+        </div>
+        <div class="result-row" style="margin-top:16px">
+          <div class="big" id="bfValue">--</div>
+          <span class="unit">%</span>
+          <span class="tag" id="bfTag">待输入</span>
+        </div>
+        <p class="hint" id="bfHint">请输入腰围与颈围（女性还需臀围）。</p>
+      </section>
+
+      <section class="card glass">
+        <h2><span class="num">6</span>预产期推算</h2>
+        <div class="field" style="max-width:240px">
+          <label for="lmp">末次月经第一天</label>
+          <input id="lmp" type="date">
+        </div>
+        <div class="result-row" style="margin-top:16px">
+          <div class="big date" id="eddValue">--</div>
+        </div>
+        <div class="kv-list" id="pregInfo">
+          <p class="hint" style="margin:0">选择日期后，按 Naegele 法则（+280 天）推算预产期。</p>
+        </div>
+        <div class="progress" id="pregProgressWrap" style="display:none">
+          <i id="pregProgress"></i>
+        </div>
+      </section>
+    </div>
+
+    <p class="foot">
+      公式来源：中国成人 BMI 标准（WS/T 428）· Mifflin-St Jeor 方程 · 美国海军体脂公式 · Naegele 法则<br>
+      <b>本工具不存储任何数据，所有计算均在浏览器本地完成。</b>
+    </p>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m) >= 0 ? m : "system";
+  }
+  function applyThemeMode(mode) {
+    var dark = mode === "dark" || (mode === "system" && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", mode);
+  }
+  themeBtn.addEventListener("click", function () {
+    var cur = currentThemeMode();
+    var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyThemeMode(next);
+  });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow", function () { if (currentThemeMode() === "system") applyThemeMode("system"); });
+
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if (wraps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", function (e) {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+    (function loop() {
+      cx += (mx - cx) * 0.045;
+      cy += (my - cy) * 0.045;
+      wraps.forEach(function (w) {
+        var d = parseFloat(w.dataset.depth || 20);
+        w.style.transform = "translate3d(" + (cx * d).toFixed(2) + "px, " + (cy * d).toFixed(2) + "px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const $ = id => document.getElementById(id);
+  const num = id => {
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) ? v : NaN;
+  };
+  const getSex = () => document.querySelector('input[name="sex"]:checked').value;
+  const fmtDate = d => {
+    const wk = ['日','一','二','三','四','五','六'][d.getDay()];
+    return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日（周${wk}）`;
+  };
+
+  const ACTIVITY = [
+    { name: '久坐不动', desc: '几乎不运动 / 办公室工作', f: 1.2 },
+    { name: '轻度活动', desc: '每周运动 1–3 次',        f: 1.375 },
+    { name: '中度活动', desc: '每周运动 3–5 次',        f: 1.55 },
+    { name: '高度活动', desc: '每周运动 6–7 次',        f: 1.725 },
+    { name: '极高活动', desc: '体力劳动 / 每天两练',    f: 1.9 }
+  ];
+
+  function updateFemaleFields() {
+    const isFemale = getSex() === 'female';
+    document.querySelectorAll('.female-only').forEach(el => {
+      el.classList.toggle('hidden', !isFemale);
+    });
+  }
+
+  function bmiCat(bmi) {
+    if (bmi < 18.5) return { name: '偏瘦', cls: 'low'  };
+    if (bmi < 24)   return { name: '正常', cls: 'ok'   };
+    if (bmi < 28)   return { name: '超重', cls: 'warn' };
+    return             { name: '肥胖', cls: 'bad'  };
+  }
+
+  function updateBMI() {
+    const h = num('height'), w = num('weight');
+    const valEl = $('bmiValue'), tagEl = $('bmiTag'),
+          hintEl = $('bmiHint'), marker = $('bmiMarker');
+
+    if (!(h > 0) || !(w > 0)) {
+      valEl.textContent = '--';
+      tagEl.textContent = '待输入';
+      tagEl.className = 'tag';
+      hintEl.textContent = '请输入有效的身高和体重。';
+      marker.style.opacity = '0';
+      return;
+    }
+
+    const bmi = w / Math.pow(h / 100, 2);
+    const cat = bmiCat(bmi);
+
+    valEl.textContent = bmi.toFixed(1);
+    tagEl.textContent = cat.name;
+    tagEl.className = 'tag ' + cat.cls;
+
+    const lo = 18.5 * Math.pow(h / 100, 2);
+    const hi = 23.9 * Math.pow(h / 100, 2);
+    hintEl.innerHTML =
+      `按中国成人标准，BMI 18.5 ~ 23.9 属正常范围。<br>` +
+      `对应你身高的健康体重区间约 <b>${lo.toFixed(1)} ~ ${hi.toFixed(1)} kg</b>。`;
+
+    const pct = Math.min(100, Math.max(0, (bmi - 14) / 22 * 100));
+    marker.style.opacity = '1';
+    marker.style.left = pct + '%';
+  }
+
+  function updateBMR() {
+    const h = num('height'), w = num('weight'), a = num('age');
+    const isMale = getSex() === 'male';
+    const valEl = $('bmrValue'), listEl = $('tdeeList');
+
+    if (!(h > 0) || !(w > 0) || !(a > 0)) {
+      valEl.textContent = '--';
+      listEl.innerHTML = '<div class="tdee-row" style="color:var(--ink-2)">请先填写年龄、身高、体重。</div>';
+      return;
+    }
+
+    const bmr = 10 * w + 6.25 * h - 5 * a + (isMale ? 5 : -161);
+    valEl.textContent = Math.round(bmr);
+
+    listEl.innerHTML = ACTIVITY.map(item => `
+      <div class="tdee-row">
+        <span class="tdee-name">${item.name}<em>${item.desc}</em></span>
+        <span class="tdee-val">${Math.round(bmr * item.f)} kcal</span>
+      </div>
+    `).join('');
+  }
+
+  function updateWater() {
+    const w = num('weight');
+    const exRaw = num('exercise');
+    const exMin = Number.isFinite(exRaw) && exRaw > 0 ? exRaw : 0;
+
+    const valEl = $('waterValue'), hintEl = $('waterHint'), cupsEl = $('cups');
+
+    if (!(w > 0)) {
+      valEl.textContent = '--';
+      hintEl.textContent = '请输入体重。';
+      cupsEl.innerHTML = '';
+      return;
+    }
+
+    const base = w * 35;
+    const extra = (exMin / 30) * 400;
+    const total = Math.round((base + extra) / 50) * 50;
+
+    valEl.textContent = total;
+    hintEl.innerHTML =
+      `基础需水量 ≈ 体重 × 35 ml = <b>${Math.round(base)} ml</b>；` +
+      `运动 ${exMin} 分钟额外补充 ≈ <b>${Math.round(extra)} ml</b>。<br>` +
+      `约合 <b>${(total / 1000).toFixed(1)} L</b>，建议少量多次、均匀饮用。`;
+
+    const cups = Math.round(total / 250);
+    const shown = Math.min(cups, 12);
+    let html = '🥛'.repeat(shown);
+    if (cups > 12) html += `<span class="cup-more">+${cups - 12}</span>`;
+    html += `<span class="cup-label">≈ ${cups} 杯（250 ml / 杯）</span>`;
+    cupsEl.innerHTML = html;
+  }
+
+  function bfCat(bf, isMale) {
+    if (isMale) {
+      if (bf < 6)  return { name: '偏低',   cls: 'low'  };
+      if (bf < 14) return { name: '运动员型', cls: 'ok' };
+      if (bf < 18) return { name: '健康',   cls: 'ok'   };
+      if (bf < 25) return { name: '可接受', cls: 'warn' };
+      return            { name: '偏高',   cls: 'bad'  };
+    } else {
+      if (bf < 14) return { name: '偏低',   cls: 'low'  };
+      if (bf < 21) return { name: '运动员型', cls: 'ok' };
+      if (bf < 25) return { name: '健康',   cls: 'ok'   };
+      if (bf < 32) return { name: '可接受', cls: 'warn' };
+      return            { name: '偏高',   cls: 'bad'  };
+    }
+  }
+
+  function updateBodyFat() {
+    const isMale = getSex() === 'male';
+    const h = num('height'), waist = num('waist'), neck = num('neck'), hip = num('hip');
+    const valEl = $('bfValue'), tagEl = $('bfTag'), hintEl = $('bfHint');
+
+    const reset = msg => {
+      valEl.textContent = '--';
+      tagEl.textContent = '待输入';
+      tagEl.className = 'tag';
+      hintEl.textContent = msg;
+    };
+
+    if (!(h > 0))                return reset('请先在上方填写身高。');
+    if (!(waist > 0) || !(neck > 0)) return reset('请输入腰围与颈围（女性还需臀围）。');
+    if (!isMale && !(hip > 0))   return reset('女性需要额外填写臀围。');
+
+    const hIn = h / 2.54;
+    const wIn = waist / 2.54;
+    const nIn = neck / 2.54;
+
+    let bf;
+    if (isMale) {
+      const d = wIn - nIn;
+      if (d <= 0) return reset('腰围需大于颈围，请检查输入。');
+      bf = 495 / (1.0324 - 0.19077 * Math.log10(d) + 0.15456 * Math.log10(hIn)) - 450;
+    } else {
+      const hipIn = hip / 2.54;
+      const d = wIn + hipIn - nIn;
+      if (d <= 0) return reset('腰围 + 臀围需大于颈围，请检查输入。');
+      bf = 495 / (1.29579 - 0.35004 * Math.log10(d) + 0.22100 * Math.log10(hIn)) - 450;
+    }
+
+    if (!Number.isFinite(bf) || bf <= 0 || bf > 70) {
+      return reset('测量数据超出合理范围，请重新测量。');
+    }
+
+    const cat = bfCat(bf, isMale);
+    valEl.textContent = bf.toFixed(1);
+    tagEl.textContent = cat.name;
+    tagEl.className = 'tag ' + cat.cls;
+
+    let extraTxt = '';
+    const w = num('weight');
+    if (w > 0) {
+      const lbm = w * (1 - bf / 100);
+      extraTxt = `<br>去脂体重（瘦体重）≈ <b>${lbm.toFixed(1)} kg</b>。`;
+    }
+
+    hintEl.innerHTML =
+      `测量位置：腰围取肚脐水平（女性取腰部最细处），颈围取喉结下方。<br>` +
+      `公式估算误差约 ±3~5%，仅作趋势参考。${extraTxt}`;
+  }
+
+  function updateEDD() {
+    const v = $('lmp').value;
+    const out = $('eddValue'), info = $('pregInfo'),
+          wrap = $('pregProgressWrap'), bar = $('pregProgress');
+
+    if (!v) {
+      out.textContent = '--';
+      info.innerHTML = '<p class="hint" style="margin:0">选择日期后，按 Naegele 法则（+280 天）推算预产期。</p>';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    const lmp = new Date(v + 'T00:00:00');
+    if (isNaN(lmp.getTime())) {
+      out.textContent = '--';
+      info.innerHTML = '<p class="hint" style="margin:0">日期格式有误，请重新选择。</p>';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    const EDD = new Date(lmp.getTime() + 280 * 86400000);
+    out.textContent = fmtDate(EDD);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const gest = Math.round((today - lmp) / 86400000);
+
+    if (gest < 0) {
+      info.innerHTML = '<p class="hint" style="margin:0">所选日期在今天之后，请检查输入。</p>';
+      wrap.style.display = 'none';
+      return;
+    }
+
+    const weeks = Math.floor(gest / 7);
+    const days = gest % 7;
+    const phase = gest < 14 * 7 ? '孕早期（0–13 周）'
+                : gest < 28 * 7 ? '孕中期（14–27 周）'
+                : '孕晚期（28 周及以后）';
+    const left = Math.round((EDD - today) / 86400000);
+
+    let leftTxt;
+    if (left > 0)      leftTxt = `还有 <b>${left}</b> 天`;
+    else if (left === 0) leftTxt = '就是今天';
+    else               leftTxt = `已超过 <b>${-left}</b> 天，请及时就医评估`;
+
+    info.innerHTML = `
+      <div class="kv"><span>当前孕周</span><b>${weeks} 周 ${days} 天</b></div>
+      <div class="kv"><span>孕期阶段</span><b>${phase}</b></div>
+      <div class="kv"><span>距预产期</span><b>${leftTxt}</b></div>
+    `;
+
+    wrap.style.display = 'block';
+    bar.style.width = Math.min(100, Math.max(0, gest / 280 * 100)).toFixed(1) + '%';
+  }
+
+  function updateAll() {
+    updateFemaleFields();
+    updateBMI();
+    updateBMR();
+    updateWater();
+    updateBodyFat();
+    updateEDD();
+  }
+
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', updateAll);
+    el.addEventListener('change', updateAll);
+  });
+
+  updateAll();
+})();
+</script>
+</body>
+</html>
