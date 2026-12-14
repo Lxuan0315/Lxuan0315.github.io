@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f2ee">
 <meta name="color-scheme" content="light dark">
-<title>东争丁神言 - Winllx</title>
+<title>Lxuan - 东争丁神言</title>
 <script>
   (function () {
     try {
@@ -64,7 +64,6 @@
   [data-theme-mode="dark"] .theme-fab .moon{display:block}
   [data-theme-mode="system"] .theme-fab .auto{display:block}
   .theme-fab .auto path{fill:currentColor;stroke:none}
-
   .page-view{max-width:960px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
   @keyframes viewIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
   .back-link{display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; font-size:13px; color:var(--ink-2); padding:8px 14px 8px 10px; border-radius:99px; margin-bottom:26px; cursor:pointer; transition:background .3s var(--ease), color .3s var(--ease); text-decoration:none;}
@@ -73,53 +72,47 @@
   .page-head h1{margin:0; font-size:clamp(34px,6vw,56px); font-weight:500; line-height:1.05; letter-spacing:-.045em}
   .page-head p{margin:12px 0 0; font-size:13.5px; color:var(--ink-2); letter-spacing:.02em}
   .count{font-size:12px; color:var(--accent); background:var(--accent-soft); padding:6px 13px; border-radius:99px; white-space:nowrap;}
-
-  .tag-important {font-size: 10px; font-weight: 600; color: #fff; background: #e64a19; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px;}
-  .dongzhengding-list {display: flex; flex-direction: column; gap: 12px; max-width: 600px;}
-  .branch-card {display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 22px 26px; border-radius: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); cursor: pointer; transition: transform .3s var(--ease); text-align: left;}
-  .branch-card:hover {transform: translateY(-2px);}
-  .branch-info { min-width: 0; flex: 1; }
-  .branch-title {font-size: 18px; font-weight: 600; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; color: var(--ink);}
-  .branch-time {font-size: 12px; color: var(--ink-2); letter-spacing: .02em; margin-top: 6px;}
-  .branch-arrow { color: var(--ink-2); transition: transform .3s; }
-  .branch-card:hover .branch-arrow { transform: translateX(4px); color: var(--ink); }
-
+  .tag-important{font-size:10px; font-weight:600; color:#fff; background:#e64a19; padding:2px 6px; border-radius:4px; letter-spacing:.5px;}
+  .dongzhengding-list{display:flex; flex-direction:column; gap:12px; max-width:600px;}
+  .branch-card{display:flex; align-items:center; justify-content:space-between; width:100%; padding:22px 26px; border-radius:20px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); cursor:pointer; transition:transform .3s var(--ease); text-align:left;}
+  .branch-card:hover{transform:translateY(-2px);}
+  .branch-info{min-width:0; flex:1;}
+  .branch-title{font-size:18px; font-weight:600; letter-spacing:.02em; display:flex; align-items:center; gap:8px; color:var(--ink);}
+  .branch-time{font-size:12px; color:var(--ink-2); letter-spacing:.02em; margin-top:6px;}
+  .branch-arrow{color:var(--ink-2); transition:transform .3s;}
+  .branch-card:hover .branch-arrow{transform:translateX(4px); color:var(--ink);}
   .overlay{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(17,17,16,.42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); opacity:0; visibility:hidden; transition:opacity .26s var(--ease), visibility .26s var(--ease);}
   .overlay.show{opacity:1; visibility:visible}
   .modal{position:relative; width:min(520px,100%); padding:40px 34px 32px; border-radius:24px; transform:translateY(16px) scale(.97); opacity:0; transition:transform .34s var(--ease), opacity .3s var(--ease);}
   .overlay.show .modal{transform:none; opacity:1}
-
   .chat-modal{width:min(600px,100%); max-height:85vh; display:flex; flex-direction:column; padding:0;}
   .chat-modal .modal-header{display:flex; justify-content:space-between; align-items:center; padding:20px 24px; border-bottom:1px solid var(--line);}
   .chat-modal .modal-title{font-size:16px; font-weight:600; color:var(--ink);}
-  .chat-modal .close{position:static; width:32px; height:32px; display:grid; place-items:center; font-size:1.2rem; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s; }
+  .chat-modal .close{position:static; width:32px; height:32px; display:grid; place-items:center; font-size:1.2rem; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s;}
   .chat-modal .close:hover{background:var(--glass-hover-bg); color:var(--ink)}
   .chat-box{padding:24px; overflow-y:auto; display:flex; flex-direction:column; gap:16px;}
   .chat-box::-webkit-scrollbar{width:4px}
   .chat-box::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
-
   .msg-row{display:flex; align-items:flex-start; gap:12px; max-width:85%;}
   .avatar{width:36px; height:36px; flex:0 0 36px; border-radius:50%; display:grid; place-items:center; font-weight:600; font-size:14px; color:var(--btn-ink); background:var(--btn-bg); box-shadow:0 4px 10px -4px rgba(0,0,0,.2);}
   .bubble{padding:10px 14px; border-radius:16px; font-size:14px; line-height:1.5; word-break:break-word; position:relative;}
   .msg-left{align-self:flex-start}
-  .msg-left .bubble{background:rgba(255,255,255,0.8); border:1px solid rgba(0,0,0,0.04); border-top-left-radius:4px; color:var(--ink);}
-  [data-theme="dark"] .msg-left .bubble{background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.05);}
+  .msg-left .bubble{background:rgba(255,255,255,.8); border:1px solid rgba(0,0,0,.04); border-top-left-radius:4px; color:var(--ink);}
+  [data-theme="dark"] .msg-left .bubble{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.05);}
   .msg-right{align-self:flex-end; flex-direction:row-reverse}
   .msg-right .bubble{background:var(--btn-bg); border-top-right-radius:4px; color:var(--btn-ink);}
-  .msg-right .bubble.sticker{background:linear-gradient(135deg, #e63e3e 0%, #b82828 100%); color:#ffe600; font-weight:600; font-size:15px; border:none; box-shadow:0 4px 12px -4px rgba(230,62,62,0.4);}
-  [data-theme="dark"] .msg-right .bubble.sticker{background:linear-gradient(135deg, #d12c2c 0%, #a81a1a 100%);}
-
-  .file-card{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid rgba(0,0,0,0.06); padding:14px 16px; border-radius:12px; width:220px; box-shadow:0 2px 8px rgba(0,0,0,0.02);}
+  .msg-right .bubble.sticker{background:linear-gradient(135deg,#e63e3e 0%,#b82828 100%); color:#ffe600; font-weight:600; font-size:15px; border:none; box-shadow:0 4px 12px -4px rgba(230,62,62,.4);}
+  [data-theme="dark"] .msg-right .bubble.sticker{background:linear-gradient(135deg,#d12c2c 0%,#a81a1a 100%);}
+  .file-card{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid rgba(0,0,0,.06); padding:14px 16px; border-radius:12px; width:220px; box-shadow:0 2px 8px rgba(0,0,0,.02);}
   .file-info{flex:1; min-width:0}
   .file-name{font-size:14px; color:#1f2329; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:4px;}
   .file-meta{font-size:12px; color:#8a90a0}
   .file-icon{width:36px; height:44px; background:#f4f6f8; border:1px solid #e6eaf2; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#a3a8b6;}
   .file-icon svg{width:20px; height:20px}
-  [data-theme="dark"] .file-card{background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.05)}
+  [data-theme="dark"] .file-card{background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.05)}
   [data-theme="dark"] .file-name{color:var(--ink)}
   [data-theme="dark"] .file-meta{color:var(--ink-2)}
-  [data-theme="dark"] .file-icon{background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1)}
-
+  [data-theme="dark"] .file-icon{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.1)}
   @media (max-width:640px){
     .page-view{padding:78px 18px 72px}
     .branch-card{padding:18px 20px; border-radius:18px;}
@@ -133,24 +126,19 @@
 </style>
 </head>
 <body>
-
 <div class="bg" aria-hidden="true">
   <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
   <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
   <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
   <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
 </div>
-
 <button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
   <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
   <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
 </button>
-
 <div class="page-view">
-  <!-- 跳出 chuan 文件夹 -->
-  <a href="../index.html" class="back-link">← 返回主页</a>
-  
+  <a href="../" class="back-link">← 返回主页</a>
   <div class="page-head">
     <div>
       <h1>东争丁神言</h1>
@@ -158,19 +146,14 @@
     </div>
     <span class="count">共 2 个分支</span>
   </div>
-  
   <div class="dongzhengding-list">
     <div class="branch-card" onclick="openChat('mod')">
       <div class="branch-info">
-        <div class="branch-title">
-          下载模组
-          <span class="tag-important">重点在最后</span>
-        </div>
+        <div class="branch-title">下载模组<span class="tag-important">重点在最后</span></div>
         <div class="branch-time">2026-11-21</div>
       </div>
       <svg class="branch-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
-
     <div class="branch-card" onclick="openChat('lan')">
       <div class="branch-info">
         <div class="branch-title">联机</div>
@@ -180,7 +163,6 @@
     </div>
   </div>
 </div>
-
 <div class="overlay" id="chatOverlay">
   <div class="modal glass chat-modal" role="dialog" aria-modal="true">
     <div class="modal-header">
@@ -190,7 +172,6 @@
     <div class="chat-box" id="chatBox"></div>
   </div>
 </div>
-
 <script>
 (function () {
   "use strict";
@@ -201,26 +182,37 @@
   function currentThemeMode() { var m = document.documentElement.getAttribute("data-theme-mode"); return THEME_MODES.indexOf(m) >= 0 ? m : "system"; }
   function applyThemeMode(mode) { var dark = mode === "dark" || (mode === "system" && mq.matches); document.documentElement.setAttribute("data-theme", dark ? "dark" : "light"); document.documentElement.setAttribute("data-theme-mode", mode); }
   themeBtn.addEventListener("click", function () { var cur = currentThemeMode(); var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length]; try { localStorage.setItem(THEME_KEY, next); } catch (e) {} applyThemeMode(next); });
-  mq.addEventListener("change", function() { if (currentThemeMode() === "system") applyThemeMode("system"); });
-
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-
   var CHAT_DATA = {
     mod: {
       title: "下载模组",
       msgs: [
-        { side: "left", text: "帮我加几个模组辅助的" }, { side: "left", text: "就之前你加的" }, { side: "left", text: "那个指令是哪个" },
+        { side: "left", text: "帮我加几个模组辅助的" },
+        { side: "left", text: "就之前你加的" },
+        { side: "left", text: "那个指令是哪个" },
         { side: "right", text: "？", sticker: true },
         { side: "left", text: "指令提示" },
-        { side: "right", text: "你要啥", sticker: true }, { side: "right", text: "你自己下就行了呗", sticker: true },
+        { side: "right", text: "你要啥", sticker: true },
+        { side: "right", text: "你自己下就行了呗", sticker: true },
         { side: "left", text: "我不认识" },
-        { side: "right", text: "那就不加了", sticker: true }, { side: "right", text: "也没啥东西", sticker: true }, { side: "right", text: "你直接搜连锁", sticker: true }, { side: "right", text: "加这个就行了", sticker: true },
+        { side: "right", text: "那就不加了", sticker: true },
+        { side: "right", text: "也没啥东西", sticker: true },
+        { side: "right", text: "你直接搜连锁", sticker: true },
+        { side: "right", text: "加这个就行了", sticker: true },
         { side: "left", text: "那个指令提示是mod吗" },
-        { side: "right", text: "？", sticker: true }, { side: "right", text: "啥东西", sticker: true },
+        { side: "right", text: "？", sticker: true },
+        { side: "right", text: "啥东西", sticker: true },
         { side: "left", text: "就那个输指令后面有提示的" },
-        { side: "right", text: "？", sticker: true }, { side: "right", text: "？乐子吗", sticker: true }, { side: "right", text: "这原版的", sticker: true },
-        { side: "left", text: "这是一个云玩家小测试" }, { side: "left", text: "考你呢" },
-        { side: "right", text: "乐子", sticker: true }, { side: "right", text: "转发了", sticker: true },
+        { side: "right", text: "？", sticker: true },
+        { side: "right", text: "？乐子吗", sticker: true },
+        { side: "right", text: "这原版的", sticker: true },
+        { side: "left", text: "这是一个云玩家小测试" },
+        { side: "left", text: "考你呢" },
+        { side: "right", text: "乐子", sticker: true },
+        { side: "right", text: "转发了", sticker: true },
         { side: "left", text: "别" }
       ]
     },
@@ -230,16 +222,15 @@
         { side: "left", text: "你用uu加速器进我房间" },
         { side: "right", text: "uu加速器咋用", sticker: true },
         { side: "left", file: { name: "UU加速器.lnk", size: "1.83KB" } },
-        { side: "right", text: "？", sticker: true }, { side: "right", text: "快捷方式发过来干啥", sticker: true }
+        { side: "right", text: "？", sticker: true },
+        { side: "right", text: "快捷方式发过来干啥", sticker: true }
       ]
     }
   };
-
   var chatOverlay = document.getElementById("chatOverlay");
   var chatTitle = document.getElementById("chatTitle");
   var chatBox = document.getElementById("chatBox");
   var chatCloseBtn = document.getElementById("chatCloseBtn");
-
   window.openChat = function(type) {
     var data = CHAT_DATA[type]; if (!data) return;
     chatTitle.textContent = data.title;
@@ -255,12 +246,10 @@
     }).join("");
     chatOverlay.classList.add("show"); document.body.style.overflow = "hidden";
   };
-
   function closeChatModal() { chatOverlay.classList.remove("show"); document.body.style.overflow = ""; }
   chatCloseBtn.addEventListener("click", closeChatModal);
   chatOverlay.addEventListener("click", function(e) { if (e.target === chatOverlay) closeChatModal(); });
   document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeChatModal(); });
-
   var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap")).map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && wraps.length) {
     var mx = 0, my = 0, cx = 0, cy = 0;
