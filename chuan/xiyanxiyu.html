@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f2ee">
 <meta name="color-scheme" content="light dark">
-<title>熙言熙语 - Winllx</title>
+<title>Lxuan - 熙言熙语</title>
 <script>
   (function () {
     try {
@@ -64,7 +64,6 @@
   [data-theme-mode="dark"] .theme-fab .moon{display:block}
   [data-theme-mode="system"] .theme-fab .auto{display:block}
   .theme-fab .auto path{fill:currentColor;stroke:none}
-
   .page-view{max-width:960px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
   @keyframes viewIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
   @keyframes vIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
@@ -74,8 +73,7 @@
   .page-head h1{margin:0; font-size:clamp(34px,6vw,56px); font-weight:500; line-height:1.05; letter-spacing:-.045em}
   .page-head p{margin:12px 0 0; font-size:13.5px; color:var(--ink-2); letter-spacing:.02em}
   .count{font-size:12px; color:var(--accent); background:var(--accent-soft); padding:6px 13px; border-radius:99px; white-space:nowrap;}
-
-  .xi-extra-links{display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px;}
+  .xi-extra-links{display:flex; flex-direction:column; gap:10px; margin-bottom:28px;}
   .proj{position:relative; display:flex; align-items:center; justify-content:space-between; width:100%; padding:18px 22px; border-radius:18px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); font:inherit; color:inherit; text-align:left; cursor:pointer;}
   .proj-glass{position:absolute; inset:0; border-radius:inherit; opacity:0; transition:opacity .5s var(--ease)}
   .proj:hover .proj-glass, .proj:focus-visible .proj-glass{opacity:1}
@@ -85,13 +83,12 @@
   .proj-pill{font-size:11px; font-weight:500; padding:4px 10px; border-radius:99px; background:var(--accent-soft); color:var(--accent);}
   .proj-arrow{transition:transform .55s var(--ease), color .4s var(--ease)}
   .proj:hover .proj-arrow{transform:translateX(4px); color:var(--ink)}
-
-  .xi-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px;}
-  .xi-card{position:relative; padding:28px 20px; border-radius:18px; text-align:center; font-size:1.16rem; font-weight:600; letter-spacing:.02em; line-height:1.5; color:var(--ink); background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); cursor:pointer; -webkit-tap-highlight-color:transparent; animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease), box-shadow .3s var(--ease);}
+  .xi-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px; align-items:stretch;}
+  .xi-card{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:132px; padding:28px 20px; border-radius:18px; text-align:center; font-size:1.16rem; font-weight:600; letter-spacing:.02em; line-height:1.5; color:var(--ink); background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); cursor:pointer; -webkit-tap-highlight-color:transparent; animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease), box-shadow .3s var(--ease);}
   .xi-card:hover{transform:translateY(-3px)}
   .xi-card .hint{display:block; margin-top:10px; font-size:11px; font-weight:400; letter-spacing:.06em; color:var(--ink-2); opacity:0; transition:opacity .3s var(--ease);}
   .xi-card:hover .hint, .xi-card:focus-visible .hint{opacity:1}
-
+  .touch-device .xi-card .hint{opacity:1}
   .overlay{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(17,17,16,.42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); opacity:0; visibility:hidden; transition:opacity .26s var(--ease), visibility .26s var(--ease);}
   .overlay.show{opacity:1; visibility:visible}
   .modal{position:relative; width:min(520px,100%); padding:40px 34px 32px; border-radius:24px; transform:translateY(16px) scale(.97); opacity:0; transition:transform .34s var(--ease), opacity .3s var(--ease);}
@@ -102,49 +99,44 @@
   .note-label{color:var(--note-ink); opacity:.7}
   .modal .close{position:absolute; top:12px; right:14px; width:34px; height:34px; padding:0; display:grid; place-items:center; font-size:1.2rem; line-height:1; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s var(--ease), color .2s var(--ease);}
   .modal .close:hover{background:var(--glass-hover-bg); color:var(--ink)}
-
   .title-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px}
   .title-card{padding:24px 18px; border-radius:18px; text-align:center; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease);}
   .title-card:hover{transform:translateY(-3px)}
   .title-name{font-size:1.12rem; font-weight:600; letter-spacing:.02em}
   .title-note{margin-top:9px; font-size:12.5px; color:var(--ink-2); letter-spacing:.02em}
-
   .bless-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:14px}
   .bless-card{padding:32px 18px; border-radius:18px; text-align:center; font-size:1.16rem; font-weight:600; letter-spacing:.02em; line-height:1.5; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease);}
   .bless-card:hover{transform:translateY(-3px)}
-
   @media (max-width:640px){
     .page-view{padding:78px 18px 72px}
     .xi-grid{grid-template-columns:repeat(auto-fill, minmax(145px,1fr)); gap:11px}
-    .xi-card{padding:22px 13px; font-size:1.02rem}
+    .xi-card{padding:22px 13px; font-size:1.02rem; min-height:118px;}
     .title-grid{grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:10px}
     .bless-grid{grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:11px}
     .bless-card{padding:26px 13px; font-size:1.02rem}
     .modal{padding:36px 24px 28px}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
   }
+  @media (hover:none), (pointer:coarse){
+    .xi-card .hint{opacity:1}
+  }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
 </style>
 </head>
 <body>
-
 <div class="bg" aria-hidden="true">
   <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
   <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
   <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
   <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
 </div>
-
 <button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
   <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
   <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
 </button>
-
 <div class="page-view">
-  <!-- 当前在 chuan 文件夹内，返回主页需要跳出上一级 -->
-  <a href="../index.html" class="back-link">← 返回主页</a>
-  
+  <a href="../" class="back-link">← 返回主页</a>
   <div class="page-head">
     <div>
       <h1>熙言熙语</h1>
@@ -152,7 +144,6 @@
     </div>
     <span class="count" id="xiCount">共 0 条</span>
   </div>
-
   <div class="xi-extra-links">
     <button class="proj" type="button" onclick="showSubPage('titles')" data-sheen>
       <span class="glass proj-glass" aria-hidden="true"></span>
@@ -165,20 +156,20 @@
       <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
   </div>
-
   <div class="xi-grid" id="xiGrid"></div>
 </div>
-
 <div class="overlay" id="overlay">
   <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalMain">
     <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
     <div id="modalContentArea"></div>
   </div>
 </div>
-
 <script>
 (function () {
   "use strict";
+  if (('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches) {
+    document.documentElement.classList.add('touch-device');
+  }
   var THEME_KEY = "winllx-theme";
   var THEME_MODES = ["system", "light", "dark"];
   var themeBtn = document.getElementById("themeBtn");
@@ -186,10 +177,10 @@
   function currentThemeMode() { var m = document.documentElement.getAttribute("data-theme-mode"); return THEME_MODES.indexOf(m) >= 0 ? m : "system"; }
   function applyThemeMode(mode) { var dark = mode === "dark" || (mode === "system" && mq.matches); document.documentElement.setAttribute("data-theme", dark ? "dark" : "light"); document.documentElement.setAttribute("data-theme-mode", mode); }
   themeBtn.addEventListener("click", function () { var cur = currentThemeMode(); var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length]; try { localStorage.setItem(THEME_KEY, next); } catch (e) {} applyThemeMode(next); });
-  mq.addEventListener("change", function() { if (currentThemeMode() === "system") applyThemeMode("system"); });
-
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-
   var XI_DATA = [
     { text: "无人机", note: "六菌稀看到无人机时的感叹" },
     { text: "火了头", note: "你咋听话的，我说的火车头" },
@@ -209,15 +200,12 @@
     { text: "塞音乐", note: "威廉对跑操音乐的评价" },
     { text: "嚣张曲", note: "威廉神作" }
   ];
-
   var xiGrid = document.getElementById("xiGrid");
   var xiCount = document.getElementById("xiCount");
   var overlay = document.getElementById("overlay");
   var closeBtn = document.getElementById("closeBtn");
   var modalContentArea = document.getElementById("modalContentArea");
-
   xiCount.textContent = "共 " + XI_DATA.length + " 条";
-
   XI_DATA.forEach(function (item, i) {
     var card = document.createElement("div");
     card.className = "xi-card";
@@ -225,19 +213,16 @@
     card.setAttribute("tabindex", "0");
     card.style.animationDelay = Math.min(i * 26, 300) + "ms";
     card.innerHTML = "<span>" + esc(item.text) + "</span>" + '<span class="hint">' + (item.to ? "点击查看场景" : "点击查看注释") + "</span>";
-
     card.addEventListener("click", function () { openXi(item); });
     card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openXi(item); } });
     xiGrid.appendChild(card);
   });
-
   function openXi(item) {
     if (item.to) { window.location.href = './' + item.to + '.html'; return; }
     modalContentArea.innerHTML = '<div class="modal-main">' + esc(item.text) + '</div><div class="divider"></div><div class="modal-note"><span class="note-label">注释：</span><span>' + esc(item.note) + '</span></div>';
     overlay.classList.add("show");
     document.body.style.overflow = "hidden";
   }
-
   window.showSubPage = function(type) {
     if (type === 'titles') {
       modalContentArea.innerHTML = '<div class="modal-main" style="margin-bottom:24px;">称号</div><div class="title-grid"><div class="title-card"><div class="title-name">威廉</div><div class="title-note">外国名</div></div><div class="title-card"><div class="title-name">小可爱</div><div class="title-note">朱中华赐</div></div><div class="title-card"><div class="title-name">大熊</div><div class="title-note">五班神言</div></div><div class="title-card"><div class="title-name">壮壮</div><div class="title-note">滚木</div></div><div class="title-card"><div class="title-name">六菌稀</div><div class="title-note">原名</div></div></div>';
@@ -247,12 +232,10 @@
     overlay.classList.add("show");
     document.body.style.overflow = "hidden";
   };
-
   function closeXi() { overlay.classList.remove("show"); document.body.style.overflow = ""; }
   closeBtn.addEventListener("click", closeXi);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeXi(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeXi(); });
-
   document.querySelectorAll("[data-sheen]").forEach(function (host) {
     var glass = host.querySelector(".glass") || host;
     host.addEventListener("pointermove", function (e) {
@@ -261,7 +244,6 @@
       glass.style.setProperty("--gy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
     }, { passive: true });
   });
-
   var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap")).map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && wraps.length) {
     var mx = 0, my = 0, cx = 0, cy = 0;
