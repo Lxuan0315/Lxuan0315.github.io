@@ -64,6 +64,9 @@
   [data-theme-mode="dark"] .theme-fab .moon{display:block}
   [data-theme-mode="system"] .theme-fab .auto{display:block}
   .theme-fab .auto path{fill:currentColor;stroke:none}
+  .disclaimer-fab{position:fixed; top:20px; left:20px; z-index:40; height:42px; padding:0 16px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); font-size:13px; font-weight:600; letter-spacing:.02em; transition:transform .3s var(--ease), background .3s var(--ease);}
+  .disclaimer-fab:hover{transform:translateY(-2px); background:var(--glass-hover-bg);}
+  .disclaimer-fab:active{transform:scale(.96);}
   .app{position:relative; z-index:1; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:48px 24px;}
   .list-inner{width:100%; max-width:620px}
   .welcome{margin:0 0 32px; padding:0 2px}
@@ -98,11 +101,12 @@
   .toast{position:fixed; bottom:40px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--btn-bg); color:var(--btn-ink); padding:10px 20px; border-radius:99px; font-size:13px; font-weight:500; opacity:0; visibility:hidden; transition:all .3s var(--ease); z-index:1000; box-shadow:0 4px 12px rgba(0,0,0,0.15); pointer-events:none;}
   .toast.show{opacity:1; visibility:visible; transform:translateX(-50%) translateY(0);}
   @media (max-width:640px){
-    .app{padding:40px 16px}
+    .app{padding:76px 16px 40px}
     .proj{padding:18px 20px; border-radius:18px}
     .proj-name{font-size:18.5px}
     .proj-meta{display:none}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
+    .disclaimer-fab{top:14px; left:14px; height:38px; padding:0 14px; font-size:12.5px}
     .welcome{margin-bottom:24px}
     .welcome-lyric{font-size:14px; line-height:1.85; margin-top:20px}
     .group-title{margin-bottom:10px}
@@ -117,6 +121,7 @@
   <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
   <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
 </div>
+<a class="disclaimer-fab" href="./disclaimer.html">免责声明</a>
 <button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
   <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
   <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
