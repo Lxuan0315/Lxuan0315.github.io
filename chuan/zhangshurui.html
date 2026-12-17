@@ -64,21 +64,27 @@
   [data-theme-mode="dark"] .theme-fab .moon{display:block}
   [data-theme-mode="system"] .theme-fab .auto{display:block}
   .theme-fab .auto path{fill:currentColor;stroke:none}
-  .page-view{max-width:860px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
+  .page-view{max-width:720px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
   @keyframes viewIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
   @keyframes vIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
   .back-link{display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; font-size:13px; color:var(--ink-2); padding:8px 14px 8px 10px; border-radius:99px; margin-bottom:26px; cursor:pointer; transition:background .3s var(--ease), color .3s var(--ease); text-decoration:none;}
   .back-link:hover{background:var(--active-bg); color:var(--ink)}
-  .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px}
-  .page-head h1{margin:0; font-size:clamp(34px,6vw,56px); font-weight:500; line-height:1.05; letter-spacing:-.045em}
-  .page-head p{margin:12px 0 0; font-size:13.5px; color:var(--ink-2); letter-spacing:.02em}
-  .count{font-size:12px; color:var(--accent); background:var(--accent-soft); padding:6px 13px; border-radius:99px; white-space:nowrap;}
-  .quote-list{display:flex; flex-direction:column; gap:12px; margin-bottom:28px;}
-  .quote-card{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px; border-radius:18px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease), background .6s var(--ease), border-color .6s var(--ease);}
-  .quote-card:hover{transform:translateY(-2px);}
-  .quote-text{font-size:1.08rem; font-weight:600; letter-spacing:.02em; line-height:1.65; color:var(--ink); word-break:break-word; overflow-wrap:anywhere;}
-  .quote-tag{flex:0 0 auto; font-size:11.5px; font-weight:600; letter-spacing:.04em; padding:5px 12px; border-radius:99px; background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
-  .xi-extra-links{display:flex; flex-direction:column; gap:10px;}
+  .page-head{margin-bottom:36px}
+  .page-head h1{margin:0; font-size:clamp(34px,6vw,52px); font-weight:500; line-height:1.05; letter-spacing:-.045em;}
+  .page-head p{margin:12px 0 0; font-size:13.5px; color:var(--ink-2); letter-spacing:.02em;}
+  .chapter{margin-bottom:40px}
+  .chapter-title{display:flex; align-items:center; gap:14px; margin:0 0 18px; font-size:12.5px; font-weight:600; letter-spacing:.18em; color:var(--ink-2); text-transform:uppercase;}
+  .chapter-title::before,.chapter-title::after{content:""; flex:1; height:1px; background:var(--line);}
+  .chapter-body{display:flex; flex-direction:column; gap:10px;}
+  .line-card{position:relative; padding:20px 24px 20px 34px; border-radius:16px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); font-size:1.08rem; font-weight:600; line-height:1.7; color:var(--ink); animation:vIn .45s var(--ease) both; word-break:break-word;}
+  .line-card::before{content:"「"; position:absolute; left:12px; top:14px; color:var(--accent); opacity:.55; font-size:1.3rem; font-weight:400; line-height:1;}
+  .dialogue-block{display:flex; flex-direction:column; gap:12px; padding:18px 20px; border-radius:18px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); animation:vIn .45s var(--ease) both;}
+  .msg-row{display:flex; align-items:flex-start; gap:12px; max-width:90%; align-self:flex-start;}
+  .avatar{width:36px; height:36px; flex:0 0 36px; border-radius:50%; display:grid; place-items:center; font-weight:600; font-size:14px; color:var(--btn-ink); background:var(--btn-bg); box-shadow:0 4px 10px -4px rgba(0,0,0,.2);}
+  .bubble{padding:10px 14px; border-radius:16px; font-size:14px; line-height:1.55; word-break:break-word; position:relative; border-top-left-radius:4px; background:rgba(255,255,255,.8); border:1px solid rgba(0,0,0,.04); color:var(--ink);}
+  [data-theme="dark"] .bubble{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.05);}
+  .msg-row.chen .bubble{background:var(--btn-bg); color:var(--btn-ink); border-color:transparent;}
+  .xi-extra-links{margin-top:36px;}
   .proj{position:relative; display:flex; align-items:center; justify-content:space-between; width:100%; padding:18px 22px; border-radius:18px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); font:inherit; color:inherit; text-align:left; cursor:pointer;}
   .proj-glass{position:absolute; inset:0; border-radius:inherit; opacity:0; transition:opacity .5s var(--ease)}
   .proj:hover .proj-glass, .proj:focus-visible .proj-glass{opacity:1}
@@ -100,11 +106,12 @@
   .title-name{font-size:1.12rem; font-weight:600; letter-spacing:.02em; color:var(--ink);}
   @media (max-width:640px){
     .page-view{padding:78px 18px 72px}
-    .quote-card{padding:16px 18px; border-radius:16px; gap:10px;}
-    .quote-text{font-size:1rem;}
-    .quote-tag{font-size:11px; padding:4px 9px;}
-    .proj{padding:16px 18px; border-radius:16px;}
-    .proj-name{font-size:17px;}
+    .chapter{margin-bottom:32px}
+    .line-card{padding:16px 18px 16px 28px; border-radius:14px; font-size:1rem;}
+    .line-card::before{left:9px; top:11px; font-size:1.15rem;}
+    .dialogue-block{padding:14px 16px; border-radius:16px;}
+    .avatar{width:32px; height:32px; flex:0 0 32px; font-size:13px;}
+    .bubble{font-size:13.5px; padding:9px 12px;}
     .modal{padding:36px 24px 28px}
     .title-grid{grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:10px}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
@@ -127,13 +134,62 @@
 <div class="page-view">
   <a href="../" class="back-link">← 返回主页</a>
   <div class="page-head">
-    <div>
-      <h1>蟑鼠蚋语录</h1>
-      <p>语录收录</p>
-    </div>
-    <span class="count" id="quoteCount">共 0 条</span>
+    <h1>蟑鼠蚋语录</h1>
   </div>
-  <div class="quote-list" id="quoteList"></div>
+
+  <section class="chapter">
+    <div class="chapter-title"><span>其他</span></div>
+    <div class="chapter-body">
+      <div class="line-card">我爱你爱着你 就像老鼠爱大米</div>
+      <div class="line-card">天对地，雨对风，大陆对长空，山花对海树，赤日对苍穹。</div>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-title"><span>慌啥子嘛</span></div>
+    <div class="chapter-body">
+      <div class="line-card">慌啥子嘛 慢慢来 太阳落山有月亮爬上来</div>
+      <div class="line-card">慌啥呀</div>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-title"><span>相声类</span></div>
+    <div class="chapter-body">
+      <div class="line-card">师傅</div>
+      <div class="line-card">郭德纲好</div>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-title"><span>臭家军</span></div>
+    <div class="chapter-body">
+      <div class="line-card">臭狗屎</div>
+      <div class="line-card">臭鸡蛋</div>
+      <div class="line-card">臭野鸡</div>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-title"><span>对话</span></div>
+    <div class="chapter-body">
+      <div class="dialogue-block">
+        <div class="msg-row"><div class="avatar">张</div><div class="bubble">陈sn，你知道周杰伦要出新歌了吗</div></div>
+        <div class="msg-row chen"><div class="avatar">陈</div><div class="bubble">啥</div></div>
+        <div class="msg-row"><div class="avatar">张</div><div class="bubble">好像叫《圣诞星》</div></div>
+        <div class="msg-row chen"><div class="avatar">陈</div><div class="bubble">知道啊</div></div>
+        <div class="msg-row"><div class="avatar">张</div><div class="bubble">你觉得怎么样？</div></div>
+        <div class="msg-row chen"><div class="avatar">陈</div><div class="bubble">好难听</div></div>
+      </div>
+      <div class="dialogue-block" style="animation-delay:80ms">
+        <div class="msg-row"><div class="avatar">张</div><div class="bubble">你好你叫什么名字</div></div>
+        <div class="msg-row chen"><div class="avatar">陈</div><div class="bubble">我叫陈ns</div></div>
+        <div class="msg-row"><div class="avatar">张</div><div class="bubble">我叫张sr，我能做你旁边吗</div></div>
+        <div class="msg-row chen"><div class="avatar">陈</div><div class="bubble">能</div></div>
+      </div>
+    </div>
+  </section>
+
   <div class="xi-extra-links">
     <button class="proj" type="button" onclick="showTitles()" data-sheen>
       <span class="glass proj-glass" aria-hidden="true"></span>
@@ -142,6 +198,7 @@
     </button>
   </div>
 </div>
+
 <div class="overlay" id="overlay">
   <div class="modal glass" role="dialog" aria-modal="true">
     <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
@@ -151,6 +208,7 @@
     </div>
   </div>
 </div>
+
 <script>
 (function () {
   "use strict";
@@ -176,23 +234,6 @@
   function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
   if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
   else if (mq.addListener) mq.addListener(onSchemeChange);
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var QUOTES = [
-    { text: "我爱你爱着你 就像老鼠爱大米", tag: "" },
-    { text: "慌啥子嘛 慢慢来 太阳落山有月亮爬上来", tag: "慌啥子嘛" },
-    { text: "慌啥呀", tag: "慌啥子嘛" },
-    { text: "师傅", tag: "相声类" },
-    { text: "过得刚好", tag: "相声类" }
-  ];
-  var quoteList = document.getElementById("quoteList");
-  var quoteCount = document.getElementById("quoteCount");
-  quoteCount.textContent = "共 " + QUOTES.length + " 条";
-  quoteList.innerHTML = QUOTES.map(function (item, i) {
-    return '<div class="quote-card" style="animation-delay:' + Math.min(i * 35, 280) + 'ms">' +
-      '<span class="quote-text">' + esc(item.text) + '</span>' +
-      (item.tag ? '<span class="quote-tag">' + esc(item.tag) + '</span>' : '') +
-      '</div>';
-  }).join("");
   var overlay = document.getElementById("overlay");
   var closeBtn = document.getElementById("closeBtn");
   window.showTitles = function () {
