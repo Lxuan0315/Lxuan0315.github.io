@@ -64,8 +64,9 @@
   [data-theme-mode="dark"] .theme-fab .moon{display:block}
   [data-theme-mode="system"] .theme-fab .auto{display:block}
   .theme-fab .auto path{fill:currentColor;stroke:none}
-  .page-view{max-width:960px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
+  .page-view{max-width:860px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
   @keyframes viewIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+  @keyframes vIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
   .back-link{display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; font-size:13px; color:var(--ink-2); padding:8px 14px 8px 10px; border-radius:99px; margin-bottom:26px; cursor:pointer; transition:background .3s var(--ease), color .3s var(--ease); text-decoration:none;}
   .back-link:hover{background:var(--active-bg); color:var(--ink)}
   .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px}
@@ -81,15 +82,27 @@
   .branch-time{font-size:12px; color:var(--ink-2); letter-spacing:.02em; margin-top:6px;}
   .branch-arrow{color:var(--ink-2); transition:transform .3s;}
   .branch-card:hover .branch-arrow{transform:translateX(4px); color:var(--ink);}
+  .quote-list{display:flex; flex-direction:column; gap:12px; margin-top:24px;}
+  .quote-card{display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; padding:20px 24px; border-radius:18px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); cursor:pointer; animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease), background .6s var(--ease), border-color .6s var(--ease); text-align:left; -webkit-tap-highlight-color:transparent;}
+  .quote-card:hover{transform:translateY(-2px);}
+  .quote-card:active{transform:scale(.99);}
+  .quote-text{font-size:1.08rem; font-weight:600; letter-spacing:.02em; line-height:1.65; color:var(--ink); word-break:break-word; overflow-wrap:anywhere;}
+  .quote-arrow{flex:0 0 auto; color:var(--ink-2); transition:transform .3s var(--ease), color .3s var(--ease);}
+  .quote-card:hover .quote-arrow{transform:translateX(4px); color:var(--ink);}
   .overlay{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(17,17,16,.42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); opacity:0; visibility:hidden; transition:opacity .26s var(--ease), visibility .26s var(--ease);}
   .overlay.show{opacity:1; visibility:visible}
   .modal{position:relative; width:min(520px,100%); padding:40px 34px 32px; border-radius:24px; transform:translateY(16px) scale(.97); opacity:0; transition:transform .34s var(--ease), opacity .3s var(--ease);}
   .overlay.show .modal{transform:none; opacity:1}
+  .modal-main{font-size:clamp(1.3rem, 5vw, 1.6rem); font-weight:600; line-height:1.5; color:var(--ink); word-break:break-word;}
+  .divider{height:1px; margin:22px 0 20px; background:linear-gradient(90deg, transparent 0%, rgba(140,140,140,.34) 22%, rgba(140,140,140,.34) 78%, transparent 100%);}
+  .modal-note{font-size:.98rem; line-height:1.8; color:var(--note-ink); word-break:break-word; white-space:pre-line}
+  .note-label{color:var(--note-ink); opacity:.7}
+  .modal .close{position:absolute; top:12px; right:14px; width:34px; height:34px; padding:0; display:grid; place-items:center; font-size:1.2rem; line-height:1; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s var(--ease), color .2s var(--ease);}
+  .modal .close:hover{background:var(--glass-hover-bg); color:var(--ink)}
   .chat-modal{width:min(600px,100%); max-height:85vh; display:flex; flex-direction:column; padding:0;}
   .chat-modal .modal-header{display:flex; justify-content:space-between; align-items:center; padding:20px 24px; border-bottom:1px solid var(--line);}
   .chat-modal .modal-title{font-size:16px; font-weight:600; color:var(--ink);}
-  .chat-modal .close{position:static; width:32px; height:32px; display:grid; place-items:center; font-size:1.2rem; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s;}
-  .chat-modal .close:hover{background:var(--glass-hover-bg); color:var(--ink)}
+  .chat-modal .close{position:static; width:32px; height:32px;}
   .chat-box{padding:24px; overflow-y:auto; display:flex; flex-direction:column; gap:16px;}
   .chat-box::-webkit-scrollbar{width:4px}
   .chat-box::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
@@ -115,11 +128,15 @@
   [data-theme="dark"] .file-icon{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.1)}
   @media (max-width:640px){
     .page-view{padding:78px 18px 72px}
+    .dongzhengding-list{max-width:none;}
     .branch-card{padding:18px 20px; border-radius:18px;}
     .branch-title{font-size:16px;}
+    .quote-card{padding:16px 18px; border-radius:16px; gap:10px;}
+    .quote-text{font-size:1rem;}
     .chat-modal{padding:0;}
     .chat-box{padding:16px;}
     .file-card{width:100%;}
+    .modal{padding:36px 24px 28px}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
@@ -144,23 +161,32 @@
       <h1>东争丁神言</h1>
       <p>聊天记录纪实</p>
     </div>
-    <span class="count">共 2 个分支</span>
+    <span class="count" id="quoteCount">共 0 条</span>
   </div>
   <div class="dongzhengding-list">
     <div class="branch-card" onclick="openChat('mod')">
       <div class="branch-info">
-        <div class="branch-title">下载模组<span class="tag-important">重点在最后</span></div>
+        <div class="branch-title">下载模组<span class="tag-important">聊天记录</span></div>
         <div class="branch-time">2026-11-21</div>
       </div>
       <svg class="branch-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <div class="branch-card" onclick="openChat('lan')">
       <div class="branch-info">
-        <div class="branch-title">联机</div>
+        <div class="branch-title">联机<span class="tag-important">聊天记录</span></div>
         <div class="branch-time">2026-12-12</div>
       </div>
       <svg class="branch-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
+  </div>
+  <div class="quote-list" id="quoteList"></div>
+</div>
+<div class="overlay" id="quoteOverlay">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="quoteModalMain">
+    <button class="close" id="quoteCloseBtn" type="button" aria-label="关闭">×</button>
+    <div class="modal-main" id="quoteModalMain"></div>
+    <div class="divider"></div>
+    <div class="modal-note"><span class="note-label">注释：</span><span id="quoteModalNote"></span></div>
   </div>
 </div>
 <div class="overlay" id="chatOverlay">
@@ -186,6 +212,42 @@
   if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
   else if (mq.addListener) mq.addListener(onSchemeChange);
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var QUOTES = [
+    { text: "咋回事", note: "赵把自己卷子扯掉一个角时的感叹" },
+    { text: "你也不用装糊涂", note: "12.16号下午东争丁被串急时对威廉的评价" }
+  ];
+  var quoteList = document.getElementById("quoteList");
+  var quoteCount = document.getElementById("quoteCount");
+  quoteCount.textContent = "共 " + QUOTES.length + " 条";
+  quoteList.innerHTML = QUOTES.map(function (item, i) {
+    return '<button class="quote-card" type="button" data-index="' + i + '" style="animation-delay:' + Math.min(i * 35, 280) + 'ms">' +
+      '<span class="quote-text">' + esc(item.text) + '</span>' +
+      '<svg class="quote-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>';
+  }).join("");
+  var quoteOverlay = document.getElementById("quoteOverlay");
+  var quoteModalMain = document.getElementById("quoteModalMain");
+  var quoteModalNote = document.getElementById("quoteModalNote");
+  var quoteCloseBtn = document.getElementById("quoteCloseBtn");
+  function openQuote(idx) {
+    var item = QUOTES[idx];
+    if (!item) return;
+    quoteModalMain.textContent = item.text;
+    quoteModalNote.textContent = item.note || "";
+    quoteOverlay.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+  function closeQuoteModal() {
+    quoteOverlay.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+  quoteList.addEventListener("click", function (e) {
+    var card = e.target.closest ? e.target.closest(".quote-card") : null;
+    if (!card) return;
+    openQuote(parseInt(card.dataset.index, 10));
+  });
+  quoteCloseBtn.addEventListener("click", closeQuoteModal);
+  quoteOverlay.addEventListener("click", function (e) { if (e.target === quoteOverlay) closeQuoteModal(); });
   var CHAT_DATA = {
     mod: {
       title: "下载模组",
@@ -249,7 +311,12 @@
   function closeChatModal() { chatOverlay.classList.remove("show"); document.body.style.overflow = ""; }
   chatCloseBtn.addEventListener("click", closeChatModal);
   chatOverlay.addEventListener("click", function(e) { if (e.target === chatOverlay) closeChatModal(); });
-  document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeChatModal(); });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      closeQuoteModal();
+      closeChatModal();
+    }
+  });
   var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap")).map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && wraps.length) {
     var mx = 0, my = 0, cx = 0, cy = 0;
