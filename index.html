@@ -62,7 +62,7 @@
   @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
   @keyframes drift5{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4vw,-3vh,0) scale(1.12)}}
 
-  /* ── 全局光标光晕：极淡，比上一版稍亮一点点 ── */
+  /* ── 全局光标光晕：极淡，比上一版稍亮一点点；初始隐藏，交互后淡入 ── */
   .cursor-glow{
     position:fixed; left:0; top:0;
     width:900px; height:900px;
@@ -73,7 +73,8 @@
       radial-gradient(circle, rgba(var(--glow-rgb), .13) 0%, rgba(var(--glow-rgb), .045) 38%, rgba(var(--glow-rgb), 0) 68%),
       radial-gradient(circle, rgba(var(--glow-rgb), .085) 0%, rgba(var(--glow-rgb), 0) 48%);
     filter: blur(50px);
-    will-change: transform;
+    will-change: transform, opacity;
+    opacity: 0;
     transition: opacity .5s var(--ease);
   }
 
@@ -114,7 +115,6 @@
   .proj-item{opacity:0; transform:translateY(16px); animation:projIn .85s var(--ease) forwards; animation-delay:calc(var(--i,0) * 70ms + 80ms)}
   @keyframes projIn{to{opacity:1; transform:none}}
 
-  /* ── 按钮：hover 轻微放大（不再靠按住） ── */
   .proj{position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; justify-content:space-between; width:100%; padding:22px 26px; border:0; border-radius:20px; background:transparent; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; user-select:none;
     transition: transform .45s var(--ease); will-change: transform;}
   .proj:focus{outline:none}
@@ -124,7 +124,6 @@
   .proj-glass{position:absolute; inset:0; border-radius:inherit; opacity:0; transition:opacity .5s var(--ease); z-index:1;}
   .proj:hover .proj-glass, .proj:focus-visible .proj-glass{opacity:1}
 
-  /* ── 按钮光晕：三层，中心多一层小聚光，更"突出中心"一点 ── */
   .proj-glow{
     position:absolute; inset:0; border-radius:inherit;
     pointer-events:none; z-index:2; opacity:0;
@@ -485,7 +484,7 @@
     }, { passive: true });
   });
 
-  /* ── 光晕：全局鼠标 + 惯性 + 距离衰减；hover 即激活 ── */
+  /* ── 光晕：全局鼠标 + 惯性 + 距离衰减；首次交互前不显示 ── */
   var cursorGlow = document.querySelector(".cursor-glow");
   var cards = Array.prototype.slice.call(document.querySelectorAll(".proj")).map(function (el) {
     return { el: el, glow: el.querySelector(".proj-glow"), rect: null };
@@ -495,6 +494,7 @@
   var targetY = window.innerHeight / 2;
   var smoothX = targetX;
   var smoothY = targetY;
+  var glowActivated = false;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function refreshRects() {
@@ -504,11 +504,18 @@
   window.addEventListener("resize", refreshRects);
   window.addEventListener("scroll", refreshRects, { passive: true });
 
-  function onMove(x, y) { targetX = x; targetY = y; }
+  function onMove(x, y) {
+    targetX = x; targetY = y;
+    if (!glowActivated) {
+      glowActivated = true;
+      smoothX = x; smoothY = y;
+    }
+  }
   window.addEventListener("pointermove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
   window.addEventListener("touchmove", function (e) {
     if (e.touches && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
+  window.addEventListener("pointerdown", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
 
   if (reduce) {
     if (cursorGlow) cursorGlow.style.display = "none";
@@ -519,10 +526,12 @@
 
       if (cursorGlow) {
         cursorGlow.style.transform = "translate3d(" + smoothX.toFixed(1) + "px," + smoothY.toFixed(1) + "px,0)";
+        cursorGlow.style.opacity = glowActivated ? "1" : "0";
       }
 
       cards.forEach(function (c) {
         if (!c.glow) return;
+        if (!glowActivated) { c.glow.style.opacity = "0"; return; }
         if (!c.rect) c.rect = c.el.getBoundingClientRect();
         var r = c.rect;
         var dx = Math.max(r.left - smoothX, 0, smoothX - r.right);
