@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>Lxuan - 踩掉鞋</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem("winllx-theme") || "system";
+      if (["light", "dark", "system"].indexOf(m) < 0) m = "system";
+      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", m);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.documentElement.setAttribute("data-theme-mode", "system");
+    }
+  })();
+</script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --paper:#f4f2ee; --ink:#171614; --ink-2:#8b857b; --note-ink:#5b564e; --line:rgba(23,22,20,.09);
+    --glass-bg:linear-gradient(152deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.38) 100%);
+    --glass-border:rgba(255,255,255,.62);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
+    --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
+    --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
+  }
+  [data-theme="dark"]{
+    --paper:#111110; --ink:#f2f0eb; --ink-2:#7d7a73; --note-ink:#c4bfb4; --line:rgba(242,240,235,.1);
+    --glass-bg:linear-gradient(152deg, rgba(40,40,42,.6) 0%, rgba(30,30,32,.2) 46%, rgba(40,40,42,.38) 100%);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
+    --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
+    --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110; --blob-op:.35;
+  }
+  html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
+  body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
+  ::selection{background:rgba(255,178,116,.32)} a{color:inherit;text-decoration:none} button{font-family:inherit}
+  body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
+  .blob-wrap{position:absolute; inset:0; will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(64px); will-change:transform}
+  .b1{width:54vw; height:54vw; top:-18vh; left:-12vw; background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%); animation:drift1 46s ease-in-out infinite}
+  .b2{width:48vw; height:48vw; top:-6vh; right:-16vw; background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%); animation:drift2 54s ease-in-out infinite}
+  .b3{width:46vw; height:46vw; bottom:-20vh; left:16vw; background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%); animation:drift3 50s ease-in-out infinite}
+  .b4{width:36vw; height:36vw; top:42vh; left:56vw; background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%); animation:drift4 42s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+  @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+  .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
+  .glass::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.8), rgba(255,255,255,0) 70%); opacity:.75; transition:opacity .6s var(--ease);}
+  [data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.15), rgba(255,255,255,0) 70%);}
+  .theme-fab{position:fixed; top:20px; right:20px; z-index:40; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); color:var(--ink); transition:transform .3s var(--ease);}
+  .theme-fab:hover{transform:scale(1.06)}
+  .theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+  [data-theme-mode="light"] .theme-fab .sun{display:block}
+  [data-theme-mode="dark"] .theme-fab .moon{display:block}
+  [data-theme-mode="system"] .theme-fab .auto{display:block}
+  .theme-fab .auto path{fill:currentColor;stroke:none}
+  .page-view{max-width:960px; margin:0 auto; padding:88px 32px 100px; animation:viewIn .52s var(--ease) both}
+  @keyframes viewIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+  @keyframes vIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .back-link{display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; font-size:13px; color:var(--ink-2); padding:8px 14px 8px 10px; border-radius:99px; margin-bottom:26px; cursor:pointer; transition:background .3s var(--ease), color .3s var(--ease); text-decoration:none;}
+  .back-link:hover{background:var(--active-bg); color:var(--ink)}
+  .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px}
+  .page-head h1{margin:0; font-size:clamp(34px,6vw,56px); font-weight:500; line-height:1.05; letter-spacing:-.045em}
+  .page-head p{margin:12px 0 0; font-size:13.5px; color:var(--ink-2); letter-spacing:.02em}
+  .scene-bg{display:flex; align-items:center; gap:10px; padding:18px 20px; border-radius:18px; margin-bottom:12px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); font-size:15px; line-height:1.7;}
+  .scene-tag{flex:0 0 auto; font-size:11px; font-weight:600; letter-spacing:.04em; padding:3px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent);}
+  .scene-lines{display:flex; flex-direction:column; gap:10px; margin-bottom:16px}
+  .scene-line{display:flex; gap:14px; padding:16px 18px; border-radius:16px; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); font-size:14.5px; line-height:1.8; animation:vIn .45s var(--ease) both;}
+  .scene-who{flex:0 0 auto; font-weight:600; color:var(--accent); font-size:13.5px; padding-top:2px; white-space:nowrap}
+  .scene-say{min-width:0; word-break:break-word}
+  .scene-stage{display:block; margin-top:7px; font-size:12.5px; color:var(--ink-2)}
+  .analysis{padding:22px; border-radius:18px; border:1px solid var(--line); background:var(--glass-bg); font-size:14px; line-height:1.95; color:var(--note-ink);}
+  .analysis p{margin:0 0 12px}
+  .analysis p:last-child{margin-bottom:0}
+  .analysis b{color:var(--ink)}
+  @media (max-width:640px){
+    .page-view{padding:78px 18px 72px}
+    .scene-line{flex-direction:column; gap:6px}
+    .scene-who{padding-top:0}
+    .analysis{padding:18px}
+    .theme-fab{top:14px; right:14px; width:38px; height:38px}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+<div class="page-view">
+  <a href="./xiyanxiyu.html" class="back-link">← 返回熙言熙语</a>
+  <div class="page-head">
+    <div>
+      <h1>踩掉鞋</h1>
+      <p>校园微冲突 · 完整记录</p>
+    </div>
+  </div>
+  <div class="scene-bg">
+    <span class="scene-tag">背景</span>
+    <span>威廉踩掉了一个七年级小孩的鞋</span>
+  </div>
+  <div class="scene-lines">
+    <div class="scene-line" style="animation-delay:60ms">
+      <span class="scene-who">威廉</span>
+      <span class="scene-say">哎呀不小心不小心😡</span>
+    </div>
+    <div class="scene-line" style="animation-delay:130ms">
+      <span class="scene-who">小孩</span>
+      <span class="scene-say">小孩没说啥，去一边提鞋去了</span>
+    </div>
+    <div class="scene-line" style="animation-delay:200ms">
+      <span class="scene-who">赵px</span>
+      <span class="scene-say">你给人家鞋踩掉了也不道个歉</span>
+    </div>
+    <div class="scene-line" style="animation-delay:270ms">
+      <span class="scene-who">威廉</span>
+      <span class="scene-say">都说了不小心了😡😡</span>
+    </div>
+  </div>
+  <div class="analysis">
+    <p><b>深度解析：</b>这段对话呈现了一个看似微小、却具有鲜明权力关系与情绪张力的校园冲突场景。表面上是一次无意的踩鞋事件，但人物的语言、表情符号以及行为反应共同揭示了更深层的人际态度和心理状态。</p>
+    <p>威廉的第一句“哎呀不小心不小心😡”是整个事件的起点。从语义上看，“不小心”表明他承认行为的发生，但否认主观恶意；然而，连续重复“不小心”并搭配愤怒表情符号，使这句话的语气发生了明显偏移。它不再像单纯的解释或歉意，反而带有防御性和不耐烦。这种表达方式暗示威廉并不认为自己需要为这次意外承担更多责任，甚至可能对被指责感到不满。愤怒表情的使用尤其值得注意：通常踩到别人鞋子的人若真心想道歉，语气会更缓和，而威廉的情绪外显方式更接近于“我已经解释了，你还想怎样”，体现出一种拒绝进一步沟通的姿态。</p>
+    <p>紧接着，“小孩没说啥，去一边提鞋去了”这一动作描写非常关键。孩子没有争辩、没有要求道歉，而是沉默地离开现场处理自己的问题。这种沉默可以被理解为多种心理状态的叠加：可能是年龄较小带来的表达弱势，也可能是面对强势同伴时的退缩，还可能是一种习惯性的忍让。无论具体原因是什么，孩子的退场都强化了双方之间的不对等关系。他没有获得一个正式的道歉，也没有得到情绪上的回应，只能独自完成整理鞋子的动作。这个细节让原本普通的小摩擦带上了一丝被忽视、被轻视的意味。</p>
+    <p>赵px所说的“你给人家鞋踩掉了也不道个歉”，则代表了旁观者对基本社交礼仪的判断。这句话明确指出：即使行为是无意的，也应通过道歉来完成基本的尊重表达。在校园环境中，道歉不仅是对错误的承认，更是一种修复关系、承认他人感受的社会行为。赵px的介入说明，在部分参与者看来，威廉的行为已经越过了“无意犯错”的边界，进入了“缺乏礼貌与同理心”的范畴。</p>
+    <p>而威廉的回应“都说了不小心了😡😡”进一步加深了这一印象。他将“无意”当作免除道歉责任的理由，并用加倍的愤怒表情强化自己的立场。这种反应显示出他对社交规则的理解可能存在偏差：他把行为动机（是否故意）等同于行为后果（是否需要补救），忽略了他人感受和社会交往中的基本体面。同时，连续两个愤怒表情也透露出一种情绪升级的趋势，仿佛他认为自己受到了不公正的指责。这种防御性过强的态度，容易使原本可以迅速化解的小事演变为人际矛盾。</p>
+    <p>综合来看，这段对话刻画了一个典型的校园微冲突：一方以“无意”为由拒绝履行基本的礼貌义务，另一方则坚持应有的尊重与道歉；而被踩鞋的孩子处于沉默和被动的状态，成为这场态度交锋中最容易被忽略的对象。场景虽然简短，却折射出责任意识、情绪管理、同伴权力以及社交规范等多重问题。威廉未必怀有恶意，但他表现出的不耐烦、抗拒道歉和情绪外放，足以让一次偶然碰撞变成对他个人修养的质疑。这也提醒人们，在集体生活中，行为的 intention（意图）并不能完全替代 impact（影响）；即使无心之失，也需要通过适当的言行来承担相应的社交责任。</p>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var THEME_KEY = "winllx-theme";
+  var THEME_MODES = ["system", "light", "dark"];
+  var themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentThemeMode() { var m = document.documentElement.getAttribute("data-theme-mode"); return THEME_MODES.indexOf(m) >= 0 ? m : "system"; }
+  function applyThemeMode(mode) { var dark = mode === "dark" || (mode === "system" && mq.matches); document.documentElement.setAttribute("data-theme", dark ? "dark" : "light"); document.documentElement.setAttribute("data-theme-mode", mode); }
+  themeBtn.addEventListener("click", function () { var cur = currentThemeMode(); var next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length]; try { localStorage.setItem(THEME_KEY, next); } catch (e) {} applyThemeMode(next); });
+  function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
+  if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+  else if (mq.addListener) mq.addListener(onSchemeChange);
+  var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap")).map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && wraps.length) {
+    var mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", function (e) { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }, { passive: true });
+    (function loop() { cx += (mx - cx) * 0.045; cy += (my - cy) * 0.045; wraps.forEach(function (w) { w.el.style.transform = "translate3d(" + (cx * w.depth).toFixed(2) + "px, " + (cy * w.depth).toFixed(2) + "px, 0)"; }); requestAnimationFrame(loop); })();
+  }
+})();
+</script>
+</body>
+</html>
