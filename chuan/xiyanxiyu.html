@@ -91,13 +91,16 @@
   .touch-device .xi-card .hint{opacity:1}
   .overlay{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(17,17,16,.42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); opacity:0; visibility:hidden; transition:opacity .26s var(--ease), visibility .26s var(--ease);}
   .overlay.show{opacity:1; visibility:visible}
-  .modal{position:relative; width:min(520px,100%); padding:40px 34px 32px; border-radius:24px; transform:translateY(16px) scale(.97); opacity:0; transition:transform .34s var(--ease), opacity .3s var(--ease);}
+  .modal{position:relative; width:min(520px,100%); max-height:85vh; display:flex; flex-direction:column; padding:40px 34px 32px; border-radius:24px; transform:translateY(16px) scale(.97); opacity:0; transition:transform .34s var(--ease), opacity .3s var(--ease);}
   .overlay.show .modal{transform:none; opacity:1}
+  .modal-body{overflow-y:auto; flex:1; padding-right:4px;}
+  .modal-body::-webkit-scrollbar{width:4px}
+  .modal-body::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
   .modal-main{font-size:clamp(1.3rem, 5vw, 1.6rem); font-weight:600; line-height:1.5; color:var(--ink); word-break:break-word;}
   .divider{height:1px; margin:22px 0 20px; background:linear-gradient(90deg, transparent 0%, rgba(140,140,140,.34) 22%, rgba(140,140,140,.34) 78%, transparent 100%);}
   .modal-note{font-size:.98rem; line-height:1.8; color:var(--note-ink); word-break:break-word; white-space:pre-line}
   .note-label{color:var(--note-ink); opacity:.7}
-  .modal .close{position:absolute; top:12px; right:14px; width:34px; height:34px; padding:0; display:grid; place-items:center; font-size:1.2rem; line-height:1; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s var(--ease), color .2s var(--ease);}
+  .modal .close{position:absolute; top:12px; right:14px; width:34px; height:34px; padding:0; display:grid; place-items:center; font-size:1.2rem; line-height:1; color:var(--note-ink); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .2s var(--ease), color .2s var(--ease); z-index:2;}
   .modal .close:hover{background:var(--glass-hover-bg); color:var(--ink)}
   .title-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px}
   .title-card{padding:24px 18px; border-radius:18px; text-align:center; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease);}
@@ -155,13 +158,23 @@
       <span class="proj-name">威廉最美祝福</span>
       <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
+    <button class="proj" type="button" onclick="location.href='./xi/scenes.html'" data-sheen>
+      <span class="glass proj-glass" aria-hidden="true"></span>
+      <span class="proj-name">情景</span>
+      <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="proj" type="button" onclick="location.href='./xi/divine.html'" data-sheen>
+      <span class="glass proj-glass" aria-hidden="true"></span>
+      <span class="proj-name">神问</span>
+      <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
   </div>
   <div class="xi-grid" id="xiGrid"></div>
 </div>
 <div class="overlay" id="overlay">
   <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalMain">
     <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
-    <div id="modalContentArea"></div>
+    <div class="modal-body" id="modalContentArea"></div>
   </div>
 </div>
 <script>
@@ -195,10 +208,13 @@
     { text: "接水去接水去 / 上厕所去", note: "威廉被串哭的预兆" },
     { text: "这个赵px也是叫起来接着睡啊", note: "关于上课睡觉的讨论威廉发言，可信度为滚木\n威廉被戳穿后：我说的是之前李晗课...（发动鬼脑）" },
     { text: "爱几把干啥干啥，你妈死了", note: "威廉睡觉场景", to: "sleep" },
+    { text: "哎呀不小心不小心😡", note: "威廉踩掉了一个七年级小孩的鞋", to: "shoes" },
     { text: "香蕉皮", note: "威廉上学路上踩到香蕉皮摔路上了，扔香蕉皮的人现实住别墅" },
     { text: "冰工厂（威廉代言）", note: "威廉吃了别人给的冰工厂，肚子炸了，拉了一上午屎" },
     { text: "塞音乐", note: "威廉对跑操音乐的评价" },
-    { text: "嚣张曲", note: "威廉神作" }
+    { text: "嚣张曲", note: "威廉神作" },
+    { text: "月亮月亮你别睡", note: "" },
+    { text: "雅间是谁", note: "在体育馆桃花源看到堪比“土地平旷，屋舍俨然，有良田、美池、桑竹之属。”有美景的这种坑位东争丁称其为“雅间” 威廉鬼脑发动想出来的神问" }
   ];
   var xiGrid = document.getElementById("xiGrid");
   var xiCount = document.getElementById("xiCount");
@@ -218,8 +234,12 @@
     xiGrid.appendChild(card);
   });
   function openXi(item) {
-    if (item.to) { window.location.href = './' + item.to + '.html'; return; }
-    modalContentArea.innerHTML = '<div class="modal-main">' + esc(item.text) + '</div><div class="divider"></div><div class="modal-note"><span class="note-label">注释：</span><span>' + esc(item.note) + '</span></div>';
+    if (item.to) { window.location.href = './xi/' + item.to + '.html'; return; }
+    var html = '<div class="modal-main">' + esc(item.text) + '</div>';
+    if (item.note) {
+      html += '<div class="divider"></div><div class="modal-note"><span class="note-label">注释：</span><span>' + esc(item.note) + '</span></div>';
+    }
+    modalContentArea.innerHTML = html;
     overlay.classList.add("show");
     document.body.style.overflow = "hidden";
   }
