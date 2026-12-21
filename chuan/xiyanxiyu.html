@@ -29,6 +29,7 @@
     --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.38), 0 10px 30px -18px rgba(22,21,26,.35);
     --glass-hover-bg:rgba(255,255,255,.52); --active-bg:rgba(23,22,20,.06);
     --accent:#d9702c; --accent-soft:rgba(255,150,90,.16); --btn-bg:#171614; --btn-ink:#f4f2ee;
+    --ban:#e2543f; --ban-soft:rgba(226,84,63,.16);
     --blob-op:1; --ease:cubic-bezier(.32,.72,0,1);
   }
   [data-theme="dark"]{
@@ -38,6 +39,7 @@
     --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.8);
     --glass-hover-bg:rgba(255,255,255,.08); --active-bg:rgba(255,255,255,.09);
     --accent:#ff9f66; --accent-soft:rgba(255,150,90,.2); --btn-bg:#f2f0eb; --btn-ink:#111110; --blob-op:.35;
+    --ban:#ff7a63; --ban-soft:rgba(255,122,99,.18);
   }
   html{scroll-behavior:smooth; background:var(--paper); transition:background .6s var(--ease)}
   body{margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:color .6s var(--ease);}
@@ -111,6 +113,18 @@
   .bless-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:14px}
   .bless-card{padding:32px 18px; border-radius:18px; text-align:center; font-size:1.16rem; font-weight:600; letter-spacing:.02em; line-height:1.5; background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); animation:vIn .45s var(--ease) both; transition:transform .3s var(--ease);}
   .bless-card:hover{transform:translateY(-3px)}
+  /* ===== 禁止访问界面 ===== */
+  .ban-page{position:relative; z-index:1; min-height:100svh; display:none; align-items:center; justify-content:center; padding:0 24px 16vh;}
+  .ban-page.show{display:flex;}
+  .ban-card{width:min(560px,100%); padding:52px 44px 46px; border-radius:28px; text-align:center; animation:banCardIn .6s var(--ease) both;}
+  @keyframes banCardIn{from{opacity:0; transform:translateY(18px) scale(.97)} to{opacity:1; transform:none}}
+  .ban-icon{display:inline-flex; align-items:center; justify-content:center; width:clamp(112px,22vw,164px); height:clamp(112px,22vw,164px); border-radius:50%; background:var(--ban-soft); color:var(--ban); box-shadow:0 14px 40px -18px rgba(226,84,63,.55), inset 0 1px 0 rgba(255,255,255,.35); animation:banIconIn .8s var(--ease) .1s both;}
+  .ban-icon svg{width:64%; height:64%; fill:none; stroke:currentColor; stroke-width:10; stroke-linecap:round;}
+  @keyframes banIconIn{from{opacity:0; transform:scale(.7) rotate(-12deg)} to{opacity:1; transform:none}}
+  .ban-title{margin:30px 0 0; font-size:clamp(20px,3.4vw,27px); font-weight:600; letter-spacing:.02em; line-height:1.4; color:var(--ink); animation:banFadeUp .7s var(--ease) .22s both;}
+  .ban-desc{margin:14px 0 0; font-size:clamp(13px,1.9vw,15px); font-weight:400; letter-spacing:.02em; line-height:1.85; color:var(--note-ink); animation:banFadeUp .7s var(--ease) .32s both;}
+  @keyframes banFadeUp{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .ban-tag{display:inline-block; margin-top:26px; padding:6px 15px; border-radius:99px; font-size:11.5px; font-weight:600; letter-spacing:.14em; color:var(--ban); background:var(--ban-soft); animation:banFadeUp .7s var(--ease) .42s both;}
   @media (max-width:640px){
     .page-view{padding:78px 18px 72px}
     .xi-grid{grid-template-columns:repeat(auto-fill, minmax(145px,1fr)); gap:11px}
@@ -120,6 +134,9 @@
     .bless-card{padding:26px 13px; font-size:1.02rem}
     .modal{padding:36px 24px 28px}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
+    .ban-page{padding:0 16px 13vh}
+    .ban-card{padding:38px 24px 34px; border-radius:24px}
+    .ban-title{margin-top:24px}
   }
   @media (hover:none), (pointer:coarse){
     .xi-card .hint{opacity:1}
@@ -139,48 +156,69 @@
   <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
 </button>
-<div class="page-view">
-  <a href="../" class="back-link">← 返回主页</a>
-  <div class="page-head">
-    <div>
-      <h1>熙言熙语</h1>
-      <p>点击卡片，查看注释</p>
+
+<div id="normalPage">
+  <div class="page-view">
+    <a href="../" class="back-link">← 返回主页</a>
+    <div class="page-head">
+      <div>
+        <h1>熙言熙语</h1>
+        <p>点击卡片，查看注释</p>
+      </div>
+      <span class="count" id="xiCount">共 0 条</span>
     </div>
-    <span class="count" id="xiCount">共 0 条</span>
+    <div class="xi-extra-links">
+      <button class="proj" type="button" onclick="showSubPage('titles')" data-sheen>
+        <span class="glass proj-glass" aria-hidden="true"></span>
+        <span class="proj-name">称号</span>
+        <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button class="proj" type="button" onclick="showSubPage('bless')" data-sheen>
+        <span class="glass proj-glass" aria-hidden="true"></span>
+        <span class="proj-name">威廉最美祝福</span>
+        <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button class="proj" type="button" onclick="location.href='./xi/scenes.html'" data-sheen>
+        <span class="glass proj-glass" aria-hidden="true"></span>
+        <span class="proj-name">情景</span>
+        <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button class="proj" type="button" onclick="location.href='./xi/divine.html'" data-sheen>
+        <span class="glass proj-glass" aria-hidden="true"></span>
+        <span class="proj-name">神问</span>
+        <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+    </div>
+    <div class="xi-grid" id="xiGrid"></div>
   </div>
-  <div class="xi-extra-links">
-    <button class="proj" type="button" onclick="showSubPage('titles')" data-sheen>
-      <span class="glass proj-glass" aria-hidden="true"></span>
-      <span class="proj-name">称号</span>
-      <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    </button>
-    <button class="proj" type="button" onclick="showSubPage('bless')" data-sheen>
-      <span class="glass proj-glass" aria-hidden="true"></span>
-      <span class="proj-name">威廉最美祝福</span>
-      <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    </button>
-    <button class="proj" type="button" onclick="location.href='./xi/scenes.html'" data-sheen>
-      <span class="glass proj-glass" aria-hidden="true"></span>
-      <span class="proj-name">情景</span>
-      <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    </button>
-    <button class="proj" type="button" onclick="location.href='./xi/divine.html'" data-sheen>
-      <span class="glass proj-glass" aria-hidden="true"></span>
-      <span class="proj-name">神问</span>
-      <span class="proj-tail"><span class="proj-pill">查看</span><svg class="proj-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    </button>
+  <div class="overlay" id="overlay">
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalMain">
+      <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
+      <div class="modal-body" id="modalContentArea"></div>
+    </div>
   </div>
-  <div class="xi-grid" id="xiGrid"></div>
 </div>
-<div class="overlay" id="overlay">
-  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalMain">
-    <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
-    <div class="modal-body" id="modalContentArea"></div>
-  </div>
+
+<div class="ban-page" id="blockedPage">
+  <section class="ban-card glass">
+    <div class="ban-icon" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="46"></circle>
+        <line x1="27" y1="27" x2="93" y2="93"></line>
+      </svg>
+    </div>
+    <h1 class="ban-title">因该人被串急眼</h1>
+    <p class="ban-desc">该页面及其子页面于 2026.12.21 停止对外开放</p>
+    <span class="ban-tag">ACCESS DENIED</span>
+  </section>
 </div>
+
 <script>
 (function () {
   "use strict";
+  /* ===== 访问控制：0 = 正常显示，1 = 显示禁止访问界面 ===== */
+  var ACCESS_DENIED = 0;
+
   if (('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches) {
     document.documentElement.classList.add('touch-device');
   }
@@ -194,6 +232,15 @@
   function onSchemeChange() { if (currentThemeMode() === "system") applyThemeMode("system"); }
   if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
   else if (mq.addListener) mq.addListener(onSchemeChange);
+
+  if (ACCESS_DENIED === 1) {
+    var normalPage = document.getElementById("normalPage");
+    var blockedPage = document.getElementById("blockedPage");
+    if (normalPage) normalPage.style.display = "none";
+    if (blockedPage) blockedPage.classList.add("show");
+    return;
+  }
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var XI_DATA = [
     { text: "无人机", note: "六菌稀看到无人机时的感叹" },
