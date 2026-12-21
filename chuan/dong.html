@@ -146,6 +146,9 @@
   .scene-who{flex:0 0 auto; font-weight:600; color:var(--accent); font-size:13.5px; padding-top:2px; white-space:nowrap}
   .scene-say{min-width:0; word-break:break-word; color:var(--ink)}
   .scene-stage{display:block; margin-top:7px; font-size:12.5px; color:var(--ink-2)}
+  .scene-figure{margin:14px 0 18px; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--modal-soft); box-shadow:0 10px 26px -18px rgba(0,0,0,.45);}
+  .scene-figure img{display:block; width:100%; height:auto;}
+  .scene-figure figcaption{padding:11px 16px; font-size:13px; color:var(--ink-2); border-top:1px solid var(--line); letter-spacing:.02em;}
   .analysis{padding:22px; border-radius:18px; border:1px solid var(--line); background:var(--modal-soft); font-size:14px; line-height:1.95; color:var(--note-ink);}
   .analysis p{margin:0 0 12px}
   .analysis p:last-child{margin-bottom:0}
@@ -212,6 +215,13 @@
       <div class="branch-info">
         <div class="branch-title">老酒<span class="tag-important">情景</span></div>
         <div class="branch-time">2026-12-17</div>
+      </div>
+      <svg class="branch-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="branch-card" onclick="openScene('yazhi')">
+      <div class="branch-info">
+        <div class="branch-title">压制<span class="tag-important">情景</span></div>
+        <div class="branch-time">2026-12-21</div>
       </div>
       <svg class="branch-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.2 4.2L13 8l-3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -375,6 +385,32 @@
           '<p><b>4. 卫衣帽子喝水：孝顺懂事名场面</b><br>卫衣跟着他穿了这么多天，东争丁怕卫衣渴着，特意给帽子喂了点水。别人洒水是事故，他洒水是关爱衣物。</p>' +
           '<p><b>5. 结论：事故变功德，倒霉变懂事</b><br>整件事本质是：没带杯 → 借杯 → 唱歌 → 被推 → 洒一身。<br>但在实际上是：顺带洗漱 + 孝顺卫衣 + 好孩子懂事。<br>东争丁不是被推了，他是完成了“喝水洗脸喂帽子”三连孝顺任务。郑hy 那一推，推出来的不是水，是东争丁的懂事人设。</p>' +
           '<div class="warn">注释：东争丁知道自己晚上要专心努力学习没时间洗头洗脸，所以喝水的时候就顺带着洗了。东争丁是个好孩子，卫衣跟着他被穿了这么多天，他也知道卫衣的不容易，给卫衣的帽子喝了点水，怕它渴着了，很孝顺很懂事。</div>' +
+        '</div>'
+    },
+    yazhi: {
+      title: "压制",
+      html: '<div class="scene-bg"><span class="scene-tag">背景</span><span>东争丁上午因肚子疼请假，下午来了。刘影问肚子好点了吗，东争丁说好点了；刘影问上午学习了吗——东争丁还没说话，赵px 先帮他回答了。</span></div>' +
+        '<div class="scene-lines">' +
+          '<div class="scene-line"><span class="scene-who">上午</span><span class="scene-say">东争丁因肚子疼请假</span></div>' +
+          '<div class="scene-line"><span class="scene-who">下午</span><span class="scene-say">东争丁来了</span></div>' +
+          '<div class="scene-line"><span class="scene-who">刘影</span><span class="scene-say">肚子好点了吗？</span></div>' +
+          '<div class="scene-line"><span class="scene-who">东争丁</span><span class="scene-say">好点了</span></div>' +
+          '<div class="scene-line"><span class="scene-who">刘影</span><span class="scene-say">上午学习了吗？</span></div>' +
+          '<div class="scene-line"><span class="scene-who">东争丁</span><span class="scene-say">还没说话<span class="scene-stage">赵px 先帮他回答了</span></span></div>' +
+        '</div>' +
+        '<figure class="scene-figure">' +
+          '<img src="dong/yazhi.jpeg" alt="中午的东争丁" loading="lazy">' +
+          '<figcaption>中午的东争丁：</figcaption>' +
+        '</figure>' +
+        '<div class="analysis">' +
+          '<p><b>深度解析：东争丁的“压制”</b></p>' +
+          '<p><b>1. 上午肚子疼请假：战略性撤退</b><br>东争丁上午因肚子疼请假，成功避开了上午的课。请假理由合情合理，谁也挑不出毛病——肚子疼是全天候通用通行证。</p>' +
+          '<p><b>2. 下午准时出现：进退有度</b><br>下午人来了，说明病好了；但也说明，上午落下的东西现在得补。东争丁用半天缺席换来了“病号”身份，下午回来时还带着刘影的关心。</p>' +
+          '<p><b>3. 刘影连环两问：先关心，再查岗</b><br>“肚子好点了吗”是关心，“上午学习了吗”是查岗。两句话一前一后，温柔里透着锋利，刘影这一手叫“先抚后查”。</p>' +
+          '<p><b>4. 东争丁“好点了”，然后卡壳</b><br>第一问他答得干脆，第二问直接沉默。这个沉默比回答更有内容：说学了是假的，说没学是要挨批的。沉默是东争丁最后的体面。</p>' +
+          '<p><b>5. 赵px 抢先回答：真正的压制</b><br>东争丁还在组织语言，赵px 已经替他把答案说了。这一“压制”不在音量，而在速度——你还没开口，你的答案就已经被别人报完了。东争丁失去的不只是发言权，是整段对话的主动权。</p>' +
+          '<p><b>6. 结论：一场关于“话语权”的压制</b><br>整件事本质是：请假 → 关心 → 查岗 → 卡壳 → 被代答。东争丁的肚子好了，但话语权没好。赵px 这一答，答得既快又准，压制的最高境界就是——我替你说了，你还不能说我说错了。</p>' +
+          '<div class="warn">注释：东争丁上午因肚子疼请假，下午来了。刘影问肚子好点了吗，东争丁说好点了；刘影问上午学习了吗，东争丁还没说话，赵px 先帮他回答了。中午的东争丁，如图所示。</div>' +
         '</div>'
     }
   };
