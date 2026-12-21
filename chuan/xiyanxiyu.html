@@ -217,7 +217,7 @@
 (function () {
   "use strict";
   /* ===== 访问控制：0 = 正常显示，1 = 显示禁止访问界面 ===== */
-  var ACCESS_DENIED = 0;
+  var ACCESS_DENIED = 1;
 
   if (('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches) {
     document.documentElement.classList.add('touch-device');
