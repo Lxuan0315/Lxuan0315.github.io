@@ -94,6 +94,43 @@
   .disclaimer-fab:hover{transform:translateY(-2px); background:var(--glass-hover-bg);}
   .disclaimer-fab:active{transform:scale(.96);}
 
+  /* ── 圣诞节限定主页：免责声明下方，呼吸缩放强调 ── */
+  .xmas-fab{
+    position:fixed; top:72px; left:20px; z-index:40;
+    height:42px; padding:0 17px; border-radius:99px;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    cursor:pointer; isolation:isolate; overflow:visible;
+    background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
+    color:var(--ink); font-size:13px; font-weight:600; letter-spacing:.02em;
+    transform-origin:center; will-change:transform;
+    -webkit-tap-highlight-color:transparent;
+    animation:xmasPulse 2.6s cubic-bezier(.4,0,.2,1) infinite;
+    transition:background .3s var(--ease);
+  }
+  .xmas-fab::after{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+    box-shadow:0 0 0 0 rgba(var(--glow-rgb),.45);
+    animation:xmasRing 2.6s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  .xmas-fab .xmas-ico{
+    width:15px; height:15px; flex:none;
+    fill:none; stroke:var(--accent); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;
+    transition:transform .5s var(--ease);
+  }
+  .xmas-fab:hover{animation:none; transform:scale(1.075); background:var(--glass-hover-bg);}
+  .xmas-fab:hover::after{animation:none; opacity:0;}
+  .xmas-fab:hover .xmas-ico{transform:rotate(90deg);}
+  .xmas-fab:active{transform:scale(.96);}
+  @keyframes xmasPulse{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.075)}
+  }
+  @keyframes xmasRing{
+    0%{box-shadow:0 0 0 0 rgba(var(--glow-rgb),.42)}
+    70%,100%{box-shadow:0 0 0 14px rgba(var(--glow-rgb),0)}
+  }
+
   .app{position:relative; z-index:1; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:48px 24px;}
   .list-inner{width:100%; max-width:620px}
   .welcome{margin:0 0 32px; padding:0 2px}
@@ -154,6 +191,8 @@
     .proj-meta{display:none}
     .theme-fab{top:14px; right:14px; width:38px; height:38px}
     .disclaimer-fab{top:14px; left:14px; height:38px; padding:0 14px; font-size:12.5px}
+    .xmas-fab{top:60px; left:14px; height:38px; padding:0 14px; font-size:12.5px; gap:6px}
+    .xmas-fab .xmas-ico{width:14px; height:14px}
     .welcome{margin-bottom:24px}
     .welcome-lyric{font-size:14px; line-height:1.85; margin-top:20px}
     .group-title{margin-bottom:10px}
@@ -161,6 +200,10 @@
     .cursor-glow{width:620px; height:620px; margin:-310px 0 0 -310px; filter:blur(36px)}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important} .proj-item{opacity:1 !important; transform:none !important} .proj:hover{transform:none !important}}
+  @media (prefers-reduced-motion:reduce){
+    .xmas-fab{animation:none !important; transform:none !important}
+    .xmas-fab::after{animation:none !important; opacity:0 !important}
+  }
 </style>
 </head>
 <body>
@@ -173,6 +216,13 @@
 </div>
 <div class="cursor-glow" aria-hidden="true"></div>
 <a class="disclaimer-fab" href="./disclaimer.html">免责声明</a>
+<a class="xmas-fab" href="./christmas.html" aria-label="圣诞节限定主页">
+  <svg class="xmas-ico" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3L3.9 16.7"/>
+    <path d="M12 6.4l1.7-1.7M12 6.4L10.3 4.7M12 17.6l1.7 1.7M12 17.6l-1.7 1.7"/>
+  </svg>
+  <span>圣诞节限定主页</span>
+</a>
 <button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
   <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
   <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
