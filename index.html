@@ -47,7 +47,7 @@
   ::selection{background:rgba(255,178,116,.32)} a{color:inherit;text-decoration:none} button{font-family:inherit}
   body::after{content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.025; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
 
-  /* ── 背景 5 团柔光 ── */
+  /* 背景柔光 */
   .bg{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:var(--blob-op); transition:opacity .6s var(--ease)}
   .blob-wrap{position:absolute; inset:0; will-change:transform}
   .blob{position:absolute; border-radius:50%; filter:blur(66px); will-change:transform}
@@ -62,20 +62,14 @@
   @keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
   @keyframes drift5{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4vw,-3vh,0) scale(1.12)}}
 
-  /* ── 全局光标光晕 ── */
+  /* 光标光晕 */
   .cursor-glow{
-    position:fixed; left:0; top:0;
-    width:900px; height:900px;
-    margin:-450px 0 0 -450px;
-    border-radius:50%;
-    pointer-events:none; z-index:0;
+    position:fixed; left:0; top:0; width:900px; height:900px; margin:-450px 0 0 -450px;
+    border-radius:50%; pointer-events:none; z-index:0;
     background:
       radial-gradient(circle, rgba(var(--glow-rgb), .13) 0%, rgba(var(--glow-rgb), .045) 38%, rgba(var(--glow-rgb), 0) 68%),
       radial-gradient(circle, rgba(var(--glow-rgb), .085) 0%, rgba(var(--glow-rgb), 0) 48%);
-    filter: blur(50px);
-    will-change: transform, opacity;
-    opacity: 0;
-    transition: opacity .5s var(--ease);
+    filter: blur(50px); will-change: transform, opacity; opacity: 0; transition: opacity .5s var(--ease);
   }
 
   .glass{position:relative; isolation:isolate; background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03); backdrop-filter:blur(24px) saturate(180%) brightness(1.03); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); transition:background .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease);}
@@ -94,76 +88,70 @@
   .disclaimer-fab:hover{transform:translateY(-2px); background:var(--glass-hover-bg);}
   .disclaimer-fab:active{transform:scale(.96);}
 
-  /* ── 圣诞节限定主页（保留） ── */
+  /* 圣诞节限定主页入口 */
   .xmas-fab{
-    position:fixed; top:72px; left:20px; z-index:40;
-    height:42px; padding:0 17px; border-radius:99px;
+    position:fixed; top:72px; left:20px; z-index:40; height:42px; padding:0 17px; border-radius:99px;
     display:inline-flex; align-items:center; justify-content:center; gap:7px;
     cursor:pointer; isolation:isolate; overflow:visible;
     background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow);
     -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
     color:var(--ink); font-size:13px; font-weight:600; letter-spacing:.02em;
-    transform-origin:center; will-change:transform;
-    -webkit-tap-highlight-color:transparent;
+    transform-origin:center; will-change:transform; -webkit-tap-highlight-color:transparent;
     animation:xmasPulse 2.6s cubic-bezier(.4,0,.2,1) infinite;
     transition:background .3s var(--ease);
   }
-  .xmas-fab::after{
-    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
-    box-shadow:0 0 0 0 rgba(var(--glow-rgb),.45);
-    animation:xmasRing 2.6s cubic-bezier(.4,0,.2,1) infinite;
-  }
-  .xmas-fab .xmas-ico{
-    width:15px; height:15px; flex:none;
-    fill:none; stroke:var(--accent); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;
-    transition:transform .5s var(--ease);
-  }
+  .xmas-fab::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; box-shadow:0 0 0 0 rgba(var(--glow-rgb),.45); animation:xmasRing 2.6s cubic-bezier(.4,0,.2,1) infinite;}
+  .xmas-fab .xmas-ico{width:15px; height:15px; flex:none; fill:none; stroke:var(--accent); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; transition:transform .5s var(--ease);}
   .xmas-fab:hover{animation:none; transform:scale(1.075); background:var(--glass-hover-bg);}
   .xmas-fab:hover::after{animation:none; opacity:0;}
   .xmas-fab:hover .xmas-ico{transform:rotate(90deg);}
   .xmas-fab:active{transform:scale(.96);}
-  @keyframes xmasPulse{
-    0%,100%{transform:scale(1)}
-    50%{transform:scale(1.075)}
-  }
-  @keyframes xmasRing{
-    0%{box-shadow:0 0 0 0 rgba(var(--glow-rgb),.42)}
-    70%,100%{box-shadow:0 0 0 14px rgba(var(--glow-rgb),0)}
-  }
+  @keyframes xmasPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.075)}}
+  @keyframes xmasRing{0%{box-shadow:0 0 0 0 rgba(var(--glow-rgb),.42)} 70%,100%{box-shadow:0 0 0 14px rgba(var(--glow-rgb),0)}}
 
-  /* ══════ 圣诞节氛围：顶部彩灯 ══════ */
+  /* ══════ 圣诞顶部灯串（优化版） ══════ */
   .xmas-lights{
-    position:fixed; top:0; left:0; right:0; height:64px; z-index:30;
-    pointer-events:none;
-    animation:lightsIn 1s var(--ease) both;
+    position:fixed; top:0; left:0; right:0; height:86px; z-index:30; pointer-events:none;
+    animation:lightsIn .9s var(--ease) both;
   }
-  @keyframes lightsIn{from{opacity:0; transform:translateY(-16px)} to{opacity:1; transform:none}}
+  @keyframes lightsIn{from{opacity:0; transform:translateY(-22px)} to{opacity:1; transform:none}}
+  .xmas-wire{
+    position:absolute; top:0; left:0; width:100%; height:86px;
+    overflow:visible;
+  }
+  .xmas-wire path{
+    fill:none; stroke:rgba(23,22,20,.18); stroke-width:1.4; stroke-linecap:round;
+  }
+  [data-theme="dark"] .xmas-wire path{stroke:rgba(255,255,255,.18);}
   .light-bulb{
-    position:absolute; transform:translateX(-50%);
+    position:absolute; transform:translate(-50%,0);
     display:flex; flex-direction:column; align-items:center;
-    will-change:transform;
+    will-change:transform; transform-origin:top center;
   }
-  .bulb-wire{width:2px; height:7px; border-radius:1px; background:rgba(23,22,20,.2);}
+  .bulb-wire{width:1.6px; height:var(--h,8px); border-radius:1px; background:rgba(23,22,20,.2);}
   [data-theme="dark"] .bulb-wire{background:rgba(255,255,255,.2);}
+  .bulb-cap{width:7px; height:4px; border-radius:2px 2px 1px 1px; background:rgba(23,22,20,.28); margin-top:-1px;}
+  [data-theme="dark"] .bulb-cap{background:rgba(255,255,255,.26);}
   .bulb-glass{
-    position:relative; width:10px; height:13px;
-    border-radius:50% 50% 42% 42%;
-    background:var(--c);
-    box-shadow:0 0 7px var(--c), 0 0 16px var(--c);
-    animation:bulbTwinkle 1.9s ease-in-out infinite;
+    position:relative; width:11px; height:14px; margin-top:1px;
+    border-radius:50% 50% 44% 44%;
+    background:
+      radial-gradient(circle at 36% 30%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 24%, var(--c) 62%, var(--c) 100%);
+    box-shadow:0 0 8px var(--c), 0 0 20px var(--c), 0 0 34px var(--c);
+    animation:bulbTwinkle 2.1s ease-in-out infinite;
     animation-delay:var(--dl,0s);
   }
   .bulb-glass::after{
-    content:""; position:absolute; inset:-13px; border-radius:50%;
+    content:""; position:absolute; inset:-16px; border-radius:50%;
     background:radial-gradient(circle, var(--c) 0%, rgba(0,0,0,0) 68%);
-    opacity:.32; filter:blur(4px); pointer-events:none;
+    opacity:.28; filter:blur(6px); pointer-events:none;
   }
   @keyframes bulbTwinkle{
-    0%,100%{opacity:.62; transform:scale(.95)}
-    50%{opacity:1; transform:scale(1.07)}
+    0%,100%{opacity:.58; transform:scale(.94)}
+    50%{opacity:1; transform:scale(1.08)}
   }
 
-  /* ══════ 圣诞节氛围：飘雪 ══════ */
+  /* ══════ 飘雪 ══════ */
   .snow{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
   .snow span{
     position:absolute; top:0; border-radius:50%;
@@ -172,11 +160,11 @@
     will-change:transform;
   }
   @keyframes snowFall{
-    from{transform:translate3d(0,-12vh,0)}
-    to{transform:translate3d(var(--dx,0),112vh,0)}
+    from{transform:translate3d(0,-12vh,0) rotate(0)}
+    to{transform:translate3d(var(--dx,0),112vh,0) rotate(360deg)}
   }
 
-  /* ══════ 背景音乐开关 ══════ */
+  /* ══════ 音乐按钮 ══════ */
   .music-fab{
     position:fixed; right:20px; bottom:24px; z-index:40;
     width:46px; height:46px; border-radius:50%;
@@ -197,14 +185,8 @@
     border:1px solid rgba(var(--glow-rgb),.45); pointer-events:none;
     animation:musicRing 2.4s ease-out infinite;
   }
-  @keyframes noteBob{
-    0%,100%{transform:translateY(0) rotate(-4deg)}
-    50%{transform:translateY(-2px) rotate(4deg)}
-  }
-  @keyframes musicRing{
-    0%{transform:scale(.92); opacity:.9}
-    70%,100%{transform:scale(1.22); opacity:0}
-  }
+  @keyframes noteBob{0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-2px) rotate(4deg)}}
+  @keyframes musicRing{0%{transform:scale(.92); opacity:.9} 70%,100%{transform:scale(1.22); opacity:0}}
 
   .app{position:relative; z-index:1; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:48px 24px;}
   .list-inner{width:100%; max-width:620px}
@@ -227,8 +209,7 @@
   .proj-item{opacity:0; transform:translateY(16px); animation:projIn .85s var(--ease) forwards; animation-delay:calc(var(--i,0) * 70ms + 80ms)}
   @keyframes projIn{to{opacity:1; transform:none}}
 
-  .proj{position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; justify-content:space-between; width:100%; padding:22px 26px; border:0; border-radius:20px; background:transparent; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; user-select:none;
-    transition: transform .45s var(--ease); will-change: transform;}
+  .proj{position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; justify-content:space-between; width:100%; padding:22px 26px; border:0; border-radius:20px; background:transparent; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; user-select:none; transition: transform .45s var(--ease); will-change: transform;}
   .proj:focus{outline:none}
   .proj:hover, .proj:focus-visible{transform: scale(1.014)}
   .proj:active{transform: scale(.995)}
@@ -237,14 +218,12 @@
   .proj:hover .proj-glass, .proj:focus-visible .proj-glass{opacity:1}
 
   .proj-glow{
-    position:absolute; inset:0; border-radius:inherit;
-    pointer-events:none; z-index:2; opacity:0;
+    position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2; opacity:0;
     background:
       radial-gradient(340px circle at var(--mx,50%) var(--my,50%), rgba(var(--glow-rgb), .20), rgba(var(--glow-rgb), 0) 68%),
       radial-gradient(180px circle at var(--mx,50%) var(--my,50%), rgba(var(--glow-rgb), .16), rgba(var(--glow-rgb), 0) 62%),
       radial-gradient(90px circle at var(--mx,50%) var(--my,50%), rgba(var(--glow-rgb), .14), rgba(var(--glow-rgb), 0) 72%);
-    filter: blur(16px);
-    will-change: opacity;
+    filter: blur(16px); will-change: opacity;
   }
 
   .proj-name{font-size:21px; font-weight:500; letter-spacing:-.01em; transition:transform .55s var(--ease); position:relative; display:flex; align-items:center; gap:12px; z-index:3;}
@@ -275,19 +254,25 @@
     .group-title{margin-bottom:10px}
     .blob{filter:blur(58px)}
     .cursor-glow{width:620px; height:620px; margin:-310px 0 0 -310px; filter:blur(36px)}
+    .xmas-lights{height:72px}
+    .xmas-wire{height:72px}
   }
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important} .proj-item{opacity:1 !important; transform:none !important} .proj:hover{transform:none !important}}
   @media (prefers-reduced-motion:reduce){
-    .xmas-fab{animation:none !important; transform:none !important}
-    .xmas-fab::after{animation:none !important; opacity:0 !important}
-    .xmas-lights{animation:none !important}
+    *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}
+    .proj-item{opacity:1 !important; transform:none !important}
+    .proj:hover{transform:none !important}
+    .xmas-fab,.xmas-fab::after,.xmas-lights{animation:none !important}
   }
 </style>
 </head>
 <body>
 
 <!-- 顶部彩灯 -->
-<div class="xmas-lights" id="xmasLights" aria-hidden="true"></div>
+<div class="xmas-lights" id="xmasLights" aria-hidden="true">
+  <svg class="xmas-wire" viewBox="0 0 1000 86" preserveAspectRatio="none">
+    <path d="M0,6 C120,42 240,42 360,6 C480,42 600,42 720,6 C840,42 940,42 1000,10" />
+  </svg>
+</div>
 
 <div class="bg" aria-hidden="true">
   <div class="blob-wrap" data-depth="20"><div class="blob b1"></div></div>
@@ -300,7 +285,6 @@
 
 <a class="disclaimer-fab" href="./disclaimer.html">免责声明</a>
 
-<!-- 圣诞节限定主页：保留 shengdanxing 入口 -->
 <a class="xmas-fab" href="./christmas.html" aria-label="圣诞节限定主页">
   <svg class="xmas-ico" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3L3.9 16.7"/>
@@ -315,7 +299,6 @@
   <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
 </button>
 
-<!-- 背景音乐开关（非圣诞窗口期会被移除） -->
 <button class="music-fab" id="musicBtn" type="button" aria-label="背景音乐开关" title="背景音乐">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M9 17.6V6.2l10-2.2v11.4"/>
@@ -632,7 +615,6 @@
     }, { passive: true });
   });
 
-  /* ── 光晕 ── */
   var cursorGlow = document.querySelector(".cursor-glow");
   var cards = Array.prototype.slice.call(document.querySelectorAll(".proj")).map(function (el) {
     return { el: el, glow: el.querySelector(".proj-glow"), rect: null };
@@ -702,7 +684,6 @@
     })();
   }
 
-  /* ── 背景视差 ── */
   var wraps = Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"))
     .map(function (el) { return { el: el, depth: parseFloat(el.dataset.depth || 20) }; });
   if (!reduce && wraps.length) {
@@ -723,29 +704,43 @@
 })();
 </script>
 
-<!-- ══════════ 圣诞节氛围脚本 ══════════ -->
 <script>
-/* ① 顶部彩灯：根据屏幕宽度自动计算灯泡数量与弧段下垂量 */
+/* 顶部彩灯：沿灯串弧线生成，随宽度自适应 */
 (function () {
   "use strict";
   var host = document.getElementById("xmasLights");
   if (!host) return;
+  var svg = host.querySelector("svg");
   var COLORS = ["#ff5a5a", "#ffb020", "#4ddb7c", "#4aa8ff", "#c07bff", "#ff7ecb"];
+  var pathEl = null;
 
   function build() {
     var w = window.innerWidth;
-    var n = Math.max(14, Math.min(48, Math.round(w / 46)));
-    var arcs = Math.max(2, Math.round(w / 420));
-    var sag = w < 640 ? 13 : 19;
+    var n = Math.max(16, Math.min(50, Math.round(w / 44)));
+    var h = w < 640 ? 72 : 86;
+    host.style.height = h + "px";
+    if (svg) {
+      svg.style.height = h + "px";
+      svg.setAttribute("viewBox", "0 0 1000 " + h);
+      var d = "M0,6 C120," + (h * 0.48) + " 240," + (h * 0.48) + " 360,6 C480," + (h * 0.48) + " 600," + (h * 0.48) + " 720,6 C840," + (h * 0.48) + " 940," + (h * 0.48) + " 1000,10";
+      svg.innerHTML = '<path d="' + d + '" />';
+      pathEl = svg.querySelector("path");
+    }
+    /* 移除旧灯泡 */
+    host.querySelectorAll(".light-bulb").forEach(function (el) { el.remove(); });
+    if (!pathEl || !pathEl.getTotalLength) return;
+    var len = pathEl.getTotalLength();
     var out = "";
     for (var i = 0; i < n; i++) {
       var t = n > 1 ? i / (n - 1) : 0;
-      var y = 3 + Math.abs(Math.sin(Math.PI * t * arcs)) * sag;
-      out += '<span class="light-bulb" style="left:' + (t * 100).toFixed(2) + '%;top:' + y.toFixed(1) +
-             'px;--c:' + COLORS[i % COLORS.length] + ';--dl:' + (i * 0.11).toFixed(2) + 's">' +
-             '<span class="bulb-wire"></span><span class="bulb-glass"></span></span>';
+      var pt = pathEl.getPointAtLength(len * t);
+      var xPct = (pt.x / 1000) * 100;
+      var y = pt.y;
+      out += '<span class="light-bulb" style="left:' + xPct.toFixed(2) + '%;top:' + y.toFixed(1) +
+             'px;--c:' + COLORS[i % COLORS.length] + ';--dl:' + (i * 0.12).toFixed(2) + 's">' +
+             '<span class="bulb-wire"></span><span class="bulb-cap"></span><span class="bulb-glass"></span></span>';
     }
-    host.innerHTML = out;
+    host.insertAdjacentHTML("beforeend", out);
   }
   build();
   var timer = null;
@@ -755,7 +750,7 @@
   });
 })();
 
-/* ② 飘雪（轻量，尊重减少动效偏好） */
+/* 飘雪 */
 (function () {
   "use strict";
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -763,10 +758,10 @@
   host.className = "snow";
   host.setAttribute("aria-hidden", "true");
   var frag = document.createDocumentFragment();
-  var n = window.innerWidth < 640 ? 18 : 30;
+  var n = window.innerWidth < 640 ? 18 : 32;
   for (var i = 0; i < n; i++) {
     var s = document.createElement("span");
-    var size = 2 + Math.random() * 3.5;
+    var size = 2 + Math.random() * 3.6;
     s.style.left = (Math.random() * 100).toFixed(2) + "%";
     s.style.width = size.toFixed(1) + "px";
     s.style.height = size.toFixed(1) + "px";
@@ -780,8 +775,7 @@
   document.body.appendChild(host);
 })();
 
-/* ③ 背景音乐：仅 12/20–12/25 启用；音频文件为同级目录 shengdanxing.mp3
-      调试可在 URL 后加 ?xmas=1 强制开启 */
+/* 背景音乐：12/20–12/25 启用；?xmas=1 强制测试；按钮可反复开关 */
 (function () {
   "use strict";
   var XMAS_DAYS = [20, 21, 22, 23, 24, 25];
@@ -799,7 +793,6 @@
   audio.loop = true;
   audio.preload = "auto";
   audio.volume = 0.55;
-  var pausedByUser = false;
 
   function sync() {
     if (!btn) return;
@@ -807,42 +800,46 @@
     btn.classList.toggle("is-paused", audio.paused);
   }
 
-  function play() {
-    if (pausedByUser) return;
+  function tryPlay() {
     var p = audio.play();
     if (p && typeof p.catch === "function") {
-      p.catch(function () { /* 被浏览器拦截，等首次交互再补播 */ });
+      p.catch(function () { sync(); });
     }
+    sync();
   }
 
-  /* 进入页面即尝试自动播放 */
-  play();
+  /* 进入即尝试自动播放 */
+  tryPlay();
 
-  /* 若浏览器禁止自动播放，首次用户交互时立即补播 */
-  var events = ["pointerdown", "keydown", "touchstart"];
+  /* 被浏览器拦截时，首次用户手势补播 */
+  var gestureEvents = ["pointerdown", "touchstart", "keydown"];
   function onFirstGesture() {
-    events.forEach(function (ev) { window.removeEventListener(ev, onFirstGesture, true); });
-    play();
+    gestureEvents.forEach(function (ev) {
+      window.removeEventListener(ev, onFirstGesture, true);
+    });
+    if (audio.paused) tryPlay();
   }
-  events.forEach(function (ev) { window.addEventListener(ev, onFirstGesture, true); });
+  gestureEvents.forEach(function (ev) {
+    window.addEventListener(ev, onFirstGesture, true);
+  });
 
+  /* 按钮：纯 toggle，暂停后还能再点开 */
   if (btn) {
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
       if (audio.paused) {
-        pausedByUser = false;
-        var p = audio.play();
-        if (p && typeof p.catch === "function") p.catch(function () {});
+        tryPlay();
       } else {
-        pausedByUser = true;
         audio.pause();
+        sync();
       }
-      sync();
     });
   }
 
-  ["play", "playing", "pause", "ended", "error"].forEach(function (ev) {
+  ["play", "playing", "pause", "ended", "error", "canplay"].forEach(function (ev) {
     audio.addEventListener(ev, sync);
   });
+
   sync();
 })();
 </script>
