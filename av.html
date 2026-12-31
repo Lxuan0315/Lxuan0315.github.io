@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年齢確認 | アダルトコンテンツ</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a0a;
+    background-image: radial-gradient(ellipse at 50% 0%, #1a0505 0%, #0a0a0a 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    color: #d4d4d4;
+    padding: 20px;
+  }
+
+  .gate {
+    width: 100%;
+    max-width: 460px;
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 42px 32px 36px;
+    text-align: center;
+    box-shadow: 0 0 0 1px #1a1a1a, 0 20px 60px rgba(0,0,0,.8);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: .28em;
+    color: #888;
+    border: 1px solid #333;
+    padding: 4px 10px;
+    border-radius: 2px;
+    margin-bottom: 26px;
+    text-transform: uppercase;
+  }
+
+  .title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #eee;
+    letter-spacing: .08em;
+    margin-bottom: 10px;
+  }
+
+  .title span { color: #d33; }
+
+  .warning {
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #9a9a9a;
+    margin-bottom: 30px;
+    text-align: left;
+    padding: 16px 18px;
+    background: #0c0c0c;
+    border-left: 2px solid #8b1a1a;
+    border-radius: 2px;
+  }
+
+  .warning strong { color: #c44; font-weight: 600; }
+
+  .question {
+    font-size: 14px;
+    color: #ccc;
+    margin-bottom: 22px;
+    letter-spacing: .04em;
+  }
+
+  .btn-group { display: flex; gap: 12px; }
+
+  .btn {
+    flex: 1;
+    padding: 15px 0;
+    border: none;
+    border-radius: 3px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    letter-spacing: .12em;
+    cursor: pointer;
+    transition: background .18s, transform .1s;
+  }
+
+  .btn:active { transform: scale(.97); }
+
+  .btn-yes { background: #8b1a1a; color: #fff; }
+  .btn-yes:hover { background: #a32222; }
+
+  .btn-no { background: #222; color: #888; border: 1px solid #333; }
+  .btn-no:hover { background: #2a2a2a; color: #aaa; }
+
+  .footer-note {
+    margin-top: 24px;
+    font-size: 10.5px;
+    color: #555;
+    line-height: 1.8;
+  }
+
+  .footer-note a { color: #666; text-decoration: underline; }
+
+  /* ===== 黑屏 + 加载层 ===== */
+  .blackout {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s;
+  }
+  .blackout.on { opacity: 1; pointer-events: all; }
+
+  .loading {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: #8a8a8a;
+    font-size: 13px;
+    letter-spacing: .25em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+  }
+  .loading.on { opacity: 1; pointer-events: all; }
+
+  .loading .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #222;
+    border-top-color: #8b1a1a;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 整蛊页样式 ===== */
+  .prank {
+    width: 100%;
+    max-width: 760px;
+    text-align: center;
+    animation: prankIn .5s ease both;
+  }
+
+  @keyframes prankIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .prank h1 {
+    color: #eaeaea;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 700;
+    letter-spacing: .2em;
+    margin-bottom: 22px;
+    text-shadow: 0 0 26px rgba(180, 20, 20, .35);
+  }
+
+  .prank video {
+    display: block;
+    width: 100%;
+    max-height: 72vh;
+    background: #000;
+    border: 1px solid #222;
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.9);
+  }
+
+  /* 视频全屏时去掉边框和圆角 */
+  .prank video:fullscreen,
+  .prank video:-webkit-full-screen {
+    border: none;
+    border-radius: 0;
+    max-height: none;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  @media (max-width: 480px) {
+    .gate { padding: 32px 20px 28px; }
+    .btn-group { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="gate">
+  <div class="badge">Adult Content</div>
+
+  <div class="title">
+    年齢確認<span>（18歳以上）</span>
+  </div>
+
+  <div class="warning">
+    このサイトは<strong>成人向けコンテンツ</strong>を含みます。<br>
+    18歳未満の方、および高校在学中の方のご利用は<strong>固くお断りいたします</strong>。<br>
+    また、成人であっても、各国・地域の法律に違反する方の閲覧は禁止されています。
+  </div>
+
+  <div class="question">あなたは18歳以上ですか？</div>
+
+  <div class="btn-group">
+    <button class="btn btn-yes" id="yesBtn">はい（18歳以上）</button>
+    <button class="btn btn-no" id="noBtn">いいえ</button>
+  </div>
+
+  <div class="footer-note">
+    クリックすることで、<a href="#" onclick="return false;">利用規約</a>および<a href="#" onclick="return false;">プライバシーポリシー</a>に同意したものとみなされます。
+  </div>
+</div>
+
+<div class="blackout" id="blackout"></div>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div>正在加载中…</div>
+</div>
+
+<script>
+  // ====== 整蛊配置区 ======
+  var PRANK_VIDEO_SRC = "av/1.mp4";  // HTML 在根目录用这个；在子目录改成 "/av/1.mp4"
+
+  var yesBtn   = document.getElementById('yesBtn');
+  var noBtn    = document.getElementById('noBtn');
+  var blackout = document.getElementById('blackout');
+  var loading  = document.getElementById('loading');
+
+  // 尝试全屏（失败静默忽略）
+  function goFullscreen(el) {
+    el = el || document.documentElement;
+    try {
+      if (el.requestFullscreen) {
+        var p = el.requestFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+  }
+
+  yesBtn.addEventListener('click', function () {
+    // 必须在点击手势内同步请求，否则会被浏览器拒绝
+    goFullscreen(document.documentElement);
+
+    blackout.classList.add('on');
+    loading.classList.add('on');
+
+    // 500ms 后进入整蛊页（时长不变）
+    setTimeout(function () {
+      document.title = '你被骗了';
+
+      document.body.innerHTML = `
+        <div class="prank">
+          <h1>你被骗了</h1>
+          <video src="${PRANK_VIDEO_SRC}" controls autoplay muted playsinline></video>
+        </div>
+      `;
+
+      var v = document.querySelector('.prank video');
+      if (!v) return;
+
+      // 强制播放：先静音自动播放，再尝试取消静音
+      v.muted = true;
+      var p = v.play();
+
+      if (p && p.then) {
+        p.then(function () {
+          v.muted = false;
+          // 取消静音若导致暂停，回退为静音继续播
+          if (v.paused) {
+            v.muted = true;
+            v.play().catch(function () {});
+          }
+        }).catch(function () {});
+      }
+
+      // 页面已全屏时，再尝试把视频本身全屏（失败则保持页面全屏）
+      goFullscreen(v);
+    }, 500);
+  });
+
+  noBtn.addEventListener('click', function () {
+    alert('18歳未満の方はご利用いただけません。\n\n……本当にそうですか？');
+  });
+</script>
+
+</body>
+</html>
