@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频转码工具（iPad 兼容 H.264）</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #0f0f0f;
+    color: #ddd;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+  .box {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #181818;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 20px;
+  }
+  h1 { font-size: 18px; margin: 0 0 14px; color: #fff; }
+  p { font-size: 13px; color: #999; margin: 8px 0; }
+  button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-main { background: #8b1a1a; color: #fff; }
+  .btn-sub { background: #2a2a2a; color: #ddd; }
+  .btn-fast { background: #1f3a5f; color: #fff; }
+  .status {
+    margin: 12px 0;
+    padding: 12px;
+    background: #111;
+    border-left: 3px solid #444;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .ok { border-left-color: #2e8b57; color: #9fe0b0; }
+  .err { border-left-color: #c44; color: #ff9a9a; }
+  .warn { border-left-color: #c90; color: #ffd38a; }
+  pre.log {
+    max-height: 220px;
+    overflow: auto;
+    background: #0a0a0a;
+    color: #888;
+    font-size: 11px;
+    padding: 10px;
+    border-radius: 6px;
+    white-space: pre-wrap;
+  }
+  video { width: 100%; margin-top: 10px; background: #000; border-radius: 6px; }
+  a.download {
+    display: none;
+    margin-top: 14px;
+    padding: 14px;
+    background: #2e8b57;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  input[type=file] {
+    width: 100%;
+    margin: 10px 0;
+    color: #aaa;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>视频转码工具（H.264 / AAC / faststart）</h1>
+  <p>用于把 /av/1.mp4 转成 iPad Edge 一定能播的 MP4。</p>
+
+  <button class="btn-main" id="fetchBtn">① 读取 /av/1.mp4 并检测</button>
+
+  <p>如果读取失败，也可以从「文件」里手动选原视频：</p>
+  <input type="file" id="fileInput" accept="video/*">
+
+  <div class="status" id="status">等待操作…</div>
+
+  <video id="preview" controls playsinline hidden></video>
+
+  <button class="btn-sub" id="transcodeBtn" disabled>② 标准转码（720p，画质较好，较慢）</button>
+  <button class="btn-fast" id="fastBtn" disabled>② 极速低清（480p，最稳，体积小）</button>
+
+  <a class="download" id="downloadLink" download="1_fixed.mp4">⬇ 下载 1_fixed.mp4</a>
+
+  <pre class="log" id="log"></pre>
+</div>
+
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+<script>
+  const statusEl = document.getElementById('status');
+  const logEl = document.getElementById('log');
+  const preview = document.getElementById('preview');
+  const fetchBtn = document.getElementById('fetchBtn');
+  const transcodeBtn = document.getElementById('transcodeBtn');
+  const fastBtn = document.getElementById('fastBtn');
+  const fileInput = document.getElementById('fileInput');
+  const downloadLink = document.getElementById('downloadLink');
+
+  let sourceBytes = null;
+  let sourceName = 'input.mp4';
+  let ffmpeg = null;
+  let loaded = false;
+
+  function setStatus(msg, cls) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status ' + (cls || '');
+  }
+
+  function appendLog(line) {
+    logEl.textContent += line + '\n';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function inspectVideo(bytes) {
+    return new Promise((resolve) => {
+      const blob = new Blob([bytes], { type: 'video/mp4' });
+      const url = URL.createObjectURL(blob);
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.muted = true;
+      v.playsInline = true;
+
+      let done = false;
+      function finish(text, cls) {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(url);
+        resolve({ text, cls });
+      }
+
+      v.onloadedmetadata = () => {
+        const info =
+          `可读取：时长 ${isNaN(v.duration) ? '未知' : v.duration.toFixed(1) + '秒'}，` +
+          `尺寸 ${v.videoWidth}x${v.videoHeight}`;
+        finish(info, v.videoWidth > 0 ? 'ok' : 'warn');
+      };
+
+      v.onerror = () => {
+        const err = v.error;
+        finish(
+          `当前浏览器无法解码这个文件（error code: ${err ? err.code : '未知'}）。这通常就是黑屏 00:00 的原因，转码后可解决。`,
+          'err'
+        );
+      };
+
+      v.src = url;
+      setTimeout(() => finish('读取元数据超时，可能文件不完整或编码异常，仍然可以尝试转码。', 'warn'), 6000);
+    });
+  }
+
+  async function loadSource(bytes, name) {
+    sourceBytes = bytes;
+    sourceName = name;
+
+    const sizeMB = (bytes.length / 1024 / 1024).toFixed(2);
+    appendLog(`载入文件：${name}，大小 ${sizeMB} MB`);
+
+    // 检查是不是 Git LFS 指针 / 文本
+    const headText = new TextDecoder().decode(bytes.slice(0, 200));
+    if (bytes.length < 2048 && headText.includes('git-lfs')) {
+      setStatus('错误：这个文件是 Git LFS 指针，不是真正的视频。请直接上传真实的 MP4 文件。', 'err');
+      return;
+    }
+
+    const inspect = await inspectVideo(bytes);
+    setStatus(`文件大小：${sizeMB} MB\n${inspect.text}`, inspect.cls);
+
+    // 预览
+    const blob = new Blob([bytes], { type: 'video/mp4' });
+    preview.src = URL.createObjectURL(blob);
+    preview.hidden = false;
+
+    transcodeBtn.disabled = false;
+    fastBtn.disabled = false;
+  }
+
+  // ① 从 GitHub Pages 读取 /av/1.mp4
+  fetchBtn.addEventListener('click', async () => {
+    fetchBtn.disabled = true;
+    setStatus('正在读取 /av/1.mp4 …', '');
+    try {
+      const res = await fetch('/av/1.mp4?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const type = res.headers.get('content-type') || '';
+      const buf = await res.arrayBuffer();
+      appendLog(`HTTP 读取成功，content-type: ${type}`);
+      await loadSource(new Uint8Array(buf), '/av/1.mp4');
+    } catch (e) {
+      setStatus('读取 /av/1.mp4 失败：' + e.message + '\n请用下面的文件选择框手动选原视频。', 'err');
+      fetchBtn.disabled = false;
+    }
+  });
+
+  // 手动选文件
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    setStatus('正在读取所选文件…', '');
+    const buf = await f.arrayBuffer();
+    await loadSource(new Uint8Array(buf), f.name);
+  });
+
+  async function ensureFFmpeg() {
+    if (loaded) return;
+    setStatus('正在加载 FFmpeg 内核（首次约 25MB，需要等待）…', 'warn');
+    if (!ffmpeg) {
+      ffmpeg = FFmpeg.createFFmpeg({
+        log: true,
+        corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
+      });
+      ffmpeg.setLogger(({ message }) => {
+        if (message) appendLog(message);
+      });
+    }
+    await ffmpeg.load();
+    loaded = true;
+  }
+
+  async function runTranscode(mode) {
+    if (!sourceBytes) return;
+    transcodeBtn.disabled = true;
+    fastBtn.disabled = true;
+    downloadLink.style.display = 'none';
+
+    try {
+      await ensureFFmpeg();
+
+      setStatus('正在转码，请保持屏幕常亮，不要切后台…', 'warn');
+
+      const inName = 'input.mp4';
+      const outName = 'output.mp4';
+
+      ffmpeg.FS('writeFile', inName, sourceBytes);
+
+      let args;
+      if (mode === 'fast') {
+        // 480p 极速，最稳
+        args = [
+          '-y',
+          '-i', inName,
+          '-vf', "scale='trunc(min(854,iw)/2)*2':-2",
+          '-c:v', 'libx264',
+          '-preset', 'ultrafast',
+          '-crf', '30',
+          '-pix_fmt', 'yuv420p',
+          '-c:a', 'aac',
+          '-b:a', '96k',
+          '-movflags', '+faststart',
+          outName
+        ];
+      } else {
+        // 720p 标准
+        args = [
+          '-y',
+          '-i', inName,
+          '-vf', "scale='trunc(min(1280,iw)/2)*2':-2",
+          '-c:v', 'libx264',
+          '-preset', 'veryfast',
+          '-profile:v', 'main',
+          '-level', '4.0',
+          '-crf', '26',
+          '-pix_fmt', 'yuv420p',
+          '-c:a', 'aac',
+          '-b:a', '128k',
+          '-movflags', '+faststart',
+          outName
+        ];
+      }
+
+      appendLog('执行命令：ffmpeg ' + args.join(' '));
+      await ffmpeg.run(...args);
+
+      const outData = ffmpeg.FS('readFile', outName);
+      const outBlob = new Blob([outData.buffer], { type: 'video/mp4' });
+      const outMB = (outBlob.size / 1024 / 1024).toFixed(2);
+
+      const url = URL.createObjectURL(outBlob);
+      downloadLink.href = url;
+      downloadLink.download = '1_fixed.mp4';
+      downloadLink.style.display = 'block';
+      downloadLink.textContent = `⬇ 下载 1_fixed.mp4（${outMB} MB）`;
+
+      // 清理内存
+      ffmpeg.FS('unlink', inName);
+      ffmpeg.FS('unlink', outName);
+
+      setStatus(
+        `转码完成，输出大小 ${outMB} MB。\n点下面绿色按钮下载，然后到 GitHub 用它的重命名为 1.mp4 覆盖 av/1.mp4。`,
+        'ok'
+      );
+    } catch (e) {
+      appendLog('ERROR: ' + (e && e.message ? e.message : String(e)));
+      setStatus('转码失败：' + (e && e.message ? e.message : '未知错误') + '\n可以试试「极速低清」；如果还崩，说明视频太大，iPad 内存不够。', 'err');
+    } finally {
+      transcodeBtn.disabled = false;
+      fastBtn.disabled = false;
+    }
+  }
+
+  transcodeBtn.addEventListener('click', () => runTranscode('normal'));
+  fastBtn.addEventListener('click', () => runTranscode('fast'));
+</script>
+</body>
+</html>
