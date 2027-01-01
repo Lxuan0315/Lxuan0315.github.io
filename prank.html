@@ -7,14 +7,14 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
-    min-height: 100%;
+    height: 100%;
     background: #000;
     color: #eee;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-    overflow-x: hidden;
+    overflow: hidden;
   }
   .wrap {
-    min-height: 100vh;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -47,19 +47,32 @@
 <div class="wrap">
   <h1>你被骗了</h1>
 
-  <video id="prankVideo" controls playsinline webkit-playsinline preload="metadata" autoplay muted>
+  <video id="prankVideo" controls playsinline webkit-playsinline preload="auto" autoplay muted>
     <source src="https://nicolastizio-co.github.io/rickroll/rickroll.mp4" type="video/mp4">
     你的浏览器不支持 HTML5 视频。
   </video>
 
-  <div class="tip" id="tip">如果没自动播放，请点一下播放键；点视频右下角可全屏。</div>
+  <div class="tip" id="tip">如果没自动播放，请点一下播放键。</div>
 </div>
 
 <script>
   var v = document.getElementById('prankVideo');
   var tip = document.getElementById('tip');
 
-  // 静音自动播放，兼容各端策略
+  function forceFullscreen() {
+    try {
+      // iPad / iPhone 优先
+      if (v.webkitEnterFullscreen) {
+        v.webkitEnterFullscreen();
+      } else if (v.requestFullscreen) {
+        v.requestFullscreen().catch(function(){});
+      } else if (v.webkitRequestFullscreen) {
+        v.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+  }
+
+  // 自动静音播放
   var p = v.play();
   if (p && p.catch) {
     p.catch(function () {
@@ -67,15 +80,14 @@
     });
   }
 
-  // 点击视频尝试全屏（兼容 iPad / 安卓 / PC）
+  // 元数据就绪后尝试全屏（若被拦截，用户点一下视频也会全屏）
+  v.addEventListener('loadedmetadata', function () {
+    forceFullscreen();
+  });
+
+  // 用户点视频时再补一次全屏，确保一定能进
   v.addEventListener('click', function () {
-    try {
-      if (v.webkitEnterFullscreen) {
-        v.webkitEnterFullscreen();
-      } else if (v.requestFullscreen) {
-        v.requestFullscreen().catch(function () {});
-      }
-    } catch (e) {}
+    forceFullscreen();
   });
 </script>
 </body>
