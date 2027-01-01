@@ -7,20 +7,20 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
-    height: 100%;
+    min-height: 100%;
     background: #000;
     color: #eee;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    overflow: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    overflow-x: hidden;
   }
   .wrap {
-    min-height: 100%;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 16px;
-    gap: 14px;
+    gap: 16px;
   }
   h1 {
     font-size: clamp(22px, 5vw, 34px);
@@ -30,104 +30,53 @@
   }
   video {
     width: min(94vw, 960px);
-    max-height: 62vh;
+    max-height: 70vh;
     background: #000;
     border: 1px solid #222;
     border-radius: 4px;
+    object-fit: contain;
   }
-  .diag {
-    width: min(94vw, 960px);
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 6px;
-    padding: 12px;
+  .tip {
     font-size: 12px;
-    line-height: 1.7;
-    color: #aaa;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-  .diag .ok { color: #7fdc9a; }
-  .diag .bad { color: #ff8a8a; }
-  .diag button {
-    margin-top: 8px;
-    padding: 8px 14px;
-    background: #8b1a1a;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-size: 13px;
+    color: #666;
+    text-align: center;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>你被骗了</h1>
-  <video id="v" controls playsinline webkit-playsinline preload="auto"></video>
-  <div class="diag" id="diag">正在检测视频源…</div>
+
+  <video id="prankVideo" controls playsinline webkit-playsinline preload="metadata" autoplay muted>
+    <source src="https://nicolastizio-co.github.io/rickroll/rickroll.mp4" type="video/mp4">
+    你的浏览器不支持 HTML5 视频。
+  </video>
+
+  <div class="tip" id="tip">如果没自动播放，请点一下播放键；点视频右下角可全屏。</div>
 </div>
 
 <script>
-  var video = document.getElementById('v');
-  var diag = document.getElementById('diag');
+  var v = document.getElementById('prankVideo');
+  var tip = document.getElementById('tip');
 
-  var sources = [
-    { name: '/av/1.mp4', url: '/av/1.mp4?t=' + Date.now() },
-    { name: 'av/1.mp4',  url: 'av/1.mp4?t=' + Date.now() },
-    // 公开测试视频：如果这个能播，说明播放器没问题，是你的 1.mp4 编码不行
-    { name: '公开测试视频', url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' }
-  ];
-
-  var index = 0;
-  var results = [];
-
-  function log(html) {
-    diag.innerHTML = results.join('\n') + '\n' + html;
+  // 静音自动播放，兼容各端策略
+  var p = v.play();
+  if (p && p.catch) {
+    p.catch(function () {
+      tip.textContent = '浏览器拦截了自动播放，请点一下播放键。';
+    });
   }
 
-  function tryNext() {
-    if (index >= sources.length) {
-      log('<span class="bad">全部试完，均无法播放。</span>');
-      return;
-    }
-
-    var s = sources[index];
-    index++;
-    log(`正在尝试：${s.name} …`);
-
-    // 重置 video
-    video.pause();
-    video.removeAttribute('src');
-    video.innerHTML = '';
-    video.load();
-
-    var timeout = setTimeout(function () {
-      results.push(`<span class="bad">✗ ${s.name}：8 秒内未拿到元数据（超时/无法加载）</span>`);
-      tryNext();
-    }, 8000);
-
-    video.onloadedmetadata = function () {
-      clearTimeout(timeout);
-      var dur = isNaN(video.duration) ? '未知' : video.duration.toFixed(1) + 's';
-      var info = `✓ ${s.name}：可解码，尺寸 ${video.videoWidth}x${video.videoHeight}，时长 ${dur}`;
-      results.push(`<span class="ok">${info}</span>`);
-      log('');
-      // 成功就保留在这个源，不再试后面的
-      video.play().catch(function(){});
-    };
-
-    video.onerror = function () {
-      clearTimeout(timeout);
-      var code = video.error ? video.error.code : '未知';
-      results.push(`<span class="bad">✗ ${s.name}：解码/加载失败（error code ${code}）</span>`);
-      tryNext();
-    };
-
-    video.src = s.url;
-    video.load();
-  }
-
-  tryNext();
+  // 点击视频尝试全屏（兼容 iPad / 安卓 / PC）
+  v.addEventListener('click', function () {
+    try {
+      if (v.webkitEnterFullscreen) {
+        v.webkitEnterFullscreen();
+      } else if (v.requestFullscreen) {
+        v.requestFullscreen().catch(function () {});
+      }
+    } catch (e) {}
+  });
 </script>
 </body>
 </html>
