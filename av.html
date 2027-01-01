@@ -6,199 +6,90 @@
 <title>年齢確認 | アダルトコンテンツ</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   body {
     min-height: 100vh;
     background: #0a0a0a;
     background-image: radial-gradient(ellipse at 50% 0%, #1a0505 0%, #0a0a0a 70%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    color: #d4d4d4;
-    padding: 20px;
-    overflow: hidden;
+    color: #d4d4d4; padding: 20px; overflow: hidden;
   }
-
   .gate {
-    width: 100%;
-    max-width: 460px;
-    background: #111;
-    border: 1px solid #2a2a2a;
-    border-radius: 6px;
-    padding: 42px 32px 36px;
-    text-align: center;
+    width: 100%; max-width: 460px; background: #111;
+    border: 1px solid #2a2a2a; border-radius: 6px;
+    padding: 42px 32px 36px; text-align: center;
     box-shadow: 0 0 0 1px #1a1a1a, 0 20px 60px rgba(0,0,0,.8);
   }
-
   .badge {
-    display: inline-block;
-    font-size: 10px;
-    letter-spacing: .28em;
-    color: #888;
-    border: 1px solid #333;
-    padding: 4px 10px;
-    border-radius: 2px;
-    margin-bottom: 26px;
-    text-transform: uppercase;
+    display: inline-block; font-size: 10px; letter-spacing: .28em;
+    color: #888; border: 1px solid #333; padding: 4px 10px;
+    border-radius: 2px; margin-bottom: 26px; text-transform: uppercase;
   }
-
-  .title {
-    font-size: 19px;
-    font-weight: 700;
-    color: #eee;
-    letter-spacing: .08em;
-    margin-bottom: 10px;
-  }
-
+  .title { font-size: 19px; font-weight: 700; color: #eee; letter-spacing: .08em; margin-bottom: 10px; }
   .title span { color: #d33; }
-
   .warning {
-    font-size: 12.5px;
-    line-height: 1.9;
-    color: #9a9a9a;
-    margin-bottom: 30px;
-    text-align: left;
-    padding: 16px 18px;
-    background: #0c0c0c;
-    border-left: 2px solid #8b1a1a;
-    border-radius: 2px;
+    font-size: 12.5px; line-height: 1.9; color: #9a9a9a; margin-bottom: 30px;
+    text-align: left; padding: 16px 18px; background: #0c0c0c;
+    border-left: 2px solid #8b1a1a; border-radius: 2px;
   }
-
   .warning strong { color: #c44; font-weight: 600; }
-
-  .question {
-    font-size: 14px;
-    color: #ccc;
-    margin-bottom: 22px;
-    letter-spacing: .04em;
-  }
-
+  .question { font-size: 14px; color: #ccc; margin-bottom: 22px; letter-spacing: .04em; }
   .btn-group { display: flex; gap: 12px; }
-
   .btn {
-    flex: 1;
-    padding: 15px 0;
-    border: none;
-    border-radius: 3px;
-    font-size: 15px;
-    font-weight: 700;
-    font-family: inherit;
-    letter-spacing: .12em;
-    cursor: pointer;
-    transition: background .18s, transform .1s;
+    flex: 1; padding: 15px 0; border: none; border-radius: 3px;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+    letter-spacing: .12em; cursor: pointer; transition: background .18s, transform .1s;
   }
-
   .btn:active { transform: scale(.97); }
-
   .btn-yes { background: #8b1a1a; color: #fff; }
   .btn-yes:hover { background: #a32222; }
-
   .btn-no { background: #222; color: #888; border: 1px solid #333; }
   .btn-no:hover { background: #2a2a2a; color: #aaa; }
-
-  .footer-note {
-    margin-top: 24px;
-    font-size: 10.5px;
-    color: #555;
-    line-height: 1.8;
-  }
-
+  .footer-note { margin-top: 24px; font-size: 10.5px; color: #555; line-height: 1.8; }
   .footer-note a { color: #666; text-decoration: underline; }
 
-  /* 黑屏过渡 */
   .blackout {
-    position: fixed;
-    inset: 0;
-    background: #000;
-    z-index: 1998;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .15s;
+    position: fixed; inset: 0; background: #000; z-index: 1998;
+    opacity: 0; pointer-events: none; transition: opacity .15s;
   }
   .blackout.on { opacity: 1; pointer-events: all; }
 
-  /* 加载层 */
   .loading {
-    position: fixed;
-    inset: 0;
-    z-index: 1999;
-    background: #000;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    color: #8a8a8a;
-    font-size: 13px;
-    letter-spacing: .25em;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .15s;
+    position: fixed; inset: 0; z-index: 1999; background: #000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; color: #8a8a8a; font-size: 13px; letter-spacing: .25em;
+    opacity: 0; pointer-events: none; transition: opacity .15s;
   }
   .loading.on { opacity: 1; pointer-events: all; }
-
   .loading .spinner {
-    width: 28px;
-    height: 28px;
-    border: 2px solid #222;
-    border-top-color: #8b1a1a;
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
+    width: 28px; height: 28px; border: 2px solid #222;
+    border-top-color: #8b1a1a; border-radius: 50%; animation: spin .8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* 整蛊页：全屏铺满 */
   .prank {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+    position: fixed; inset: 0; z-index: 2000; background: #000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity .25s ease, visibility .25s;
   }
-  .prank.show {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: all;
-  }
+  .prank.show { opacity: 1; visibility: visible; pointer-events: all; }
 
-  /* 视频占满整个屏幕，contain 不裁剪不变形 */
   .prank video {
-    display: block;
-    width: 100vw;
-    height: 100vh;
-    max-width: 100vw;
-    max-height: 100vh;
-    background: #000;
-    object-fit: contain;
-    outline: none;
+    display: block; width: 100vw; height: 100vh;
+    max-width: 100vw; max-height: 100vh;
+    background: #000; object-fit: contain; outline: none;
   }
 
-  /* 😂😂😂 标题叠在顶部，播放后才显示 */
   .prank-title {
-    position: absolute;
-    top: max(16px, env(safe-area-inset-top));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2002;
-    font-size: clamp(28px, 6vw, 48px);
-    font-weight: 700;
-    letter-spacing: .15em;
+    position: absolute; top: max(16px, env(safe-area-inset-top));
+    left: 50%; transform: translateX(-50%); z-index: 2002;
+    font-size: clamp(28px, 6vw, 48px); font-weight: 700; letter-spacing: .15em;
     white-space: nowrap;
     text-shadow: 0 2px 18px rgba(0,0,0,.95), 0 0 26px rgba(180,20,20,.35);
-    opacity: 0;
-    transition: opacity .25s ease;
-    pointer-events: none;
+    opacity: 0; transition: opacity .25s ease; pointer-events: none;
   }
-  .prank-title.show {
-    opacity: 1;
-  }
+  .prank-title.show { opacity: 1; }
 
   @media (max-width: 480px) {
     .gate { padding: 32px 20px 28px; }
@@ -241,34 +132,31 @@
 </div>
 
 <script>
-  var yesBtn    = document.getElementById('yesBtn');
-  var noBtn     = document.getElementById('noBtn');
-  var gatePage  = document.getElementById('gatePage');
-  var prankPage = document.getElementById('prankPage');
+  var yesBtn     = document.getElementById('yesBtn');
+  var noBtn      = document.getElementById('noBtn');
+  var gatePage   = document.getElementById('gatePage');
+  var prankPage  = document.getElementById('prankPage');
   var prankTitle = document.getElementById('prankTitle');
-  var video     = document.getElementById('prankVideo');
-  var blackout  = document.getElementById('blackout');
-  var loading   = document.getElementById('loading');
+  var video      = document.getElementById('prankVideo');
+  var blackout   = document.getElementById('blackout');
+  var loading    = document.getElementById('loading');
 
   var stageShown = false;
   var videoStarted = false;
   var titleShown = false;
 
   function maybeShowTitle() {
-    // 必须等“视频真正开始播放”且页面已切到视频层后才显示标题
     if (!titleShown && stageShown && videoStarted) {
       titleShown = true;
       prankTitle.classList.add('show');
     }
   }
 
-  // 视频开始播放的标志
   video.addEventListener('playing', function () {
     videoStarted = true;
     maybeShowTitle();
   });
 
-  // 兜底：有的移动端内核 playing 触发时机不标准
   video.addEventListener('timeupdate', function () {
     if (!videoStarted && video.currentTime > 0) {
       videoStarted = true;
@@ -279,7 +167,7 @@
   function tryNativeVideoFullscreen() {
     try {
       if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen(); // iPad / iPhone 原生视频全屏
+        video.webkitEnterFullscreen();
       } else if (video.requestFullscreen) {
         video.requestFullscreen().catch(function(){});
       } else if (video.webkitRequestFullscreen) {
@@ -289,16 +177,12 @@
   }
 
   function requestFullscreenNow() {
-    // 优先整页全屏，这样标题 😂😂😂 能和视频一起全屏显示
     var docEl = document.documentElement;
     try {
       if (docEl.requestFullscreen) {
         var p = docEl.requestFullscreen();
         if (p && p.catch) {
-          p.catch(function () {
-            // 整页全屏被拒时，退回视频原生全屏
-            tryNativeVideoFullscreen();
-          });
+          p.catch(function () { tryNativeVideoFullscreen(); });
         }
         return;
       }
@@ -307,26 +191,23 @@
         return;
       }
     } catch (e) {}
-    // iPad 某些环境不支持整页全屏，直接进视频原生全屏
     tryNativeVideoFullscreen();
   }
 
   yesBtn.addEventListener('click', function () {
-    // ===== 1. 必须在点击事件里同步启动播放（保留声音和用户手势） =====
+    // 同步开声音播放
     video.muted = false;
     var playPromise = video.play();
     if (playPromise && playPromise.catch) {
       playPromise.catch(function () {
-        // 极端情况下才静音兜底
         video.muted = true;
         video.play().catch(function () {});
       });
     }
 
-    // ===== 2. 必须在点击事件里同步请求全屏 =====
+    // 同步全屏
     requestFullscreenNow();
 
-    // ===== 3. 黑屏 + 加载 0.5 秒 =====
     blackout.classList.add('on');
     loading.classList.add('on');
 
@@ -335,15 +216,12 @@
       blackout.classList.remove('on');
       gatePage.style.display = 'none';
       prankPage.classList.add('show');
-
       stageShown = true;
 
-      // 如果 0.5 秒内已经播起来了，切层后立即显示 😂😂😂
       if (!video.paused && (videoStarted || video.currentTime > 0)) {
         videoStarted = true;
         maybeShowTitle();
       } else {
-        // 还没播起来就再拉一次
         video.muted = false;
         video.play().catch(function () {
           video.muted = true;
@@ -353,18 +231,14 @@
     }, 500);
   });
 
-  // 用户手动点视频时再补一次全屏（防止首次被系统拦截）
   video.addEventListener('click', function () {
     var isFS = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!isFS) {
-      requestFullscreenNow();
-    }
+    if (!isFS) requestFullscreenNow();
   });
 
   noBtn.addEventListener('click', function () {
-    alert('18歳未満の方はご利用いただけません。\n\n……本当にそうですか？');
+    alert('18歳未満の方はご利用いただけません。\n\n本当にそうですか？');
   });
 </script>
-
 </body>
 </html>
