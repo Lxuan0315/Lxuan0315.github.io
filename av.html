@@ -71,8 +71,22 @@
 
 <script>
   document.getElementById('yesBtn').addEventListener('click', function () {
-    location.href = 'prank.html';
+    // 必须在点击事件同步请求全屏，否则后续页面很容易被拦截
+    try {
+      var el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(function(){});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+
+    // 保留一点加载错觉再跳
+    setTimeout(function () {
+      location.href = 'prank.html';
+    }, 300);
   });
+
   document.getElementById('noBtn').addEventListener('click', function () {
     alert('18歳未満の方はご利用いただけません。\n\n……本当にそうですか？');
   });
