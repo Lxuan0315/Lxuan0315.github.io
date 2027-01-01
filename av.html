@@ -87,7 +87,7 @@
     font-size: clamp(28px, 6vw, 48px); font-weight: 700; letter-spacing: .15em;
     white-space: nowrap;
     text-shadow: 0 2px 18px rgba(0,0,0,.95), 0 0 26px rgba(180,20,20,.35);
-    opacity: 0; transition: opacity .25s ease; pointer-events: none;
+    opacity: 0; transition: opacity .2s ease; pointer-events: none;
   }
   .prank-title.show { opacity: 1; }
 
@@ -117,6 +117,7 @@
   </div>
 </div>
 
+<!-- 预先挂载，进页面就开始拉流，加速首播 -->
 <div class="prank" id="prankPage">
   <div class="prank-title" id="prankTitle">😂😂😂</div>
   <video id="prankVideo" controls playsinline webkit-playsinline preload="auto">
@@ -144,25 +145,33 @@
   var stageShown = false;
   var videoStarted = false;
   var titleShown = false;
+  var titleTimer = null;
 
   function maybeShowTitle() {
     if (!titleShown && stageShown && videoStarted) {
       titleShown = true;
       prankTitle.classList.add('show');
+      if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
     }
   }
 
-  video.addEventListener('playing', function () {
-    videoStarted = true;
-    maybeShowTitle();
-  });
-
-  video.addEventListener('timeupdate', function () {
-    if (!videoStarted && video.currentTime > 0) {
+  // 多次监听 + 轮询兜底，确保“真的动起来”才显示标题
+  function markStarted() {
+    if (!videoStarted && (video.currentTime > 0 || !video.paused)) {
       videoStarted = true;
       maybeShowTitle();
     }
+  }
+
+  video.addEventListener('playing', markStarted);
+  video.addEventListener('timeupdate', markStarted);
+  video.addEventListener('canplay', markStarted);
+  video.addEventListener('play', function () {
+    // play 事件不能代表已出画面，仅记录，靠 timeupdate 确认
   });
+
+  // 进入年龄页就预加载
+  video.load();
 
   function tryNativeVideoFullscreen() {
     try {
@@ -218,15 +227,15 @@
       prankPage.classList.add('show');
       stageShown = true;
 
-      if (!video.paused && (videoStarted || video.currentTime > 0)) {
-        videoStarted = true;
-        maybeShowTitle();
-      } else {
-        video.muted = false;
-        video.play().catch(function () {
-          video.muted = true;
-          video.play().catch(function () {});
-        });
+      // 如果已经播起来，立刻显示；否则挂轮询，一旦 currentTime > 0 就显示
+      markStarted();
+      if (!titleShown) {
+        titleTimer = setInterval(function () {
+          if (!video.paused && video.currentTime > 0) {
+            videoStarted = true;
+            maybeShowTitle();
+          }
+        }, 150);
       }
     }, 500);
   });
@@ -237,7 +246,7 @@
   });
 
   noBtn.addEventListener('click', function () {
-    alert('18歳未満の方はご利用いただけません。\n\n本当にそうですか？');
+    alert('18歳未満の方はご利用いただけません。\n\n……本当にそうですか？');
   });
 </script>
 </body>
