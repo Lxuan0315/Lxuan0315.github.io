@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light dark">
+<title>AI</title>
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem("winllx-theme")||"system";
+    if(["light","dark","system"].indexOf(m)<0)m="system";
+    var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);
+    document.documentElement.setAttribute("data-theme",d?"dark":"light");
+    document.documentElement.setAttribute("data-theme-mode",m);
+  }catch(e){
+    document.documentElement.setAttribute("data-theme","light");
+    document.documentElement.setAttribute("data-theme-mode","system");
+  }
+})();
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --paper:#f4f2ee;--ink:#171614;--ink-2:#8b857b;--note-ink:#5b564e;--line:rgba(23,22,20,.09);
+  --glass-bg:linear-gradient(152deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.2) 46%,rgba(255,255,255,.38) 100%);
+  --glass-border:rgba(255,255,255,.62);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.38),0 10px 30px -18px rgba(22,21,26,.35);
+  --glass-hover-bg:rgba(255,255,255,.52);--active-bg:rgba(23,22,20,.06);
+  --accent:#d9702c;--accent-soft:rgba(255,150,90,.16);
+  --blob-op:1;--ease:cubic-bezier(.32,.72,0,1);
+}
+[data-theme="dark"]{
+  --paper:#111110;--ink:#f2f0eb;--ink-2:#7d7a73;--note-ink:#c4bfb4;--line:rgba(242,240,235,.1);
+  --glass-bg:linear-gradient(152deg,rgba(40,40,42,.6) 0%,rgba(30,30,32,.2) 46%,rgba(40,40,42,.38) 100%);
+  --glass-border:rgba(255,255,255,.12);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(0,0,0,.3),0 10px 30px -18px rgba(0,0,0,.8);
+  --glass-hover-bg:rgba(255,255,255,.08);--active-bg:rgba(255,255,255,.09);
+  --accent:#ff9f66;--accent-soft:rgba(255,150,90,.2);
+  --blob-op:.35;
+}
+html{scroll-behavior:smooth;background:var(--paper);transition:background .6s var(--ease)}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:color .6s var(--ease)}
+::selection{background:rgba(255,178,116,.32)}
+a{color:inherit;text-decoration:none}
+button,textarea{font-family:inherit}
+body::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:var(--blob-op);transition:opacity .6s var(--ease)}
+.blob-wrap{position:absolute;inset:0;will-change:transform}
+.blob{position:absolute;border-radius:50%;filter:blur(64px);will-change:transform}
+.b1{width:54vw;height:54vw;top:-18vh;left:-12vw;background:radial-gradient(circle,#ffcfa8 0%,rgba(255,207,168,0) 70%);animation:drift1 46s ease-in-out infinite}
+.b2{width:48vw;height:48vw;top:-6vh;right:-16vw;background:radial-gradient(circle,#bfd2ff 0%,rgba(191,210,255,0) 70%);animation:drift2 54s ease-in-out infinite}
+.b3{width:46vw;height:46vw;bottom:-20vh;left:16vw;background:radial-gradient(circle,#b9e8d2 0%,rgba(185,232,210,0) 70%);animation:drift3 50s ease-in-out infinite}
+.b4{width:36vw;height:36vw;top:42vh;left:56vw;background:radial-gradient(circle,#ffe6b8 0%,rgba(255,230,184,0) 70%);animation:drift4 42s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,5vh,0) scale(1.08)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,4vh,0) scale(.94)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,-4vh,0) scale(1.06)}}
+@keyframes drift4{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3vw,6vh,0) scale(1.1)}}
+.glass{position:relative;isolation:isolate;background:var(--glass-bg);-webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.03);backdrop-filter:blur(24px) saturate(180%) brightness(1.03);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);transition:background .6s var(--ease),border-color .6s var(--ease),box-shadow .6s var(--ease)}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.8),rgba(255,255,255,0) 70%);opacity:.75;transition:opacity .6s var(--ease)}
+[data-theme="dark"] .glass::before{background:radial-gradient(170px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.15),rgba(255,255,255,0) 70%)}
+.theme-fab{position:fixed;top:20px;right:20px;z-index:40;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:var(--ink);transition:transform .3s var(--ease)}
+.theme-fab:hover{transform:scale(1.06)}
+.theme-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+[data-theme-mode="light"] .theme-fab .sun{display:block}
+[data-theme-mode="dark"] .theme-fab .moon{display:block}
+[data-theme-mode="system"] .theme-fab .auto{display:block}
+.theme-fab .auto path{fill:currentColor;stroke:none}
+.page-view{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:76px 24px 90px;animation:viewIn .52s var(--ease) both;min-height:100vh;display:flex;flex-direction:column}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-right:54px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:99px;font-size:13px;font-weight:600;color:var(--ink);background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);transition:transform .3s var(--ease),background .3s var(--ease)}
+.back-btn:hover{transform:translateY(-2px);background:var(--glass-hover-bg)}
+.back-btn:active{transform:scale(.97)}
+.hero-head{text-align:center;margin-bottom:22px}
+.promo-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:99px;font-size:clamp(15px,2.2vw,18px);font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.promo-pill .fire{font-size:1.15em;line-height:1}
+.promo-pill .blue-text{color:#4c63d2}
+[data-theme="dark"] .promo-pill .blue-text{color:#8aa0ff}
+.promo-sub{margin:14px 0 0;font-size:clamp(13px,1.8vw,15px);color:var(--ink-2);letter-spacing:.02em}
+.chat-stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:360px}
+.chat-stage.has-thread{justify-content:flex-start}
+.thread{display:none;flex-direction:column;gap:18px;width:100%}
+.thread.show{display:flex;animation:viewIn .45s var(--ease) both}
+.msg-user{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.msg-user .bubble{max-width:82%;padding:13px 18px;border-radius:20px 20px 6px 20px;background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);font-size:clamp(14px,1.9vw,15.5px);line-height:1.75;color:var(--ink);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);word-break:break-word}
+.msg-time{font-size:12px;color:var(--ink-2);padding-right:4px}
+.msg-ai{display:flex;flex-direction:column;gap:10px;width:100%}
+.think-toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--active-bg);color:var(--note-ink);font-size:13px;cursor:pointer;transition:background .25s var(--ease)}
+.think-toggle:hover{background:var(--glass-hover-bg)}
+.think-toggle svg.ico{width:15px;height:15px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.think-toggle .chev{width:14px;height:14px;transition:transform .25s var(--ease)}
+.think-toggle.open .chev{transform:rotate(180deg)}
+.think-box{display:none;padding:12px 15px;border-radius:14px;background:var(--active-bg);border:1px solid var(--line);font-size:13px;line-height:1.8;color:var(--note-ink)}
+.think-box.show{display:block}
+.answer-body{padding:4px 2px 2px;font-size:clamp(14.5px,1.95vw,16px);line-height:1.9;color:var(--ink);word-break:break-word;white-space:pre-wrap}
+.answer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
+.act-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;border:none;background:transparent;color:var(--ink-2);cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.act-btn:hover{background:var(--active-bg);color:var(--ink)}
+.act-btn.active{color:var(--accent)}
+.act-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dock{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.composer{border-radius:24px;padding:16px 16px 12px;background:var(--glass-bg);border:1.5px solid var(--glass-border);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .6s var(--ease)}
+.composer:focus-within{border-color:rgba(217,112,44,.5);box-shadow:var(--glass-shadow),0 0 0 3px var(--accent-soft)}
+[data-theme="dark"] .composer:focus-within{border-color:rgba(255,159,102,.55)}
+.composer textarea{width:100%;min-height:44px;max-height:140px;resize:none;border:none;outline:none;background:transparent;color:var(--ink);font-size:clamp(15px,2vw,16.5px);line-height:1.65;padding:2px 4px;display:block}
+.composer textarea::placeholder{color:var(--ink-2);opacity:.85}
+.composer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.tools-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;color:var(--note-ink);background:var(--active-bg);border:1px solid var(--line);cursor:pointer;transition:all .25s var(--ease);user-select:none}
+.tool-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tool-pill:hover{background:var(--glass-hover-bg);color:var(--ink);transform:translateY(-1px)}
+.tool-pill:active{transform:scale(.97)}
+.tool-pill.active{color:var(--accent);background:var(--accent-soft);border-color:rgba(217,112,44,.36);box-shadow:0 0 0 1px rgba(217,112,44,.08) inset}
+[data-theme="dark"] .tool-pill.active{border-color:rgba(255,159,102,.42)}
+.send-btn{width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(217,112,44,.65);transition:transform .25s var(--ease),filter .25s var(--ease);flex:none;margin-left:auto}
+.send-btn:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.05)}
+.send-btn:active{transform:scale(.94)}
+.send-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ai-footnote{text-align:center;font-size:12.5px;color:var(--ink-2);letter-spacing:.02em;padding-bottom:2px}
+.modal-mask{position:fixed;inset:0;z-index:80;background:rgba(20,19,18,.36);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .28s var(--ease)}
+.modal-mask.open{display:flex;opacity:1}
+.modal-card{width:100%;max-width:430px;border-radius:24px;padding:26px 24px 22px;background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);animation:modalIn .32s var(--ease) both}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.modal-step{display:none}
+.modal-step.active{display:block}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.modal-head .m-icon{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.modal-head h3{margin:0;font-size:17px;font-weight:650;color:var(--ink)}
+.modal-task-badge{font-size:12px;font-weight:600;color:#4c63d2;background:rgba(76,99,210,.12);padding:3px 9px;border-radius:99px;flex:none}
+[data-theme="dark"] .modal-task-badge{color:#8aa0ff;background:rgba(138,160,255,.16)}
+.modal-card p{margin:0 0 12px;font-size:14px;line-height:1.75;color:var(--note-ink)}
+.modal-card p:last-child{margin-bottom:0}
+.modal-quote{padding:12px 14px;border-radius:14px;background:var(--active-bg);border:1px solid var(--line);font-size:14px;color:var(--ink);line-height:1.6;margin-bottom:12px;word-break:break-word}
+.modal-input{width:100%;min-height:84px;padding:12px 14px;border-radius:14px;background:var(--active-bg);border:1.5px solid var(--line);color:var(--ink);font-size:14px;line-height:1.6;resize:none;outline:none;transition:border-color .25s var(--ease);margin-bottom:16px}
+.modal-input:focus{border-color:var(--accent)}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.btn-ghost{padding:9px 22px;border-radius:99px;border:1px solid var(--line);background:var(--active-bg);color:var(--note-ink);font-size:14px;font-weight:600;cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease)}
+.btn-ghost:hover{background:var(--glass-hover-bg);color:var(--ink)}
+.btn-ghost.primary{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px rgba(217,112,44,.55)}
+.btn-primary{width:100%;padding:11px 20px;border-radius:99px;border:none;background:var(--accent);color:#fff;font-size:14.5px;font-weight:650;cursor:pointer;box-shadow:0 8px 18px -8px rgba(217,112,44,.65);transition:transform .25s var(--ease),filter .25s var(--ease)}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn-primary:active{transform:scale(.98)}
+.gift-box{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:12px}
+.gift-box svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quota-card{padding:14px 16px;border-radius:16px;background:var(--active-bg);border:1px solid var(--line);display:flex;align-items:center;gap:14px;margin:14px 0}
+.quota-plus{font-size:22px;font-weight:750;color:var(--accent);line-height:1}
+.quota-info strong{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
+.quota-info span{font-size:12.5px;color:var(--ink-2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);z-index:90;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;color:var(--ink);background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){
+  .theme-fab{top:14px;right:14px;width:38px;height:38px}
+  .page-view{padding:58px 14px 72px}
+  .top-bar{padding-right:48px;margin-bottom:16px}
+  .hero-head{margin-bottom:16px}
+  .promo-pill{padding:8px 18px}
+  .composer{padding:14px 12px 10px;border-radius:20px}
+  .tool-pill{padding:6px 11px;font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob-wrap" data-depth="22"><div class="blob b1"></div></div>
+  <div class="blob-wrap" data-depth="36"><div class="blob b2"></div></div>
+  <div class="blob-wrap" data-depth="16"><div class="blob b3"></div></div>
+  <div class="blob-wrap" data-depth="30"><div class="blob b4"></div></div>
+</div>
+
+<button class="theme-fab" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+  <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  <svg class="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg>
+</button>
+
+<div class="page-view">
+  <div class="top-bar"><a class="back-btn" href="./">← 返回主页</a></div>
+
+  <header class="hero-head" id="heroHead">
+    <div class="promo-pill glass">
+      <span class="fire" aria-hidden="true">🔥</span>
+      <span class="blue-text">完全免费 · 不限次数 · 无需付费</span>
+    </div>
+    <p class="promo-sub">支持长文本、文件上传与联网搜索</p>
+  </header>
+
+  <main class="chat-stage" id="chatStage">
+    <div class="thread" id="thread">
+      <div class="msg-user">
+        <div class="bubble" id="userBubble"></div>
+        <span class="msg-time" id="msgTime">刚刚</span>
+      </div>
+      <div class="msg-ai">
+        <button class="think-toggle" id="thinkToggle" type="button" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span id="thinkToggleText">已深度思考</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="think-box" id="thinkBox"></div>
+        <div class="answer-body" id="answerBody"></div>
+        <div class="answer-actions">
+          <button class="act-btn" id="copyBtn" type="button" title="复制" aria-label="复制"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+          <button class="act-btn" id="regenBtn" type="button" title="重新生成" aria-label="重新生成"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+          <button class="act-btn" id="likeBtn" type="button" title="赞" aria-label="赞"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg></button>
+          <button class="act-btn" id="dislikeBtn" type="button" title="踩" aria-label="踩"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div class="composer">
+      <textarea id="promptInput" rows="1" placeholder="提个问题…"></textarea>
+      <div class="composer-tools">
+        <div class="tools-left">
+          <button class="tool-pill active" id="deepThinkBtn" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>
+            <span>深度思考</span>
+          </button>
+          <button class="tool-pill" id="webSearchBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+            <span>智能搜索</span>
+          </button>
+        </div>
+        <button class="send-btn" id="sendBtn" type="button" aria-label="发送" title="发送">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ai-footnote">内容由 AI 生成，请仔细甄别</div>
+  </div>
+</div>
+
+<div class="modal-mask" id="taskModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-step active" data-step="1">
+      <div class="modal-head"><span class="m-icon">i</span><h3>需要先完成一个任务</h3></div>
+      <p>为保障服务稳定与资源合理分配，首次回复前需要完成一次简单互动。</p>
+      <p>完成互动可获得积分，并立即解锁本次回复，不影响后续使用。</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="modalNoBtn" type="button">否</button>
+        <button class="btn-ghost primary" id="modalYesBtn" type="button">是</button>
+      </div>
+    </div>
+
+    <div class="modal-step" data-step="2">
+      <div class="modal-head"><span class="modal-task-badge">任务 1/1</span><h3>对这段话进行回复</h3></div>
+      <p>写下你的回应，提交后即可获得 1 点积分并解锁本次回复。</p>
+      <div class="modal-quote" id="modalQuestionEcho"></div>
+      <textarea class="modal-input" id="taskAnswerInput" placeholder="写下你的回复…"></textarea>
+      <button class="btn-primary" id="modalSubmitBtn" type="button">提交回复，领取积分</button>
+    </div>
+
+    <div class="modal-step" data-step="3">
+      <div class="gift-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+      </div>
+      <h3 style="margin:0 0 10px;font-size:18px;color:var(--ink);">恭喜你，任务完成！</h3>
+      <p>你已获得 1 点积分，本次回复已免费解锁。</p>
+      <div class="quota-card">
+        <span class="quota-plus">+1</span>
+        <div class="quota-info"><strong>积分已到账</strong><span>仅限本次使用</span></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-2);">温馨提示：下次提问仍需完成回复任务——这就是完全免费的代价。</p>
+      <button class="btn-primary" id="modalDoneBtn" type="button" style="margin-top:16px;">查看回复</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var THEME_KEY="winllx-theme";
+  var THEME_MODES=["system","light","dark"];
+  var themeBtn=document.getElementById("themeBtn");
+  var mq=matchMedia("(prefers-color-scheme:dark)");
+
+  function currentThemeMode(){
+    var m=document.documentElement.getAttribute("data-theme-mode");
+    return THEME_MODES.indexOf(m)>=0?m:"system";
+  }
+  function applyThemeMode(mode){
+    var dark=mode==="dark"||(mode==="system"&&mq.matches);
+    document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+    document.documentElement.setAttribute("data-theme-mode",mode);
+  }
+  themeBtn.addEventListener("click",function(){
+    var cur=currentThemeMode();
+    var next=THEME_MODES[(THEME_MODES.indexOf(cur)+1)%THEME_MODES.length];
+    try{localStorage.setItem(THEME_KEY,next);}catch(e){}
+    applyThemeMode(next);
+  });
+  function onSchemeChange(){
+    if(currentThemeMode()==="system")applyThemeMode("system");
+  }
+  if(mq.addEventListener)mq.addEventListener("change",onSchemeChange);
+  else if(mq.addListener)mq.addListener(onSchemeChange);
+  window.addEventListener("pageshow",function(){
+    if(currentThemeMode()==="system")applyThemeMode("system");
+  });
+
+  var wraps=Array.prototype.slice.call(document.querySelectorAll(".blob-wrap"));
+  if(wraps.length&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    var mx=0,my=0,cx=0,cy=0;
+    window.addEventListener("pointermove",function(e){
+      mx=e.clientX/innerWidth-.5;
+      my=e.clientY/innerHeight-.5;
+    },{passive:true});
+    (function loop(){
+      cx+=(mx-cx)*.045;
+      cy+=(my-cy)*.045;
+      wraps.forEach(function(w){
+        var d=parseFloat(w.dataset.depth||20);
+        w.style.transform="translate3d("+(cx*d).toFixed(2)+"px, "+(cy*d).toFixed(2)+"px, 0)";
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  document.addEventListener("pointermove",function(e){
+    var glass=e.target.closest&&e.target.closest(".glass");
+    if(!glass)return;
+    var r=glass.getBoundingClientRect();
+    glass.style.setProperty("--gx",(e.clientX-r.left)+"px");
+    glass.style.setProperty("--gy",(e.clientY-r.top)+"px");
+  },{passive:true});
+
+  var toast=document.getElementById("toast"),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove("show");},2000);
+  }
+
+  var deepThinkBtn=document.getElementById("deepThinkBtn");
+  var webSearchBtn=document.getElementById("webSearchBtn");
+  var deepThinkOn=true,webSearchOn=false;
+  deepThinkBtn.addEventListener("click",function(){
+    deepThinkOn=!deepThinkOn;
+    deepThinkBtn.classList.toggle("active",deepThinkOn);
+    deepThinkBtn.setAttribute("aria-pressed",deepThinkOn?"true":"false");
+  });
+  webSearchBtn.addEventListener("click",function(){
+    webSearchOn=!webSearchOn;
+    webSearchBtn.classList.toggle("active",webSearchOn);
+    webSearchBtn.setAttribute("aria-pressed",webSearchOn?"true":"false");
+  });
+
+  var promptInput=document.getElementById("promptInput");
+  function autoResize(el){
+    el.style.height="auto";
+    el.style.height=Math.min(el.scrollHeight,140)+"px";
+  }
+  promptInput.addEventListener("input",function(){autoResize(promptInput);});
+
+  var placeholders=["提个问题…","随便问点什么…","输入你的问题…","有什么想聊的？","想问什么都可以…","开始提问…"];
+  var lastPh="";
+  function setRandomPlaceholder(){
+    var p;
+    do{p=placeholders[Math.floor(Math.random()*placeholders.length)];}
+    while(p===lastPh&&placeholders.length>1);
+    lastPh=p;
+    promptInput.placeholder=p;
+  }
+  setRandomPlaceholder();
+
+  var modal=document.getElementById("taskModal");
+  var steps=Array.prototype.slice.call(document.querySelectorAll(".modal-step"));
+  var modalQuestionEcho=document.getElementById("modalQuestionEcho");
+  var taskAnswerInput=document.getElementById("taskAnswerInput");
+  var pendingQuestion="";
+  var taskStart=0;
+  var lastElapsed=0.1;
+  var lastAnswerText="";
+
+  function showStep(n){
+    steps.forEach(function(s){s.classList.toggle("active",s.dataset.step===String(n));});
+  }
+  function openModal(){
+    modalQuestionEcho.textContent=pendingQuestion;
+    taskAnswerInput.value="";
+    showStep(1);
+    modal.classList.add("open");
+  }
+  function closeModal(){modal.classList.remove("open");}
+
+  document.getElementById("sendBtn").addEventListener("click",function(){
+    var q=promptInput.value.trim();
+    if(!q){
+      promptInput.focus();
+      showToast("请输入内容");
+      return;
+    }
+    pendingQuestion=q;
+    openModal();
+  });
+
+  promptInput.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey){
+      e.preventDefault();
+      document.getElementById("sendBtn").click();
+    }
+  });
+
+  document.getElementById("modalNoBtn").addEventListener("click",closeModal);
+
+  document.getElementById("modalYesBtn").addEventListener("click",function(){
+    showStep(2);
+    taskStart=performance.now();
+    setTimeout(function(){taskAnswerInput.focus();},60);
+  });
+
+  document.getElementById("modalSubmitBtn").addEventListener("click",function(){
+    if(!taskAnswerInput.value.trim()){
+      taskAnswerInput.focus();
+      showToast("请写下你的回复");
+      return;
+    }
+    showStep(3);
+  });
+
+  var heroHead=document.getElementById("heroHead");
+  var chatStage=document.getElementById("chatStage");
+  var thread=document.getElementById("thread");
+  var userBubble=document.getElementById("userBubble");
+  var msgTime=document.getElementById("msgTime");
+  var thinkToggle=document.getElementById("thinkToggle");
+  var thinkToggleText=document.getElementById("thinkToggleText");
+  var thinkBox=document.getElementById("thinkBox");
+  var answerBody=document.getElementById("answerBody");
+  var copyBtn=document.getElementById("copyBtn");
+  var regenBtn=document.getElementById("regenBtn");
+  var likeBtn=document.getElementById("likeBtn");
+  var dislikeBtn=document.getElementById("dislikeBtn");
+
+  thinkToggle.addEventListener("click",function(){
+    var open=thinkBox.classList.toggle("show");
+    thinkToggle.classList.toggle("open",open);
+    thinkToggle.setAttribute("aria-expanded",open?"true":"false");
+  });
+
+  function buildAnswer(answerText,elapsedSec){
+    lastAnswerText=answerText;
+    lastElapsed=Math.max(0.1,elapsedSec||0.1);
+    thinkToggleText.textContent="已深度思考（用时 "+lastElapsed.toFixed(1)+" 秒）";
+    thinkBox.textContent="已结合你的问题与回复内容整理完成。";
+    answerBody.textContent=answerText;
+  }
+
+  document.getElementById("modalDoneBtn").addEventListener("click",function(){
+    closeModal();
+    var q=pendingQuestion;
+    var a=taskAnswerInput.value.trim();
+    var elapsed=taskStart?((performance.now()-taskStart)/1000):0.1;
+    userBubble.textContent=q;
+    var now=new Date();
+    msgTime.textContent=now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0");
+    buildAnswer(a,elapsed);
+    heroHead.style.display="none";
+    chatStage.classList.add("has-thread");
+    thread.classList.add("show");
+    promptInput.value="";
+    autoResize(promptInput);
+    setRandomPlaceholder();
+    scrollTo({top:0,behavior:"smooth"});
+  });
+
+  copyBtn.addEventListener("click",function(){
+    var text=answerBody.textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){showToast("已复制");});
+    }else{
+      var ta=document.createElement("textarea");
+      ta.value=text;
+      document.body.appendChild(ta);
+      ta.select();
+      try{document.execCommand("copy");showToast("已复制");}catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+
+  regenBtn.addEventListener("click",function(){
+    if(!lastAnswerText)return;
+    buildAnswer(lastAnswerText,lastElapsed);
+    showToast("已重新生成");
+  });
+
+  likeBtn.addEventListener("click",function(){
+    likeBtn.classList.toggle("active");
+    dislikeBtn.classList.remove("active");
+  });
+  dislikeBtn.addEventListener("click",function(){
+    dislikeBtn.classList.toggle("active");
+    likeBtn.classList.remove("active");
+  });
+
+  modal.addEventListener("click",function(e){
+    if(e.target===modal)closeModal();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();
+  });
+})();
+</script>
+</body>
+</html>
